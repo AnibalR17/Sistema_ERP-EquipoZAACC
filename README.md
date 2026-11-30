@@ -63,7 +63,9 @@ Al iniciar, el sistema muestra una pantalla para configurar el servidor o instan
 
 Para desarrollo también se admite `SISTEMA_ERP_CONNECTION_STRING` o `connection.local.txt`. La configuración guardada desde la pantalla tiene prioridad; luego se consulta la variable de entorno y finalmente el archivo local heredado. No incluya credenciales en archivos versionados.
 
-En Inicio, haga clic en **Probar conexion** para comprobar el acceso a la base de datos. Se mostrara un mensaje de exito o error sin bloquear la interfaz.
+En Inicio, **Abrir gráficos en R** ejecuta automáticamente `SegundoAvance.R` mediante `Rscript.exe` y muestra los dos gráficos en una ventana del ERP. Utiliza los archivos `Ventas_limpias.csv` y `Compras_Limpias.csv` de `ProyectoSegundoAvance`, junto al ejecutable; no consulta la base de datos ni actualiza esos CSV. El proyecto de R y sus entradas se incluyen al compilar o publicar, sin depender de una ruta personal. Requiere R y los paquetes `tidyverse`, `rpart` y `ranger`; el script instala solo los paquetes faltantes desde CRAN. Se busca R en `R_HOME`, las carpetas habituales de instalación y el `PATH` de Windows.
+
+Los PNG se generan en una carpeta temporal y se guardan en la carpeta del proyecto solo cuando el script termina correctamente y produce ambos gráficos. **Generar de nuevo** repite el análisis; **Cerrar** cancela una ejecución pendiente. La ejecución tiene un límite de dos minutos y los errores de R se muestran en pantalla. **Abrir en RStudio** conserva el acceso al archivo `ProyectoSegundoAvance.Rproj`.
 
 Inicio muestra las ventas y compras confirmadas del dia y un grafico de los ultimos siete dias, filtrados por el selector de tienda de la cabecera. Las tarjetas abren los modulos correspondientes. El resumen se actualiza al regresar, al cambiar de tienda, con **Reiniciar** y cada minuto mientras Inicio esta visible. Consulte [Datos/Inicio-verificacion.md](Datos/Inicio-verificacion.md) para criterios y pruebas.
 

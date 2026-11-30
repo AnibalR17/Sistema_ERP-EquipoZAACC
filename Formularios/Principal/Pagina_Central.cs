@@ -157,23 +157,21 @@ namespace Sistema_ERP
             DibujarResumenInicio(e.Graphics);
         }
 
-        private async void btnprobarconexion_Click(object? sender, System.EventArgs e)
+        private void AbrirProyectoR_Click(object? sender, EventArgs e)
         {
             if (sender is not Button button) return;
             button.Enabled = false;
 
             try
             {
-                using var conexion = Conexion.CrearConexion();
-                await conexion.OpenAsync();
-                MessageBox.Show(this, "Conexion a la base de datos exitosa.",
-                    "Conexion", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                using var graficos = new GraficosR();
+                graficos.ShowDialog(this);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 MessageBox.Show(this,
-                    "No se pudo conectar a la base de datos. Verifique la conexion a Internet y la configuracion de acceso.",
-                    "Error de conexion", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    "No se pudo abrir la ventana de gráficos. " + ex.Message,
+                    "Gráficos en R", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {

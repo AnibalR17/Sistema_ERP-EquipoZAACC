@@ -171,9 +171,9 @@ namespace Sistema_ERP
             btnprobarconexion.Name = "btnprobarconexion";
             btnprobarconexion.Size = new System.Drawing.Size(180, 40);
             btnprobarconexion.TabIndex = 2;
-            btnprobarconexion.Text = "Probar conexion";
+            btnprobarconexion.Text = "Abrir gráficos en R";
             btnprobarconexion.UseVisualStyleBackColor = true;
-            btnprobarconexion.Click += btnprobarconexion_Click;
+            btnprobarconexion.Click += AbrirProyectoR_Click;
             // 
             // infoPanel
             // 
