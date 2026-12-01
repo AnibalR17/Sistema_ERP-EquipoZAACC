@@ -135,9 +135,9 @@ El estandar parte de `Formularios/Principal/Pagina_Central.Designer.cs` y `Formu
 
 Interfaz de escritorio con blanco, azul cobalto y naranja amanecer; en modo oscuro utiliza superficies azul noche. Conserva tipografia Segoe UI, navegacion lateral y paneles con esquinas redondeadas. La jerarquia se establece mediante color, tamano, negrita y espaciado.
 
-La marca es **Albor** y su lema es **Un nuevo día para tu negocio.** El símbolo combina una A azul con un sol naranja, como referencia al amanecer y al crecimiento del negocio. `Presentacion/IdentidadVisual.cs` presenta el logo y el nombre en el acceso, la configuración de conexión y la navegación principal. Los recursos se encuentran en `Recursos/Marca/`: símbolo PNG transparente, icono ICO con siete tamaños, paleta JSON y prompt de generación. El icono también se incorpora al ejecutable y a las ventanas.
+La marca es **Albor** y su lema es **Un nuevo día para tu negocio.** El símbolo combina una A azul con un sol naranja, como referencia al amanecer y al crecimiento del negocio. `Presentacion/IdentidadVisual.cs` presenta el logo y el nombre en el acceso, la configuración de conexión y la navegación principal. El símbolo PNG transparente (`Recursos/Marca/albor-simbolo.png`) y el icono ICO con siete tamaños (`Recursos/Marca/albor.ico`) están versionados para que el logo y los iconos se incorporen al ejecutable y a las ventanas al compilar un clon del repositorio.
 
-`Recursos/` se conserva localmente y está excluida de Git. Los archivos de marca se incorporan al compilar cuando están presentes. Sin ellos, el programa compila y muestra el nombre Albor con el icono estándar de Windows; las paletas se mantienen definidas en el código.
+Los demás archivos de `Recursos/`, incluidas las capturas, la paleta JSON y el prompt de generación, se conservan localmente y están excluidos de Git. Si los archivos de marca no están presentes, el programa también compila y muestra el nombre Albor con el icono estándar de Windows; las paletas se mantienen definidas en el código.
 
 Las paletas clara y oscura se definen en `Presentacion/ProductoEstilo.cs`; `TemaAplicacion` las aplica al acceso, las pantallas MDI, sus controles dinamicos y los dialogos. `FormularioTematico` aplica el tema antes de mostrar cada ventana y `PestanasTematicas` adapta las cabeceras de las pestañas.
 
