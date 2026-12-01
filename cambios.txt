@@ -262,3 +262,11 @@ Fecha: 2026-12-01
 - La revisión de 2e5581e en una copia aislada completó correctamente la suite FlujoVentas.Integracion con --sin-bd, incluidas las 45 comprobaciones de acciones y las 136 comprobaciones de reglas compartidas.
 - Tras el fast-forward, dotnet build Pruebas/FlujoVentas.Integracion/FlujoVentas.Integracion.csproj --no-restore compiló el programa y las pruebas con 0 advertencias y 0 errores.
 - No se ejecutaron pruebas contra SQL Server durante esta integración; las migraciones y los scripts SQL no cambian entre las dos ramas.
+
+ALBOR 1.2.2 — INSTALADOR
+Fecha: 2026-12-01
+
+- Se actualizó la versión del proyecto a 1.2.2 para distribuir la integración de procedimientos y la reorganización de validaciones.
+- La receta local de Inno Setup genera Albor_Setup_1.2.2.exe para Windows x64 con .NET 10 incluido y conserva el AppId para actualizar instalaciones anteriores.
+- La publicación excluye connection.local.txt y las credenciales; los registros de versión y las huellas SHA-256 se guardan junto al instalador en Instalador/salida.
+- La solución compiló en Release con 0 errores y 0 advertencias. La verificación estática comprobó 156 archivos C# de aplicación y resolvió las 230 referencias a procedimientos almacenados.

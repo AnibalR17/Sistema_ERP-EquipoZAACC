@@ -2,6 +2,13 @@
 
 Gestión de ventas, compras e inventario.
 
+## Versión 1.2.2
+
+- Integra la rama `procedimientos` y agrupa las validaciones en nueve archivos por dominio funcional.
+- Retira tres envoltorios de validación y un alias redundante, actualizando sus consumidores y pruebas y conservando las condiciones y los mensajes de error.
+- Corrige la codificación y las referencias de la documentación de validaciones.
+- El instalador **Albor_Setup_1.2.2.exe** instala **Albor.exe 1.2.2** para Windows x64 con .NET 10 incluido. Se genera localmente en `Instalador/salida/` y conserva la identidad de instalación para actualizar las versiones anteriores.
+
 ## Versión 1.2.1
 
 - Agrega **Abrir carpeta de gráficos** en la ventana de gráficos de R para abrir `%LOCALAPPDATA%\Sistema_ERP\GraficosR` en el Explorador de archivos.
