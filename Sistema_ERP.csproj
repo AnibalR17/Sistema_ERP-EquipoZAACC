@@ -7,6 +7,9 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Albor</AssemblyName>
+    <RootNamespace>Sistema_ERP</RootNamespace>
+    <Version>1.1.0</Version>
     <ApplicationIcon Condition="Exists('Recursos/Marca/albor.ico')">Recursos/Marca/albor.ico</ApplicationIcon>
     <Product>Albor</Product>
     <Title>Albor</Title>

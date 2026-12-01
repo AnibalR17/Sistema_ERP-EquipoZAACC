@@ -2,6 +2,15 @@
 
 Gestión de ventas, compras e inventario.
 
+## Versión 1.1.0
+
+- El programa se compila como **Albor.exe**, con producto y título **Albor**, versión **1.1.0** y el icono de la marca integrado.
+- La identidad incluye el logo A azul con sol naranja y las paletas clara y oscura en blanco, azul y naranja.
+- Las tablas comparten colores de cabeceras, filas alternas, selección y edición; conservan el tema al cargar o recargar datos. Las filas de error también se adaptan al modo oscuro.
+- El instalador para Windows x64 se genera como **Albor_Setup_1.1.0.exe**. La receta local `Instalador/construir_instalador.ps1 -Version 1.1.0` guarda el commit, los datos de identidad y la huella SHA256 junto al instalador.
+
+`Sistema_ERP.csproj` conserva el nombre del proyecto y los namespaces existentes para mantener sus referencias. `AssemblyName` define el ejecutable Albor y `Version` fija la versión predeterminada de compilación.
+
 
 ## Organizacion del proyecto
 
