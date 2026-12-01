@@ -11,15 +11,10 @@ namespace Sistema_ERP.Clases
         public static int Proveedor(Proveedor proveedor)
         {
             proveedor.Validar();
-            const string sql = @"DECLARE @insertados TABLE (id_proveedor int);
-                                 INSERT INTO dbo.Proveedor
-                                     (nombre_empresa, rtn, contacto, telefono, correo, direccion)
-                                 OUTPUT INSERTED.id_proveedor INTO @insertados
-                                 VALUES (@nombre, @rtn, @contacto, @telefono, @correo, @direccion);
-                                 SELECT id_proveedor FROM @insertados;";
+
             using SqlConnection conexion = Conexion.AbrirConexion();
             AutorizacionDatos.ExigirAlguno(conexion, true, Modulos.proveedores, Modulos.directorio);
-            using var comando = new SqlCommand(sql, conexion);
+            using var comando = Procedimientos.Crear("dbo.usp_Proveedor_Insertar", conexion);
             ProveedorDatos.AgregarParametros(comando, proveedor);
             return (int)comando.ExecuteScalar();
         }
@@ -28,15 +23,9 @@ namespace Sistema_ERP.Clases
         {
             GuardarCategoriaValidacion.Validar(nombre, descripcion);
 
-            const string sql = @"DECLARE @categoriasInsertadas TABLE (id_categoria int);
-                                 INSERT INTO dbo.Categoria (nombre, descripcion)
-                                 OUTPUT INSERTED.id_categoria INTO @categoriasInsertadas
-                                 VALUES (@nombre, @descripcion);
-                                 SELECT id_categoria FROM @categoriasInsertadas;";
-
             using SqlConnection conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.productos, gestionar: true);
-            using var comando = new SqlCommand(sql, conexion);
+            using var comando = Procedimientos.Crear("dbo.usp_Categoria_Insertar", conexion);
             comando.Parameters.Add("@nombre", SqlDbType.NVarChar, 100).Value = nombre.Trim();
             comando.Parameters.Add("@descripcion", SqlDbType.NVarChar, 300).Value =
                 string.IsNullOrWhiteSpace(descripcion) ? DBNull.Value : descripcion.Trim();

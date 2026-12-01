@@ -14,16 +14,7 @@ namespace Sistema_ERP
             using var conexion = Conexion.AbrirConexion();
             using var transaccion = conexion.BeginTransaction();
             AutorizacionDatos.Exigir(conexion, Modulos.inventario, transaccion: transaccion);
-            using var adaptador = new SqlDataAdapter("""
-                SELECT i.id_tienda, i.id_producto, t.nombre AS Tienda, p.codigo_barras AS Codigo,
-                       p.nombre AS Producto, i.existencia AS Existencia, i.reservado AS Reservado,
-                       i.existencia-i.reservado AS Disponible, i.stock_minimo AS Minimo
-                FROM dbo.InventarioTienda i
-                JOIN dbo.Tienda t ON t.id_tienda=i.id_tienda
-                JOIN dbo.Producto p ON p.id_producto=i.id_producto
-                WHERE t.activo=1 AND p.activo=1 AND i.existencia-i.reservado<=i.stock_minimo
-                ORDER BY t.nombre, p.nombre, i.id_producto
-                """, conexion);
+            using var adaptador = Procedimientos.Adaptador("dbo.usp_Inventario_AlertasStock", conexion);
             adaptador.SelectCommand.Transaction = transaccion;
             var alertas = new DataTable();
             adaptador.Fill(alertas);
@@ -35,16 +26,7 @@ namespace Sistema_ERP
         {
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.inventario);
-            using var adaptador = new SqlDataAdapter("""
-                SELECT p.id_producto, p.codigo_barras AS Codigo, p.nombre AS Producto,
-                       ISNULL(i.existencia,0) AS Existencia, ISNULL(i.reservado,0) AS Reservado,
-                       ISNULL(i.existencia-i.reservado,0) AS Disponible, ISNULL(i.stock_minimo,0) AS Minimo,
-                       p.activo AS Activo, i.version_fila
-                FROM dbo.Producto p LEFT JOIN dbo.InventarioTienda i ON i.id_producto=p.id_producto AND i.id_tienda=@tienda
-                WHERE (p.activo=1 OR i.id_producto IS NOT NULL)
-                AND (@buscar=N'' OR CHARINDEX(@buscar,p.nombre)>0 OR CHARINDEX(@buscar,p.codigo_barras)>0)
-                ORDER BY p.nombre
-                """, conexion);
+            using var adaptador = Procedimientos.Adaptador("dbo.usp_Inventario_Existencias", conexion);
             adaptador.SelectCommand.Parameters.Add("@tienda", SqlDbType.Int).Value = tienda;
             adaptador.SelectCommand.Parameters.Add("@buscar", SqlDbType.NVarChar, 150).Value = buscar.Trim();
             var tabla = new DataTable();
@@ -57,20 +39,7 @@ namespace Sistema_ERP
             ConsultarInventarioValidacion.Fechas(desde, hasta);
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.inventario);
-            using var adaptador = new SqlDataAdapter("""
-                SELECT m.id_movimiento AS Id, m.fecha AS FechaUTC, p.nombre AS Producto, m.tipo AS Tipo,
-                       m.cantidad_delta AS Cantidad, u.nombre_usuario AS Usuario, m.motivo AS Motivo,
-                       dt.id_traspaso AS Traspaso, m.id_movimiento_revertido AS ReversoDe,
-                       CONVERT(bit,CASE WHEN r.id_movimiento IS NULL THEN 0 ELSE 1 END) AS Revertido
-                FROM dbo.MovimientoInventario m JOIN dbo.Producto p ON p.id_producto=m.id_producto
-                JOIN dbo.Usuario u ON u.id_usuario=m.id_usuario
-                LEFT JOIN dbo.DetalleTraspaso dt ON dt.id_detalle_traspaso=m.id_detalle_traspaso
-                LEFT JOIN dbo.MovimientoInventario r ON r.id_movimiento_revertido=m.id_movimiento
-                WHERE m.id_tienda=@tienda AND m.fecha>=@desde AND m.fecha<@hasta
-                AND (@buscar=N'' OR CHARINDEX(@buscar,p.nombre)>0 OR CHARINDEX(@buscar,p.codigo_barras)>0
-                     OR CHARINDEX(@buscar,m.tipo)>0 OR CHARINDEX(@buscar,ISNULL(m.motivo,N''))>0)
-                ORDER BY m.id_movimiento DESC
-                """, conexion);
+            using var adaptador = Procedimientos.Adaptador("dbo.usp_Inventario_Movimientos", conexion);
             adaptador.SelectCommand.Parameters.Add("@tienda", SqlDbType.Int).Value = tienda;
             adaptador.SelectCommand.Parameters.Add("@buscar", SqlDbType.NVarChar, 150).Value = buscar.Trim();
             adaptador.SelectCommand.Parameters.Add("@desde", SqlDbType.DateTime2).Value = desde.Date;
@@ -87,14 +56,7 @@ namespace Sistema_ERP
             using var transaccion = conexion.BeginTransaction(IsolationLevel.Serializable);
             Preparar(conexion, transaccion, "Cambio de stock mínimo");
             ComprobarVersion(conexion, transaccion, tienda, producto, version);
-            using var comando = new SqlCommand("""
-                IF NOT EXISTS(SELECT 1 FROM dbo.Tienda WITH(HOLDLOCK) WHERE id_tienda=@tienda AND activo=1)
-                    OR NOT EXISTS(SELECT 1 FROM dbo.Producto WITH(HOLDLOCK) WHERE id_producto=@producto AND activo=1)
-                    THROW 50001, 'La tienda y el producto deben estar activos.', 1;
-                IF EXISTS(SELECT 1 FROM dbo.InventarioTienda WHERE id_tienda=@tienda AND id_producto=@producto)
-                    UPDATE dbo.InventarioTienda SET stock_minimo=@minimo WHERE id_tienda=@tienda AND id_producto=@producto;
-                ELSE INSERT dbo.InventarioTienda(id_tienda,id_producto,stock_minimo) VALUES(@tienda,@producto,@minimo);
-                """, conexion, transaccion);
+            using var comando = Procedimientos.Crear("dbo.usp_Inventario_GuardarMinimo", conexion, transaccion);
             comando.Parameters.Add("@tienda", SqlDbType.Int).Value = tienda;
             comando.Parameters.Add("@producto", SqlDbType.Int).Value = producto;
             comando.Parameters.Add("@minimo", SqlDbType.Int).Value = minimo;
@@ -104,7 +66,7 @@ namespace Sistema_ERP
 
         private static void ComprobarVersion(SqlConnection conexion, SqlTransaction transaccion, int tienda, int producto, byte[]? version)
         {
-            using var comando = new SqlCommand("SELECT version_fila FROM dbo.InventarioTienda WITH(UPDLOCK,HOLDLOCK) WHERE id_tienda=@tienda AND id_producto=@producto", conexion, transaccion);
+            using var comando = Procedimientos.Crear("dbo.usp_Inventario_ComprobarVersion", conexion, transaccion);
             comando.Parameters.Add("@tienda", SqlDbType.Int).Value = tienda;
             comando.Parameters.Add("@producto", SqlDbType.Int).Value = producto;
             byte[]? actual = comando.ExecuteScalar() as byte[];
@@ -114,14 +76,7 @@ namespace Sistema_ERP
         private static int Preparar(SqlConnection conexion, SqlTransaction transaccion, string motivo)
         {
             int usuario = AutorizacionDatos.Exigir(conexion, Modulos.inventario, gestionar: true, transaccion: transaccion);
-            using var comando = new SqlCommand("""
-                IF EXISTS(SELECT requerido.nombre FROM (VALUES (N'trg_MovimientoInventario_aplicar'),
-                    (N'trg_MovimientoInventario_validar'),(N'trg_MovimientoInventario_inmutable')) requerido(nombre)
-                    WHERE NOT EXISTS(SELECT 1 FROM sys.triggers t WHERE t.object_id=OBJECT_ID(N'dbo.'+requerido.nombre) AND t.is_disabled=0))
-                    THROW 50004, 'Instale Triggers2.sql antes de guardar el mínimo.', 1;
-                EXEC sys.sp_set_session_context @key=N'id_usuario',@value=@usuario;
-                EXEC sys.sp_set_session_context @key=N'motivo',@value=@motivo;
-                """, conexion, transaccion);
+            using var comando = Procedimientos.Crear("dbo.usp_Inventario_Preparar", conexion, transaccion);
             comando.Parameters.Add("@usuario", SqlDbType.Int).Value = usuario;
             comando.Parameters.Add("@motivo", SqlDbType.NVarChar, 500).Value = motivo;
             comando.ExecuteNonQuery();

@@ -9,7 +9,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Albor</AssemblyName>
     <RootNamespace>Sistema_ERP</RootNamespace>
-    <Version>1.1.1</Version>
+    <Version>1.2.0</Version>
     <ApplicationIcon Condition="Exists('Recursos/Marca/albor.ico')">Recursos/Marca/albor.ico</ApplicationIcon>
     <Product>Albor</Product>
     <Title>Albor</Title>
@@ -265,6 +265,9 @@
     <EmbeddedResource Include="Base de Datos/Triggers2.sql" LogicalName="Sistema_ERP.Setup.Triggers.sql" />
     <EmbeddedResource Include="Datos/Migraciones/002_bitacora_sistema.sql" LogicalName="Sistema_ERP.Setup.Bitacora.sql" />
     <EmbeddedResource Include="Datos/Migraciones/006_passkeys.sql" LogicalName="Sistema_ERP.Setup.Passkeys.sql" />
+    <EmbeddedResource Include="Datos/Migraciones/007_catalogos_procedimientos.sql" LogicalName="Sistema_ERP.Setup.Catalogos.sql" />
+    <EmbeddedResource Include="Datos/Migraciones/008_operaciones_procedimientos.sql" LogicalName="Sistema_ERP.Setup.Operaciones.sql" />
+    <EmbeddedResource Include="Datos/Instalacion/*.sql" LogicalName="Sistema_ERP.Setup.%(Filename).sql" />
     <EmbeddedResource Include="Datos/Plantillas/Plantilla_carga_masiva.xlsx" LogicalName="Sistema_ERP.PlantillaCargaMasiva.xlsx" />
     <EmbeddedResource Include="Recursos/Marca/albor-simbolo.png" LogicalName="Sistema_ERP.Marca.Simbolo.png"
                       Condition="Exists('Recursos/Marca/albor-simbolo.png')" />

@@ -10,38 +10,28 @@ namespace Sistema_ERP.Datos
         private const int uniqueIndex = 2601;
         private const int uniqueConstraint = 2627;
 
-
         public static DataTable Listar(bool incluirInactivos)
         {
-            const string sql = @"SELECT id_cliente, nombre, telefono, correo,
-                                        CAST(CASE WHEN desactivado_en IS NULL THEN 1 ELSE 0 END AS bit) AS activo,
-                                        desactivado_en, motivo_desactivacion, actualizado_en
-                                 FROM Cliente
-                                 WHERE (@incluir = 1 OR desactivado_en IS NULL)
-                                 ORDER BY nombre";
 
             using SqlConnection conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.directorio);
-            using var comando = new SqlCommand(sql, conexion);
-            comando.Parameters.Add("@incluir", SqlDbType.Bit).Value = incluirInactivos;
+            using var comando = Procedimientos.Crear("dbo.usp_Cliente_Listar", conexion);
+            comando.Parameters.Add("@incluirInactivos", SqlDbType.Bit).Value = incluirInactivos;
             using var adaptador = new SqlDataAdapter(comando);
             var tabla = new DataTable();
             adaptador.Fill(tabla);
             return tabla;
         }
 
-
         public static int Agregar(Cliente cliente)
         {
             cliente.Validar();
-            const string sql = @"INSERT INTO Cliente (nombre, telefono, correo)
-                                 OUTPUT INSERTED.id_cliente
-                                 VALUES (@nombre, @telefono, @correo)";
+
             try
             {
                 using SqlConnection conexion = Conexion.AbrirConexion();
                 AutorizacionDatos.Exigir(conexion, Modulos.directorio, gestionar: true);
-                using var comando = new SqlCommand(sql, conexion);
+                using var comando = Procedimientos.Crear("dbo.usp_Cliente_Insertar", conexion);
                 AgregarParametros(comando, cliente);
                 return (int)comando.ExecuteScalar();
             }
@@ -54,18 +44,15 @@ namespace Sistema_ERP.Datos
         public static bool Editar(Cliente cliente)
         {
             cliente.Validar();
-            const string sql = @"UPDATE Cliente
-                                 SET nombre = @nombre, telefono = @telefono, correo = @correo,
-                                     actualizado_en = SYSDATETIME()
-                                 WHERE id_cliente = @id";
+
             try
             {
                 using SqlConnection conexion = Conexion.AbrirConexion();
                 AutorizacionDatos.Exigir(conexion, Modulos.directorio, gestionar: true);
-                using var comando = new SqlCommand(sql, conexion);
+                using var comando = Procedimientos.Crear("dbo.usp_Cliente_Actualizar", conexion);
                 AgregarParametros(comando, cliente);
                 comando.Parameters.Add("@id", SqlDbType.Int).Value = cliente.IdCliente;
-                return comando.ExecuteNonQuery() > 0;
+                return Convert.ToInt32(comando.ExecuteScalar()) > 0;
             }
             catch (SqlException ex) when (EsDuplicado(ex))
             {
@@ -73,37 +60,27 @@ namespace Sistema_ERP.Datos
             }
         }
 
-
         public static bool Desactivar(int idCliente, string motivo, int? desactivadoPor = null)
         {
             DesactivarRegistroValidacion.Cliente(motivo);
 
-            const string sql = @"UPDATE Cliente
-                                 SET desactivado_en = SYSDATETIME(), desactivado_por = @por,
-                                     motivo_desactivacion = @motivo, actualizado_en = SYSDATETIME()
-                                 WHERE id_cliente = @id AND desactivado_en IS NULL";
-
             using SqlConnection conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.directorio, gestionar: true);
-            using var comando = new SqlCommand(sql, conexion);
+            using var comando = Procedimientos.Crear("dbo.usp_Cliente_Desactivar", conexion);
             comando.Parameters.Add("@id", SqlDbType.Int).Value = idCliente;
             comando.Parameters.Add("@motivo", SqlDbType.NVarChar, 250).Value = motivo.Trim();
-            comando.Parameters.Add("@por", SqlDbType.Int).Value = (object?)desactivadoPor ?? DBNull.Value;
-            return comando.ExecuteNonQuery() > 0;
+            comando.Parameters.Add("@desactivadoPor", SqlDbType.Int).Value = (object?)desactivadoPor ?? DBNull.Value;
+            return Convert.ToInt32(comando.ExecuteScalar()) > 0;
         }
 
         public static bool Reactivar(int idCliente)
         {
-            const string sql = @"UPDATE Cliente
-                                 SET desactivado_en = NULL, desactivado_por = NULL,
-                                     motivo_desactivacion = NULL, actualizado_en = SYSDATETIME()
-                                 WHERE id_cliente = @id AND desactivado_en IS NOT NULL";
 
             using SqlConnection conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.directorio, gestionar: true);
-            using var comando = new SqlCommand(sql, conexion);
+            using var comando = Procedimientos.Crear("dbo.usp_Cliente_Reactivar", conexion);
             comando.Parameters.Add("@id", SqlDbType.Int).Value = idCliente;
-            return comando.ExecuteNonQuery() > 0;
+            return Convert.ToInt32(comando.ExecuteScalar()) > 0;
         }
 
         private static void AgregarParametros(SqlCommand comando, Cliente c)

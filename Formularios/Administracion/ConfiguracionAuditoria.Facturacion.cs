@@ -56,7 +56,7 @@ public sealed partial class ConfiguracionAuditoria
         {
             object? seleccion = tiendaCai.SelectedValue;
             tiendaCai.DisplayMember = "nombre"; tiendaCai.ValueMember = "id_tienda";
-            var tiendas = VentaDatos.Consultar("SELECT id_tienda,nombre FROM dbo.Tienda WHERE activo=1 ORDER BY nombre", modulo: Modulos.configuracion);
+            var tiendas = VentaDatos.Consultar("dbo.usp_Venta_TiendasActivas", modulo: Modulos.configuracion);
             tiendaCai.DataSource = tiendas;
             if (seleccion is int id && tiendas.AsEnumerable().Any(t => t.Field<int>("id_tienda") == id)) tiendaCai.SelectedValue = id;
             CargarCai();

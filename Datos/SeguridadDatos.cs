@@ -8,26 +8,12 @@ namespace Sistema_ERP
 
     public static class SeguridadDatos
     {
-        private static (string Tabla, string Id) Entidad(TipoSeguridad tipo) => tipo switch
-        {
-            TipoSeguridad.Usuarios => ("Usuario", "id_usuario"),
-            TipoSeguridad.Roles => ("Rol", "id_rol"),
-            TipoSeguridad.Permisos => ("Permiso", "id_permiso"),
-            _ => throw new ArgumentOutOfRangeException(nameof(tipo))
-        };
-
         public static DataTable Listar(TipoSeguridad tipo, bool inactivos)
         {
-            var (tabla, id) = Entidad(tipo);
-            string campos = tipo switch
-            {
-                TipoSeguridad.Usuarios => "nombre_usuario AS Primero, CONVERT(nvarchar(20),id_empleado) AS Segundo, id_empleado, CAST('' AS nvarchar(300)) AS Descripcion",
-                TipoSeguridad.Roles => "codigo AS Primero, nombre AS Segundo, descripcion AS Descripcion",
-                _ => "modulo AS Primero, accion AS Segundo, descripcion AS Descripcion"
-            };
+            string procedimiento = tipo switch { TipoSeguridad.Usuarios => "dbo.usp_Seguridad_ListarUsuarios", TipoSeguridad.Roles => "dbo.usp_Seguridad_ListarRoles", TipoSeguridad.Permisos => "dbo.usp_Seguridad_ListarPermisos", _ => throw new ArgumentOutOfRangeException(nameof(tipo)) };
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.seguridad);
-            using var adaptador = new SqlDataAdapter($"SELECT {id} AS Id, {campos}, activo, motivo_desactivacion, version_fila FROM dbo.{tabla} WHERE activo=1 OR @inactivos=1 ORDER BY Primero", conexion);
+            using var adaptador = Procedimientos.Adaptador(procedimiento, conexion);
             adaptador.SelectCommand.Parameters.Add("@inactivos", SqlDbType.Bit).Value = inactivos;
             var resultado = new DataTable();
             adaptador.Fill(resultado);
@@ -38,7 +24,7 @@ namespace Sistema_ERP
         {
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.seguridad);
-            using var adaptador = new SqlDataAdapter("SELECT id_empleado AS Id, nombre AS Nombre, activo FROM dbo.Empleado ORDER BY nombre", conexion);
+            using var adaptador = Procedimientos.Adaptador("dbo.usp_Seguridad_Empleados", conexion);
             var tabla = new DataTable();
             adaptador.Fill(tabla);
             return tabla;
@@ -48,20 +34,10 @@ namespace Sistema_ERP
         {
             if (tipo == TipoSeguridad.Permisos) return new DataTable();
             bool usuario = tipo == TipoSeguridad.Usuarios;
-            string entidad = usuario ? "Rol" : "Permiso";
-            string clave = usuario ? "id_rol" : "id_permiso";
-            string relacion = usuario ? "UsuarioRol" : "RolPermiso";
-            string propietario = usuario ? "id_usuario" : "id_rol";
-            string nombre = usuario ? "e.nombre" : "e.codigo";
-            string detalle = usuario ? "" : ", e.modulo AS Modulo, e.accion AS Accion, e.descripcion AS Descripcion";
+            string procedimiento = usuario ? "dbo.usp_Seguridad_AsignacionesUsuarios" : "dbo.usp_Seguridad_AsignacionesRoles";
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.seguridad);
-            using var adaptador = new SqlDataAdapter($"""
-                SELECT e.{clave} AS Id, {nombre} + CASE WHEN e.activo=0 THEN N' (inactivo)' ELSE N'' END AS Nombre,
-                       e.activo, CONVERT(bit,CASE WHEN r.activo=1 THEN 1 ELSE 0 END) AS Asignado{detalle}
-                FROM dbo.{entidad} e LEFT JOIN dbo.{relacion} r ON r.{clave}=e.{clave} AND r.{propietario}=@id
-                WHERE e.activo=1 OR r.activo=1 ORDER BY Nombre
-                """, conexion);
+            using var adaptador = Procedimientos.Adaptador(procedimiento, conexion);
             adaptador.SelectCommand.Parameters.Add("@id", SqlDbType.Int).Value = (object?)id ?? DBNull.Value;
             var tabla = new DataTable();
             adaptador.Fill(tabla);
@@ -74,28 +50,16 @@ namespace Sistema_ERP
             using (var transaccion = conexion.BeginTransaction(IsolationLevel.Serializable))
             {
                 int usuario = AutorizacionDatos.Exigir(conexion, Modulos.seguridad, gestionar: true, transaccion: transaccion);
-                using var comando = new SqlCommand { Connection = conexion, Transaction = transaccion };
-                var valores = new List<string>();
                 foreach (var pantalla in CatalogoPermisos.Pantallas)
-                {
                     foreach (var (accion, descripcion) in new[] { ("CONSULTAR", pantalla.Consulta), ("GESTIONAR", pantalla.Gestion) })
                     {
-                        int indice = valores.Count;
-                        valores.Add($"(@modulo{indice},@accion{indice},@descripcion{indice})");
-                        comando.Parameters.Add($"@modulo{indice}", SqlDbType.VarChar, 50).Value = pantalla.Modulo;
-                        comando.Parameters.Add($"@accion{indice}", SqlDbType.VarChar, 30).Value = accion;
-                        comando.Parameters.Add($"@descripcion{indice}", SqlDbType.NVarChar, 300).Value = descripcion;
+                        using var comando = Procedimientos.Crear("dbo.usp_Seguridad_AsegurarPermiso", conexion, transaccion);
+                        comando.Parameters.Add("@modulo", SqlDbType.VarChar, 50).Value = pantalla.Modulo;
+                        comando.Parameters.Add("@accion", SqlDbType.VarChar, 30).Value = accion;
+                        comando.Parameters.Add("@descripcion", SqlDbType.NVarChar, 300).Value = descripcion;
+                        comando.Parameters.Add("@usuario", SqlDbType.Int).Value = usuario;
+                        comando.ExecuteNonQuery();
                     }
-                }
-                comando.CommandText = $"""
-                    INSERT dbo.Permiso(modulo,accion,descripcion,creado_por)
-                    SELECT c.modulo,c.accion,c.descripcion,@usuario
-                    FROM (VALUES {string.Join(",", valores)}) c(modulo,accion,descripcion)
-                    WHERE NOT EXISTS(SELECT 1 FROM dbo.Permiso p WITH(UPDLOCK,HOLDLOCK)
-                        WHERE p.modulo=c.modulo AND p.accion=c.accion);
-                    """;
-                comando.Parameters.Add("@usuario", SqlDbType.Int).Value = usuario;
-                comando.ExecuteNonQuery();
                 transaccion.Commit();
             }
             return Asignaciones(TipoSeguridad.Roles, idRol);
@@ -105,15 +69,7 @@ namespace Sistema_ERP
         {
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.seguridad);
-            using var adaptador = new SqlDataAdapter("""
-                SELECT r.id_rol AS IdRol, r.codigo AS CodigoRol, p.id_permiso AS IdPermiso,
-                       p.modulo AS Modulo, p.accion AS Accion, p.descripcion AS Descripcion
-                FROM dbo.Rol r
-                LEFT JOIN dbo.RolPermiso rp ON rp.id_rol=r.id_rol AND rp.activo=1
-                LEFT JOIN dbo.Permiso p ON p.id_permiso=rp.id_permiso AND p.activo=1
-                WHERE r.activo=1
-                ORDER BY r.id_rol, p.modulo, p.accion
-                """, conexion);
+            using var adaptador = Procedimientos.Adaptador("dbo.usp_Seguridad_PermisosPorRol", conexion);
             var tabla = new DataTable();
             adaptador.Fill(tabla);
             return tabla;
@@ -122,7 +78,7 @@ namespace Sistema_ERP
         public static int Guardar(TipoSeguridad tipo, int? id, byte[]? version, string primero,
             string segundo, string descripcion, int? empleado, string contrasena, int[] asignaciones)
         {
-            var (tabla, clave) = Entidad(tipo);
+
             primero = primero.Trim(); segundo = segundo.Trim(); descripcion = descripcion.Trim();
             string? hash = null;
             switch (tipo)
@@ -138,35 +94,12 @@ namespace Sistema_ERP
             AutorizacionDatos.Exigir(conexion, Modulos.seguridad, gestionar: true, transaccion: transaccion);
             if (tipo == TipoSeguridad.Usuarios)
             {
-                using var comprobar = new SqlCommand("""
-                    SELECT COUNT(*) FROM dbo.Empleado e WITH (UPDLOCK,HOLDLOCK) WHERE e.id_empleado=@empleado
-                    AND (e.activo=1 OR EXISTS(SELECT 1 FROM dbo.Usuario u WHERE u.id_usuario=@id AND u.id_empleado=e.id_empleado))
-                    """, conexion, transaccion);
+                using var comprobar = Procedimientos.Crear("dbo.usp_Seguridad_Guardar", conexion, transaccion);
                 comprobar.Parameters.Add("@empleado", SqlDbType.Int).Value = empleado!.Value;
                 comprobar.Parameters.Add("@id", SqlDbType.Int).Value = (object?)id ?? DBNull.Value;
                 GuardarUsuarioValidacion.EmpleadoActivo(Convert.ToInt32(comprobar.ExecuteScalar()) == 1);
             }
-            string columnas = tipo switch
-            {
-                TipoSeguridad.Usuarios => "nombre_usuario,id_empleado,contrasena_hash",
-                TipoSeguridad.Roles => "codigo,nombre,descripcion",
-                _ => "modulo,accion,descripcion"
-            };
-            string valores = tipo == TipoSeguridad.Usuarios ? "@primero,@empleado,@hash" : "@primero,@segundo,@descripcion";
-            string cambios = tipo switch
-            {
-                TipoSeguridad.Usuarios => """
-                    nombre_usuario=@primero,id_empleado=@empleado,
-                    contrasena_hash=COALESCE(@hash,contrasena_hash),
-                    debe_cambiar_contrasena=CASE WHEN @hash IS NULL THEN debe_cambiar_contrasena ELSE 1 END,
-                    contrasena_actualizada_en=CASE WHEN @hash IS NULL THEN contrasena_actualizada_en ELSE SYSUTCDATETIME() END
-                    """,
-                TipoSeguridad.Roles => "codigo=@primero,nombre=@segundo,descripcion=@descripcion",
-                _ => "modulo=@primero,accion=@segundo,descripcion=@descripcion"
-            };
-            using var comando = new SqlCommand(id.HasValue
-                ? $"UPDATE dbo.{tabla} SET {cambios},actualizado_en=SYSUTCDATETIME() WHERE {clave}=@id AND activo=1 AND version_fila=@version; SELECT CONVERT(int,@@ROWCOUNT);"
-                : $"INSERT dbo.{tabla}({columnas}) VALUES({valores}); SELECT CONVERT(int,SCOPE_IDENTITY());", conexion, transaccion);
+            using var comando = Procedimientos.Crear(tipo switch { TipoSeguridad.Usuarios => "dbo.usp_Seguridad_GuardarUsuarios", TipoSeguridad.Roles => "dbo.usp_Seguridad_GuardarRoles", TipoSeguridad.Permisos => "dbo.usp_Seguridad_GuardarPermisos", _ => throw new ArgumentOutOfRangeException(nameof(tipo)) }, conexion, transaccion);
             comando.Parameters.Add("@primero", tipo == TipoSeguridad.Usuarios ? SqlDbType.NVarChar : SqlDbType.VarChar, tipo == TipoSeguridad.Roles ? 30 : 50).Value = primero;
             comando.Parameters.Add("@segundo", tipo == TipoSeguridad.Permisos ? SqlDbType.VarChar : SqlDbType.NVarChar, tipo == TipoSeguridad.Roles ? 80 : 30).Value = segundo;
             comando.Parameters.Add("@descripcion", SqlDbType.NVarChar, 300).Value = descripcion;
@@ -185,13 +118,11 @@ namespace Sistema_ERP
         private static void GuardarAsignaciones(SqlConnection conexion, SqlTransaction transaccion, TipoSeguridad tipo, int id, int[] seleccion)
         {
             bool usuario = tipo == TipoSeguridad.Usuarios;
-            string tabla = usuario ? "UsuarioRol" : "RolPermiso";
-            string propietario = usuario ? "id_usuario" : "id_rol";
-            string destino = usuario ? "id_rol" : "id_permiso";
-            string entidad = usuario ? "Rol" : "Permiso";
+            string leerProcedimiento = usuario ? "dbo.usp_Seguridad_LeerAsignacionesUsuarios" : "dbo.usp_Seguridad_LeerAsignacionesRoles";
+            string guardarProcedimiento = usuario ? "dbo.usp_Seguridad_GuardarAsignacionUsuarios" : "dbo.usp_Seguridad_GuardarAsignacionRoles";
             var seleccionados = seleccion.ToHashSet();
             var existentes = new Dictionary<int, bool>();
-            using (var leer = new SqlCommand($"SELECT {destino},activo FROM dbo.{tabla} WITH (UPDLOCK,HOLDLOCK) WHERE {propietario}=@id", conexion, transaccion))
+            using (var leer = Procedimientos.Crear(leerProcedimiento, conexion, transaccion))
             {
                 leer.Parameters.Add("@id", SqlDbType.Int).Value = id;
                 using var lector = leer.ExecuteReader();
@@ -201,14 +132,7 @@ namespace Sistema_ERP
             {
                 bool activar = seleccionados.Contains(relacionado);
                 if (existentes.TryGetValue(relacionado, out bool previo) && previo == activar) continue;
-                using var comando = new SqlCommand($"""
-                    IF @activo=1 AND NOT EXISTS(SELECT 1 FROM dbo.{entidad} WITH (UPDLOCK,HOLDLOCK) WHERE {destino}=@destino AND activo=1)
-                        THROW 50001, 'No se pueden agregar asignaciones a registros inactivos.', 1;
-                    IF EXISTS(SELECT 1 FROM dbo.{tabla} WHERE {propietario}=@id AND {destino}=@destino)
-                        UPDATE dbo.{tabla} SET activo=@activo,asignado_en=SYSUTCDATETIME(),asignado_por=NULL WHERE {propietario}=@id AND {destino}=@destino;
-                    ELSE
-                        INSERT dbo.{tabla}({propietario},{destino},activo) VALUES(@id,@destino,@activo);
-                    """, conexion, transaccion);
+                using var comando = Procedimientos.Crear(guardarProcedimiento, conexion, transaccion);
                 comando.Parameters.Add("@id", SqlDbType.Int).Value = id;
                 comando.Parameters.Add("@destino", SqlDbType.Int).Value = relacionado;
                 comando.Parameters.Add("@activo", SqlDbType.Bit).Value = activar;
@@ -219,15 +143,10 @@ namespace Sistema_ERP
         public static void CambiarEstado(TipoSeguridad tipo, int id, byte[] version, bool activar, string motivo)
         {
             CambiarEstadoSeguridadValidacion.Motivo(activar, motivo);
-            var (tabla, clave) = Entidad(tipo);
+            string procedimiento = tipo switch { TipoSeguridad.Usuarios => "dbo.usp_Seguridad_CambiarEstadoUsuarios", TipoSeguridad.Roles => "dbo.usp_Seguridad_CambiarEstadoRoles", TipoSeguridad.Permisos => "dbo.usp_Seguridad_CambiarEstadoPermisos", _ => throw new ArgumentOutOfRangeException(nameof(tipo)) };
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.seguridad, gestionar: true);
-            using var comando = new SqlCommand($"""
-                UPDATE dbo.{tabla} SET desactivado_en=CASE WHEN @activar=1 THEN NULL ELSE SYSUTCDATETIME() END,
-                desactivado_por=NULL,motivo_desactivacion=CASE WHEN @activar=1 THEN NULL ELSE @motivo END,
-                actualizado_en=SYSUTCDATETIME() WHERE {clave}=@id AND version_fila=@version AND activo<>@activar;
-                SELECT CONVERT(int,@@ROWCOUNT);
-                """, conexion);
+            using var comando = Procedimientos.Crear(procedimiento, conexion);
             comando.Parameters.Add("@id", SqlDbType.Int).Value = id;
             comando.Parameters.Add("@version", SqlDbType.Timestamp, 8).Value = version;
             comando.Parameters.Add("@activar", SqlDbType.Bit).Value = activar;

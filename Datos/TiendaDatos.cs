@@ -12,8 +12,8 @@ namespace Sistema_ERP
             AutorizacionDatos.ExigirAlguno(conexion, Modulos.ventas, Modulos.apartados, Modulos.compras,
                 Modulos.inventario, Modulos.traspasos, Modulos.validacion, Modulos.productos,
                 Modulos.cargaMasiva, Modulos.directorio, Modulos.configuracion);
-            using var adaptador = new SqlDataAdapter("SELECT id_tienda,nombre AS Nombre,activo FROM dbo.Tienda WHERE activo=1 OR @incluir=1 ORDER BY nombre", conexion);
-            adaptador.SelectCommand.Parameters.Add("@incluir", SqlDbType.Bit).Value = incluirInactivas;
+            using var adaptador = Procedimientos.Adaptador("dbo.usp_Tienda_ListarParaSeleccion", conexion);
+            adaptador.SelectCommand.Parameters.Add("@incluirInactivas", SqlDbType.Bit).Value = incluirInactivas;
             var tabla = new DataTable(); adaptador.Fill(tabla); return tabla;
         }
 
@@ -21,7 +21,7 @@ namespace Sistema_ERP
         {
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.configuracion);
-            using var adaptador = new SqlDataAdapter("SELECT id_tienda, codigo AS Codigo, nombre AS Nombre, direccion AS Direccion, telefono AS Telefono, activo, motivo_desactivacion FROM dbo.Tienda WHERE activo=1 OR @incluirInactivas=1 ORDER BY nombre", conexion);
+            using var adaptador = Procedimientos.Adaptador("dbo.usp_Tienda_Listar", conexion);
             adaptador.SelectCommand.Parameters.Add("@incluirInactivas", SqlDbType.Bit).Value = incluirInactivas;
             var tabla = new DataTable(); adaptador.Fill(tabla); return tabla;
         }
@@ -33,9 +33,7 @@ namespace Sistema_ERP
             ReactivarRegistroValidacion.Validar(idTienda, nameof(idTienda));
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.configuracion, gestionar: true);
-            using var comando = new SqlCommand(@"UPDATE dbo.Tienda SET desactivado_en=NULL, desactivado_por=NULL,
-                motivo_desactivacion=NULL, actualizado_en=SYSUTCDATETIME() WHERE id_tienda=@id AND activo=0;
-                SELECT CONVERT(int, @@ROWCOUNT);", conexion);
+            using var comando = Procedimientos.Crear("dbo.usp_Tienda_Reactivar", conexion);
             comando.Parameters.Add("@id", SqlDbType.Int).Value = idTienda;
             return (int)comando.ExecuteScalar() > 0;
         }
@@ -45,7 +43,7 @@ namespace Sistema_ERP
             Validar(codigo, nombre, direccion, telefono);
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.configuracion, gestionar: true);
-            using var comando = new SqlCommand("INSERT INTO dbo.Tienda(codigo,nombre,direccion,telefono) VALUES(@codigo,@nombre,@direccion,@telefono)", conexion);
+            using var comando = Procedimientos.Crear("dbo.usp_Tienda_Insertar", conexion);
             Parametros(comando, codigo, nombre, direccion, telefono);
             comando.ExecuteNonQuery();
         }
@@ -56,9 +54,7 @@ namespace Sistema_ERP
             Validar(codigo, nombre, direccion, telefono);
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.configuracion, gestionar: true);
-            using var comando = new SqlCommand(@"UPDATE dbo.Tienda SET codigo=@codigo, nombre=@nombre,
-                direccion=@direccion, telefono=@telefono, actualizado_en=SYSUTCDATETIME()
-                WHERE id_tienda=@id AND activo=1; SELECT CONVERT(int, @@ROWCOUNT);", conexion);
+            using var comando = Procedimientos.Crear("dbo.usp_Tienda_Actualizar", conexion);
             Parametros(comando, codigo, nombre, direccion, telefono);
             comando.Parameters.Add("@id", SqlDbType.Int).Value = idTienda;
             return (int)comando.ExecuteScalar() > 0;

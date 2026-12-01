@@ -8,11 +8,11 @@ namespace Sistema_ERP
 
     public static class TraspasoDatos
     {
-        private static DataTable Consultar(string sql, int? id = null)
+        private static DataTable Consultar(string procedimiento, int? id = null)
         {
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.ExigirAlguno(conexion, Modulos.traspasos, Modulos.validacion);
-            using var adaptador = new SqlDataAdapter(sql, conexion);
+            using var adaptador = Procedimientos.Adaptador(procedimiento, conexion);
             if (id.HasValue)
                 adaptador.SelectCommand.Parameters.Add("@id", SqlDbType.Int).Value = id.Value;
             var tabla = new DataTable();
@@ -22,53 +22,28 @@ namespace Sistema_ERP
 
         public static DataTable Usuarios()
         {
-            const string sql = @"SELECT id_usuario, nombre_usuario FROM dbo.Usuario
-                                 WHERE activo = 1 ORDER BY nombre_usuario";
-            return Consultar(sql);
+
+            return Consultar("dbo.usp_Traspaso_Usuarios");
         }
 
         public static DataTable Listar()
         {
-            const string sql = @"SELECT t.id_traspaso, o.nombre AS Origen, d.nombre AS Destino,
-                                        t.estado, u.nombre_usuario AS Solicitante, t.solicitado_en,
-                                        t.observaciones, t.id_tienda_origen, t.id_tienda_destino, t.version_fila
-                                 FROM dbo.Traspaso t
-                                 JOIN dbo.Tienda o ON o.id_tienda = t.id_tienda_origen
-                                 JOIN dbo.Tienda d ON d.id_tienda = t.id_tienda_destino
-                                 JOIN dbo.Usuario u ON u.id_usuario = t.solicitado_por
-                                 ORDER BY t.id_traspaso DESC";
-            return Consultar(sql);
+
+            return Consultar("dbo.usp_Traspaso_Listar");
         }
 
         public static DataTable Detalle(int id)
         {
-            const string sql = @"SELECT d.id_producto, p.nombre AS Producto, d.cantidad, d.precio_referencia,
-                                        ISNULL(i.existencia, 0) AS existencia,
-                                        ISNULL(i.reservado, 0) AS reservado,
-                                        ISNULL(i.existencia - i.reservado, 0) AS disponible
-                                 FROM dbo.DetalleTraspaso d
-                                 JOIN dbo.Producto p ON p.id_producto = d.id_producto
-                                 JOIN dbo.Traspaso t ON t.id_traspaso = d.id_traspaso
-                                 LEFT JOIN dbo.InventarioTienda i ON i.id_producto = d.id_producto
-                                     AND i.id_tienda = t.id_tienda_origen
-                                 WHERE d.id_traspaso = @id";
-            return Consultar(sql, id);
+
+            return Consultar("dbo.usp_Traspaso_Detalle", id);
         }
 
         public static DataTable Productos(int idTienda, bool incluirInactivos = false)
         {
-            const string sql = @"SELECT p.id_producto, p.nombre, p.precio_unitario,
-                                        ISNULL(i.existencia, 0) AS existencia,
-                                        ISNULL(i.reservado, 0) AS reservado,
-                                        ISNULL(i.existencia - i.reservado, 0) AS disponible
-                                 FROM dbo.Producto p
-                                 LEFT JOIN dbo.InventarioTienda i ON i.id_producto = p.id_producto
-                                     AND i.id_tienda = @id
-                                 WHERE p.activo = 1 OR @incluirInactivos = 1
-                                 ORDER BY p.nombre";
+
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.ExigirAlguno(conexion, Modulos.traspasos, Modulos.validacion);
-            using var adaptador = new SqlDataAdapter(sql, conexion);
+            using var adaptador = Procedimientos.Adaptador("dbo.usp_Traspaso_Productos", conexion);
             adaptador.SelectCommand.Parameters.Add("@id", SqlDbType.Int).Value = idTienda;
             adaptador.SelectCommand.Parameters.Add("@incluirInactivos", SqlDbType.Bit).Value = incluirInactivos;
             var tabla = new DataTable();
@@ -78,12 +53,8 @@ namespace Sistema_ERP
 
         public static DataTable Historial(int id)
         {
-            const string sql = @"SELECT e.fecha, e.estado_anterior, e.estado_nuevo,
-                                        u.nombre_usuario AS Usuario, e.motivo
-                                 FROM dbo.EventoTraspaso e
-                                 JOIN dbo.Usuario u ON u.id_usuario = e.id_usuario
-                                 WHERE e.id_traspaso = @id ORDER BY e.id_evento_traspaso";
-            return Consultar(sql, id);
+
+            return Consultar("dbo.usp_Traspaso_Historial", id);
         }
 
         internal static int Guardar(int? id, byte[]? version, int origen, int destino, int usuario,
@@ -94,8 +65,8 @@ namespace Sistema_ERP
             using var conexion = Conexion.AbrirConexion();
             using var transaccion = conexion.BeginTransaction(IsolationLevel.Serializable);
             AutorizacionDatos.Exigir(conexion, Modulos.traspasos, gestionar: true, transaccion: transaccion);
-            SqlCommand Comando(string sql) => new(sql, conexion, transaccion);
-            using (var validar = Comando(@"SELECT COUNT(*) FROM dbo.Tienda WITH (HOLDLOCK) WHERE activo=1 AND id_tienda IN (@origen,@destino)"))
+            SqlCommand Comando(string procedimiento) => Procedimientos.Crear(procedimiento, conexion, transaccion);
+            using (var validar = Comando("dbo.usp_Traspaso_Guardar"))
             {
                 validar.Parameters.AddWithValue("@origen", origen);
                 validar.Parameters.AddWithValue("@destino", destino);
@@ -104,14 +75,7 @@ namespace Sistema_ERP
             }
             PrepararOperacion(conexion, transaccion, usuario, "Solicitud creada");
             int numero;
-            using (var guardar = Comando(id.HasValue
-                ? @"UPDATE dbo.Traspaso SET observaciones = @texto
-                WHERE id_traspaso=@id AND estado='PENDIENTE' AND version_fila=@version
-                    AND id_tienda_origen=@origen AND id_tienda_destino=@destino;
-                IF @@ROWCOUNT=0 THROW 50001, 'La solicitud cambió o ya no está pendiente. Actualice la lista.', 1;
-                SELECT @id;"
-                : @"INSERT dbo.Traspaso(id_tienda_origen,id_tienda_destino,solicitado_por,observaciones)
-                VALUES(@origen,@destino,@usuario,@texto); SELECT CAST(SCOPE_IDENTITY() AS int);"))
+            using (var guardar = Comando(id.HasValue ? "dbo.usp_Traspaso_Guardar_2" : "dbo.usp_Traspaso_Guardar_3"))
             {
                 guardar.Parameters.AddWithValue("@origen", origen);
                 guardar.Parameters.AddWithValue("@destino", destino);
@@ -121,16 +85,14 @@ namespace Sistema_ERP
                 guardar.Parameters.Add("@version", SqlDbType.Timestamp).Value = (object?)version ?? DBNull.Value;
                 numero = (int)guardar.ExecuteScalar()!;
             }
-            using (var borrar = Comando("DELETE dbo.DetalleTraspaso WHERE id_traspaso=@id"))
+            using (var borrar = Comando("dbo.usp_Traspaso_Guardar_4"))
             {
                 borrar.Parameters.AddWithValue("@id", numero);
                 borrar.ExecuteNonQuery();
             }
             foreach (var linea in lineas)
             {
-                using var detalle = Comando(@"IF NOT EXISTS(SELECT 1 FROM dbo.Producto WITH(HOLDLOCK) WHERE id_producto=@producto AND activo=1)
-                THROW 50002, 'El producto ya no está activo.', 1;
-                INSERT dbo.DetalleTraspaso(id_traspaso,id_producto,cantidad,precio_referencia) VALUES(@id,@producto,@cantidad,@precio)");
+                using var detalle = Comando("dbo.usp_Traspaso_Guardar_5");
                 detalle.Parameters.AddWithValue("@id", numero);
                 detalle.Parameters.AddWithValue("@producto", linea.Producto);
                 detalle.Parameters.AddWithValue("@cantidad", linea.Cantidad);
@@ -146,7 +108,7 @@ namespace Sistema_ERP
 
         internal static void ValidarUsuario(SqlConnection conexion, SqlTransaction transaccion, int usuario)
         {
-            using var comando = new SqlCommand("SELECT COUNT(*) FROM dbo.Usuario WITH(HOLDLOCK) WHERE id_usuario=@usuario AND activo=1", conexion, transaccion);
+            using var comando = Procedimientos.Crear("dbo.usp_Traspaso_ValidarUsuario", conexion, transaccion);
             comando.Parameters.AddWithValue("@usuario", usuario);
             GuardarTraspasoValidacion.UsuarioActivo((int)comando.ExecuteScalar()! == 1);
         }
@@ -156,17 +118,8 @@ namespace Sistema_ERP
             if (SesionActual.Validar(conexion, transaccion) != usuario)
                 throw new InvalidOperationException("El operador debe ser el usuario autenticado.");
             ValidarUsuario(conexion, transaccion, usuario);
-            const string sql = @"IF NOT EXISTS (SELECT 1 FROM sys.triggers
-                                     WHERE object_id = OBJECT_ID(N'dbo.trg_Traspaso_operar') AND is_disabled = 0)
-                                     THROW 50004, 'Instale Triggers2.sql antes de operar traspasos.', 1;
-                                 IF EXISTS(SELECT requerido.nombre FROM (VALUES
-                                     (N'trg_Traspaso_estado'),(N'trg_MovimientoInventario_aplicar'),
-                                     (N'trg_MovimientoInventario_validar'),(N'trg_MovimientoInventario_documento')) requerido(nombre)
-                                     WHERE NOT EXISTS(SELECT 1 FROM sys.triggers t WHERE t.object_id=OBJECT_ID(N'dbo.'+requerido.nombre) AND t.is_disabled=0))
-                                     THROW 50004, 'Instale todos los triggers de inventario y traspasos de Triggers2.sql.', 1;
-                                 EXEC sys.sp_set_session_context @key=N'id_usuario', @value=@usuario;
-                                 EXEC sys.sp_set_session_context @key=N'motivo', @value=@motivo;";
-            using var comando = new SqlCommand(sql, conexion, transaccion);
+
+            using var comando = Procedimientos.Crear("dbo.usp_Traspaso_PrepararOperacion", conexion, transaccion);
             comando.Parameters.Add("@usuario", SqlDbType.Int).Value = usuario;
             comando.Parameters.Add("@motivo", SqlDbType.NVarChar, 500).Value = motivo;
             comando.ExecuteNonQuery();

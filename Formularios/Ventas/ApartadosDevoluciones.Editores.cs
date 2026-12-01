@@ -14,7 +14,7 @@ public sealed partial class ApartadosDevoluciones
     private void NuevoApartado()
     {
         using var ventana = Ventana("Nuevo apartado");
-        var tienda = Combo(VentaDatos.Consultar("SELECT id_tienda,nombre FROM dbo.Tienda WHERE activo=1 ORDER BY nombre", modulo: Modulos.apartados), "id_tienda");
+        var tienda = Combo(VentaDatos.Consultar("dbo.usp_Venta_TiendasActivas", modulo: Modulos.apartados), "id_tienda");
         var cliente = Combo(ApartadoDatos.ClientesActivos(), "id_cliente");
         cliente.Name = "clienteApartado"; cliente.SelectedIndex = -1;
         var buscarCliente = Accion("Buscar cliente…", () =>
@@ -94,7 +94,7 @@ public sealed partial class ApartadosDevoluciones
         tienda.SelectedIndexChanged += (_, _) => { if (!cargandoReferencias) CargarProductos(); }; CargarProductos();
         RecargaManual.Agregar(botones, () =>
         {
-            var tiendas = VentaDatos.Consultar("SELECT id_tienda,nombre FROM dbo.Tienda WHERE activo=1 ORDER BY nombre", modulo: Modulos.apartados);
+            var tiendas = VentaDatos.Consultar("dbo.usp_Venta_TiendasActivas", modulo: Modulos.apartados);
             var clientes = ApartadoDatos.ClientesActivos();
             cargandoReferencias = true;
             try { RecargaManual.Actualizar(tienda, tiendas); RecargaManual.Actualizar(cliente, clientes); }
@@ -181,7 +181,7 @@ public sealed partial class ApartadosDevoluciones
         internal CobroDialogo(string titulo, decimal saldo, bool abono)
         {
             Text = titulo; Size = new Size(550, 470); MinimumSize = Size; StartPosition = FormStartPosition.CenterParent; Padding = new Padding(20); Font = new Font("Segoe UI", 10);
-            metodo = Combo(VentaDatos.Consultar("SELECT id_metodo_pago,nombre,codigo FROM dbo.MetodoPago WHERE activo=1 ORDER BY nombre", modulo: Modulos.apartados), "id_metodo_pago");
+            metodo = Combo(VentaDatos.Consultar("dbo.usp_Venta_MetodosPago", modulo: Modulos.apartados), "id_metodo_pago");
             monto = Dinero(saldo); monto.Value = saldo; monto.Enabled = abono;
             recibido = Dinero(); recibido.Value = saldo;
             bool Efectivo() => metodo.SelectedItem is DataRowView r && string.Equals(Convert.ToString(r["codigo"]), "EFECTIVO", StringComparison.OrdinalIgnoreCase);
@@ -205,7 +205,7 @@ public sealed partial class ApartadosDevoluciones
             var acciones = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, AutoScroll = true };
             acciones.Controls.Add(aceptar);
             RecargaManual.Agregar(acciones, () => RecargaManual.Actualizar(metodo,
-                VentaDatos.Consultar("SELECT id_metodo_pago,nombre,codigo FROM dbo.MetodoPago WHERE activo=1 ORDER BY nombre", modulo: Modulos.apartados)));
+                VentaDatos.Consultar("dbo.usp_Venta_MetodosPago", modulo: Modulos.apartados)));
             filas.Controls.Add(acciones, 0, 9); Controls.Add(filas);
             void Actualizar()
             {

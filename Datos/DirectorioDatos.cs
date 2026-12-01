@@ -6,30 +6,12 @@ namespace Sistema_ERP
 {
     public static class DirectorioDatos
     {
-        private static (string Tabla, string Id, string Nombre, string Identificador) Entidad(TipoDirectorio tipo) => tipo switch
-        {
-            TipoDirectorio.Clientes => ("Cliente", "id_cliente", "nombre", "documento_fiscal"),
-            TipoDirectorio.Proveedores => ("Proveedor", "id_proveedor", "nombre_empresa", "rtn"),
-            TipoDirectorio.Empleados => ("Empleado", "id_empleado", "nombre", "codigo"),
-            _ => throw new ArgumentOutOfRangeException(nameof(tipo))
-        };
-
         public static DataTable Listar(TipoDirectorio tipo, bool incluirInactivos = false)
         {
-            var e = Entidad(tipo);
-            string extras = tipo switch
-            {
-                TipoDirectorio.Clientes => "p.direccion AS Direccion, CAST(NULL AS nvarchar(150)) AS Contacto, CAST(NULL AS int) AS IdTienda, CAST(NULL AS nvarchar(100)) AS Tienda",
-                TipoDirectorio.Proveedores => "p.direccion AS Direccion, p.contacto AS Contacto, CAST(NULL AS int) AS IdTienda, CAST(NULL AS nvarchar(100)) AS Tienda",
-                _ => "CAST(NULL AS nvarchar(300)) AS Direccion, CAST(NULL AS nvarchar(150)) AS Contacto, p.id_tienda AS IdTienda, t.nombre AS Tienda"
-            };
-            string join = tipo == TipoDirectorio.Empleados ? "JOIN dbo.Tienda t ON t.id_tienda=p.id_tienda" : "";
-            string sql = $@"SELECT p.{e.Id} AS Id, p.{e.Nombre} AS Nombre, p.telefono AS Telefono, p.correo AS Correo,
-                p.{e.Identificador} AS Identificador, {extras}, p.activo, p.motivo_desactivacion
-                FROM dbo.{e.Tabla} p {join} WHERE p.activo=1 OR @incluir=1 ORDER BY p.{e.Nombre}";
+            string procedimiento = tipo switch { TipoDirectorio.Clientes => "dbo.usp_Directorio_ListarClientes", TipoDirectorio.Proveedores => "dbo.usp_Directorio_ListarProveedores", TipoDirectorio.Empleados => "dbo.usp_Directorio_ListarEmpleados", _ => throw new ArgumentOutOfRangeException(nameof(tipo)) };
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.directorio);
-            using var adaptador = new SqlDataAdapter(sql, conexion);
+            using var adaptador = Procedimientos.Adaptador(procedimiento, conexion);
             adaptador.SelectCommand.Parameters.Add("@incluir", SqlDbType.Bit).Value = incluirInactivos;
             var tabla = new DataTable(); adaptador.Fill(tabla); return tabla;
         }
@@ -38,7 +20,7 @@ namespace Sistema_ERP
         {
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.directorio);
-            using var adaptador = new SqlDataAdapter("SELECT id_tienda, nombre FROM dbo.Tienda WHERE activo=1 ORDER BY nombre", conexion);
+            using var adaptador = Procedimientos.Adaptador("dbo.usp_Directorio_Tiendas", conexion);
             var tabla = new DataTable(); adaptador.Fill(tabla); return tabla;
         }
 
@@ -56,30 +38,27 @@ namespace Sistema_ERP
         private static bool Guardar(TipoDirectorio tipo, int? id, string nombre, string telefono, string correo,
             string identificador, string direccion, string contacto, int? tienda)
         {
-            var e = Entidad(tipo);
+
             GuardarDirectorioValidacion.Validar(tipo, nombre, telefono, correo, identificador, direccion, contacto, tienda);
             if (tipo == TipoDirectorio.Proveedores)
             {
-                var proveedor = new Proveedor { IdProveedor = id ?? 0, NombreEmpresa = nombre, Telefono = telefono,
-                    Correo = correo, Rtn = identificador, Direccion = direccion, Contacto = contacto };
+                var proveedor = new Proveedor
+                {
+                    IdProveedor = id ?? 0,
+                    NombreEmpresa = nombre,
+                    Telefono = telefono,
+                    Correo = correo,
+                    Rtn = identificador,
+                    Direccion = direccion,
+                    Contacto = contacto
+                };
                 if (id.HasValue) return ProveedorDatos.Editar(proveedor);
                 ProveedorDatos.Agregar(proveedor); return true;
             }
-            string extraColumna = tipo == TipoDirectorio.Empleados ? "id_tienda" : "direccion";
-            string extraParametro = tipo == TipoDirectorio.Empleados ? "@tienda" : "@direccion";
-            string sql = id.HasValue
-                ? $@"UPDATE dbo.{e.Tabla} SET {e.Nombre}=@nombre, telefono=@telefono, correo=@correo,
-                    {e.Identificador}=@identificador, {extraColumna}={extraParametro}, actualizado_en=SYSUTCDATETIME()
-                    WHERE {e.Id}=@id AND activo=1; SELECT CONVERT(int, @@ROWCOUNT);"
-                : $@"INSERT INTO dbo.{e.Tabla}({e.Nombre},telefono,correo,{e.Identificador},{extraColumna})
-                    VALUES(@nombre,@telefono,@correo,@identificador,{extraParametro}); SELECT CONVERT(int, @@ROWCOUNT);";
-            if (tipo == TipoDirectorio.Empleados)
-                sql = @"IF NOT EXISTS(SELECT 1 FROM dbo.Tienda WHERE id_tienda=@tienda AND activo=1)
-                    AND NOT EXISTS(SELECT 1 FROM dbo.Empleado WHERE id_empleado=@id AND id_tienda=@tienda)
-                    THROW 50001, 'Selecciona una tienda activa para el empleado.', 1; " + sql;
+            string procedimiento = tipo == TipoDirectorio.Empleados ? "dbo.usp_Directorio_GuardarEmpleados" : "dbo.usp_Directorio_GuardarClientes";
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.directorio, gestionar: true);
-            using var comando = new SqlCommand(sql, conexion);
+            using var comando = Procedimientos.Crear(procedimiento, conexion);
             foreach (var (campo, largo, valor) in new[] { ("@nombre",150,nombre), ("@telefono",30,telefono),
                 ("@correo",254,correo), ("@identificador",30,identificador), ("@direccion",300,direccion) })
                 comando.Parameters.Add(campo, campo == "@identificador" && tipo == TipoDirectorio.Clientes ? SqlDbType.VarChar : SqlDbType.NVarChar, largo).Value =
@@ -95,15 +74,12 @@ namespace Sistema_ERP
 
         private static bool CambiarEstado(TipoDirectorio tipo, int id, bool activar, string motivo)
         {
-            var e = Entidad(tipo);
+
             CambiarEstadoDirectorioValidacion.Validar(id, activar, motivo);
-            string valores = activar
-                ? "desactivado_en=NULL, desactivado_por=NULL, motivo_desactivacion=NULL"
-                : "desactivado_en=SYSUTCDATETIME(), motivo_desactivacion=@motivo";
+            string procedimiento = tipo switch { TipoDirectorio.Clientes => "dbo.usp_Directorio_CambiarEstadoClientes", TipoDirectorio.Proveedores => "dbo.usp_Directorio_CambiarEstadoProveedores", TipoDirectorio.Empleados => "dbo.usp_Directorio_CambiarEstadoEmpleados", _ => throw new ArgumentOutOfRangeException(nameof(tipo)) };
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.directorio, gestionar: true);
-            using var comando = new SqlCommand($@"UPDATE dbo.{e.Tabla} SET {valores}, actualizado_en=SYSUTCDATETIME()
-                WHERE {e.Id}=@id AND activo=@anterior; SELECT CONVERT(int, @@ROWCOUNT);", conexion);
+            using var comando = Procedimientos.Crear(procedimiento, conexion);
             comando.Parameters.Add("@id", SqlDbType.Int).Value = id;
             comando.Parameters.Add("@anterior", SqlDbType.Bit).Value = !activar;
             comando.Parameters.Add("@motivo", SqlDbType.NVarChar, 300).Value = motivo.Trim();

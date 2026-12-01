@@ -2,6 +2,14 @@
 
 Gestión de ventas, compras e inventario.
 
+## Versión 1.2.0
+
+- Migra las operaciones del programa a **230 procedimientos almacenados**. El código C# de aplicación utiliza llamadas parametrizadas con `CommandType.StoredProcedure`.
+- Integra los procedimientos de `consultas2.sql` y los adicionales para ventas, compras, inventario, traspasos, acceso, permisos, auditoría y búsqueda global.
+- Instala los procedimientos al preparar la base, comprueba su versión y repara los que falten. Las migraciones y los diagnósticos se distribuyen como recursos SQL del ejecutable.
+- Conserva las validaciones y transacciones e incluye verificación del código y pruebas de integración en bases temporales.
+- El instalador **Albor_Setup_1.2.0.exe** instala **Albor.exe 1.2.0** para Windows x64 con .NET 10 incluido. Descargas en [GitHub Releases](https://github.com/AnibalR17/Sistema_ERP-EquipoZAACC/releases/tag/v1.2.0).
+
 ## Versión 1.1.1
 
 - Corrige el error `Parameter is not valid` del DataGridView al cargar inventario y validación de traspasos. El token binario `version_fila` permanece en los datos internos y no genera una columna de imagen.
@@ -44,6 +52,31 @@ Cada formulario conserva juntos sus archivos `.cs`, `.Designer.cs` y `.resx`, cu
 Los namespaces originales (`Sistema_ERP`, `Sistema_ERP.Vistas` y `LoginERP`) se mantienen para conservar las referencias existentes. Al agregar o mover archivos del disenador, actualice las rutas y las relaciones `DependentUpon` en `Sistema_ERP.csproj`.
 
 `connection.local.txt` permanece en la raiz y se copia al directorio de salida. No debe incluirse en Git.
+
+## Acceso mediante procedimientos almacenados
+
+Las operaciones del programa utilizan procedimientos almacenados con parámetros y `CommandType.StoredProcedure`. `Datos/Procedimientos.cs` centraliza la creación de comandos y admite únicamente nombres `dbo.usp_*`. Ventas, compras, inventario, traspasos, catálogos, directorio, permisos, acceso, passkeys, auditoría y búsqueda global conservan sus validaciones y transacciones.
+
+- `Datos/Migraciones/007_catalogos_procedimientos.sql` integra los 32 procedimientos de `consultas2.sql`.
+- `Datos/Migraciones/008_operaciones_procedimientos.sql` completa las demás operaciones y la verificación de los 230 procedimientos requeridos.
+
+El inicio del ERP instala ambas migraciones en una transacción sobre la base configurada y repara procedimientos faltantes. Las instalaciones nuevas también los incluyen. Los scripts de esquema y los diagnósticos anteriores a la instalación están en recursos `.sql`; la preparación los ejecuta con el procedimiento del sistema `sys.sp_executesql` desde `Datos/ScriptsBaseDatos.cs`.
+
+`SISTEMA_ERP_CONNECTION_STRING` tiene prioridad sobre la configuración protegida de Windows y `connection.local.txt`, lo que permite ejecutar las pruebas en bases temporales sin modificar la conexión guardada.
+
+Verificación del código y de las referencias a procedimientos:
+
+```powershell
+dotnet run --project Pruebas/Procedimientos.Verificacion -- .
+```
+
+Pruebas de los flujos con SQL Server, CRUD, concurrencia, acceso, preparación automática y observación de comandos:
+
+```powershell
+dotnet run --project Pruebas/FlujoVentas.Integracion -- --solo-bd
+```
+
+La suite crea y elimina bases temporales. Sus consultas de preparación y comprobación pertenecen al proyecto de pruebas, excluido del ejecutable Albor.
 
 Las validaciones de captura y negocio se organizan por acción en [`Clases/Validaciones`](Clases/Validaciones/README.md). Formularios, modelos y acceso a datos delegan en las mismas clases; los formularios presentan errores y enfocan campos, y los repositorios comprueban los valores actuales dentro de las transacciones. Consulte el mapa de acciones, la separación de responsabilidades y los comandos de prueba en esa guía.
 

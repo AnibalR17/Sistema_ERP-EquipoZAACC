@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 
 namespace Sistema_ERP;
 
@@ -154,9 +154,9 @@ public sealed class PuntoVenta : PantallaMaqueta
     {
         try
         {
-            var clientes = VentaDatos.Consultar("SELECT id_cliente,nombre,documento_fiscal FROM dbo.Cliente WHERE activo=1 ORDER BY nombre");
-            var metodos = VentaDatos.Consultar("SELECT id_metodo_pago,nombre,codigo FROM dbo.MetodoPago WHERE activo=1 ORDER BY nombre");
-            var tiendas = VentaDatos.Consultar("SELECT id_tienda,nombre FROM dbo.Tienda WHERE activo=1 ORDER BY nombre");
+            var clientes = VentaDatos.Consultar("dbo.usp_Venta_ClientesActivos");
+            var metodos = VentaDatos.Consultar("dbo.usp_Venta_MetodosPago");
+            var tiendas = VentaDatos.Consultar("dbo.usp_Venta_TiendasActivas");
             object? tiendaAnterior = tienda.SelectedValue, clienteAnterior = cliente.SelectedValue;
             cargandoCatalogos = true;
             void Enlazar(ComboBox combo, DataTable datos, string id)

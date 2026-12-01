@@ -86,7 +86,7 @@ internal static partial class Program
             try { ProbarDisposicion(args.Contains("--rapida"), args.Contains("--capturas")); return 0; }
             catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
         }
-        int regresiones = ProbarRegresionesIssues();
+        int regresiones = args.Contains("--solo-bd") ? 0 : ProbarRegresionesIssues();
         if (regresiones != 0 || args.Contains("--sin-bd")) return regresiones;
         string raiz = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../"));
         string? anterior = Environment.GetEnvironmentVariable("SISTEMA_ERP_CONNECTION_STRING");
@@ -100,7 +100,7 @@ internal static partial class Program
             { cn.Open(); using var cmd = new SqlCommand("CREATE DATABASE [" + bd + "]", cn); cmd.ExecuteNonQuery(); creada = true; }
             cadena = new SqlConnectionStringBuilder(original) { InitialCatalog = bd }.ConnectionString;
             Environment.SetEnvironmentVariable("SISTEMA_ERP_CONNECTION_STRING", cadena);
-            foreach (string archivo in new[] { "Base de Datos/01_esquema_erp_3fn.sql", "Base de Datos/Triggers2.sql", "Datos/Migraciones/002_bitacora_sistema.sql", "Datos/Migraciones/003_rtn_ventas.sql", "Datos/Migraciones/004_isv_cai.sql", "Datos/Migraciones/005_permisos_contenido.sql" })
+            foreach (string archivo in new[] { "Base de Datos/01_esquema_erp_3fn.sql", "Base de Datos/Triggers2.sql", "Datos/Migraciones/002_bitacora_sistema.sql", "Datos/Migraciones/003_rtn_ventas.sql", "Datos/Migraciones/004_isv_cai.sql", "Datos/Migraciones/005_permisos_contenido.sql", "Datos/Migraciones/006_passkeys.sql", "Datos/Migraciones/007_catalogos_procedimientos.sql", "Datos/Migraciones/008_operaciones_procedimientos.sql" })
             {
                 if (archivo.EndsWith("004_isv_cai.sql")) SimularEsquemaAnterior();
                 string sql = File.ReadAllText(Path.Combine(raiz, archivo)).Replace("EquipoZAACC", bd);
@@ -125,6 +125,7 @@ internal static partial class Program
             categoria = (int)inicial["categoria"]; proveedor = (int)inicial["proveedor"]; efectivo = (int)inicial["efectivo"]; transferencia = (int)inicial["transferencia"];
             var acceso = Activator.CreateInstance(app.GetType("Sistema_ERP.AccesoUsuario")!, [usuario, "Prueba", "Prueba", false, Array.Empty<byte>(), (long)inicial["sesion"]]);
             app.GetType("Sistema_ERP.SesionActual")!.GetProperty("Usuario", estaticos)!.SetValue(null, acceso);
+            using var comandos = new ObservadorProcedimientos();
             ProbarCatalogoInicialPermisos();
             ProbarImportacion(); ProbarApartados(); ProbarDevoluciones(); ProbarCasosAdicionales(); ProbarRtn(); ProbarImpuestos(); ProbarExportaciones(); ProbarPlantilla(); ProbarReferenciasPago(); ProbarListados(); ProbarPantallaApartados();
             using var pantalla = new ApartadosDevoluciones(); using var carga = new CargaMasiva(); using var configuracion = new ConfiguracionAuditoria();
@@ -146,6 +147,11 @@ internal static partial class Program
             ProbarAutorizacion();
             ProbarBusquedaGlobal();
             ProbarHistorialFechasSql();
+            ProbarCatalogosProcedimientos();
+            ProbarOperacionesProcedimientos();
+            ProbarAccesoProcedimientos();
+            ProbarPreparacionProcedimientos();
+            comandos.Verificar();
             Console.WriteLine("TODAS LAS PRUEBAS COMPLETADAS. La base temporal se elimina al salir.");
             return 0;
         }

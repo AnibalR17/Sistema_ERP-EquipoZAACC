@@ -15,14 +15,7 @@ internal static class AutorizacionDatos
     internal static PermisosUsuario Obtener(SqlConnection conexion, SqlTransaction? transaccion = null)
     {
         int usuario = SesionActual.Validar(conexion, transaccion);
-        using var comando = new SqlCommand("""
-            SELECT r.codigo,p.codigo
-            FROM dbo.UsuarioRol ur WITH(HOLDLOCK)
-            JOIN dbo.Rol r WITH(HOLDLOCK) ON r.id_rol=ur.id_rol AND r.activo=1
-            LEFT JOIN dbo.RolPermiso rp WITH(HOLDLOCK) ON rp.id_rol=r.id_rol AND rp.activo=1
-            LEFT JOIN dbo.Permiso p WITH(HOLDLOCK) ON p.id_permiso=rp.id_permiso AND p.activo=1
-            WHERE ur.id_usuario=@usuario AND ur.activo=1
-            """, conexion, transaccion);
+        using var comando = Procedimientos.Crear("dbo.usp_Autorizacion_Obtener", conexion, transaccion);
         comando.Parameters.Add("@usuario", SqlDbType.Int).Value = usuario;
         using var lector = comando.ExecuteReader();
         bool administrador = false;

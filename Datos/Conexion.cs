@@ -15,11 +15,12 @@ namespace Sistema_ERP.Clases
 
         internal static string? LeerCadenaConfigurada()
         {
-            string? protegida = ConfiguracionConexion.Leer();
-            if (!string.IsNullOrWhiteSpace(protegida)) return protegida;
-
+            // Una conexión explícita permite pruebas aisladas y despliegues sin alterar la configuración guardada.
             string? variable = Environment.GetEnvironmentVariable("SISTEMA_ERP_CONNECTION_STRING");
             if (!string.IsNullOrWhiteSpace(variable)) return variable;
+
+            string? protegida = ConfiguracionConexion.Leer();
+            if (!string.IsNullOrWhiteSpace(protegida)) return protegida;
 
             string ruta = Path.Combine(AppContext.BaseDirectory, "connection.local.txt");
             if (!File.Exists(ruta)) return null;
@@ -38,7 +39,7 @@ namespace Sistema_ERP.Clases
             try
             {
                 conexion.Open();
-                using var contexto = new SqlCommand("EXEC sys.sp_set_session_context @key=N'id_usuario',@value=@usuario; EXEC sys.sp_set_session_context @key=N'motivo',@value=NULL;", conexion);
+                using var contexto = Procedimientos.Crear("dbo.usp_Conexion_AbrirConexion", conexion);
                 contexto.Parameters.Add("@usuario", System.Data.SqlDbType.Int).Value = (object?)SesionActual.Usuario?.Id ?? DBNull.Value;
                 contexto.ExecuteNonQuery();
                 return conexion;

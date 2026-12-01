@@ -21,15 +21,7 @@ internal static class ValidadorConexion
         using (var conexion = new SqlConnection(administrador.ConnectionString))
         {
             conexion.Open();
-            using var comando = new SqlCommand("""
-                SELECT DB_ID(@base),
-                       CONVERT(int, CASE WHEN
-                           HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'CREATE DATABASE') = 1 OR
-                           HAS_PERMS_BY_NAME(NULL, 'SERVER', 'CREATE ANY DATABASE') = 1 OR
-                           HAS_PERMS_BY_NAME(NULL, 'SERVER', 'ALTER ANY DATABASE') = 1
-                           THEN 1 ELSE 0 END);
-                """, conexion);
-            comando.Parameters.Add("@base", System.Data.SqlDbType.NVarChar, 128).Value = baseDatos;
+            using var comando = Datos.ScriptsBaseDatos.Diagnostico("VerificarConexion", conexion, baseDatos);
             using var lector = comando.ExecuteReader();
             if (!lector.Read()) throw new InvalidOperationException("No se pudo verificar el acceso al servidor.");
             // DB_ID puede llegar como Int16 según el proveedor/servidor; GetInt32

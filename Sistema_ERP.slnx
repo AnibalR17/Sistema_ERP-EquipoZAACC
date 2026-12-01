@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/Pruebas/">
     <Project Path="Pruebas/FlujoVentas.Integracion/FlujoVentas.Integracion.csproj" />
+    <Project Path="Pruebas/Procedimientos.Verificacion/Procedimientos.Verificacion.csproj" />
   </Folder>
   <Project Path="Sistema_ERP.csproj" />
 </Solution>

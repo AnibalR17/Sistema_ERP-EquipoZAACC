@@ -10,49 +10,11 @@ namespace Sistema_ERP
     {
         private const decimal maximoImporte = 9999999999999999.99m;
 
-        private const string versionSql = """
-            HASHBYTES('SHA2_256',(
-                SELECT c.id_compra,c.id_proveedor,c.id_tienda,c.numero_factura,c.fecha_factura,
-                       c.registrado_en,c.id_usuario,c.estado,c.observaciones,
-                       c.anulado_en,c.anulado_por,c.motivo_anulacion,
-                       (SELECT dc.id_detalle_compra,dc.id_producto,dc.cantidad,dc.costo_unitario
-                        FROM dbo.DetalleCompra dc WHERE dc.id_compra=c.id_compra
-                        ORDER BY dc.id_detalle_compra FOR JSON PATH) AS detalle
-                FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES))
-            """;
+        public static DataTable Proveedores() => Consultar("dbo.usp_Compra_Proveedores");
 
-        private static readonly string cabeceraSql = $"""
-            SELECT c.id_compra,p.nombre_empresa AS Proveedor,t.nombre AS Tienda,
-                   c.numero_factura,c.fecha_factura,c.registrado_en,u.nombre_usuario AS Usuario,
-                   c.estado,c.observaciones,c.motivo_anulacion,c.id_proveedor,c.id_tienda,
-                   total.total AS Total,{versionSql} AS version_fila
-            FROM dbo.Compra c
-            JOIN dbo.Proveedor p ON p.id_proveedor=c.id_proveedor
-            JOIN dbo.Tienda t ON t.id_tienda=c.id_tienda
-            JOIN dbo.Usuario u ON u.id_usuario=c.id_usuario
-            JOIN dbo.vw_CompraTotal total ON total.id_compra=c.id_compra
-            """;
+        public static DataTable Tiendas() => Consultar("dbo.usp_Compra_Tiendas");
 
-        private const string detalleSql = """
-            SELECT d.id_detalle_compra,d.id_producto,p.codigo_barras AS Codigo,
-                   p.nombre AS Producto,d.cantidad,d.costo_unitario,d.subtotal,p.activo AS Activo
-            FROM dbo.DetalleCompra d JOIN dbo.Producto p ON p.id_producto=d.id_producto
-            WHERE d.id_compra=@id ORDER BY d.id_detalle_compra
-            """;
-
-        public static DataTable Proveedores() => Consultar("""
-            SELECT id_proveedor,nombre_empresa AS nombre FROM dbo.Proveedor
-            WHERE activo=1 ORDER BY nombre_empresa
-            """);
-
-        public static DataTable Tiendas() => Consultar("""
-            SELECT id_tienda,nombre FROM dbo.Tienda WHERE activo=1 ORDER BY nombre
-            """);
-
-        public static DataTable Productos() => Consultar("""
-            SELECT id_producto,codigo_barras,nombre,precio_unitario FROM dbo.Producto
-            WHERE activo=1 ORDER BY nombre
-            """);
+        public static DataTable Productos() => Consultar("dbo.usp_Compra_Productos");
 
         public static DataTable Listar(string buscar = "", string estado = "", DateTime? desde = null, DateTime? hasta = null)
         {
@@ -60,17 +22,7 @@ namespace Sistema_ERP
             ConsultarHistorialValidacion.Compras(estado, desde, hasta);
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.compras);
-            using var comando = new SqlCommand(cabeceraSql + """
-
-                WHERE (@estado='' OR c.estado=@estado)
-                AND (@desde IS NULL OR c.fecha_factura>=@desde)
-                AND (@hasta IS NULL OR c.fecha_factura<=@hasta)
-                AND (@buscar=N'' OR CHARINDEX(@buscar,c.numero_factura)>0
-                    OR CHARINDEX(@buscar,p.nombre_empresa)>0 OR CHARINDEX(@buscar,t.nombre)>0
-                    OR CHARINDEX(@buscar,ISNULL(c.observaciones,N''))>0
-                    OR CHARINDEX(@buscar,CONVERT(nvarchar(20),c.id_compra))>0)
-                ORDER BY c.id_compra DESC
-                """, conexion);
+            using var comando = Procedimientos.Crear("dbo.usp_Compra_Listar", conexion);
             comando.Parameters.Add("@estado", SqlDbType.VarChar, 20).Value = estado;
             comando.Parameters.Add("@buscar", SqlDbType.NVarChar, 150).Value = buscar.Trim();
             comando.Parameters.Add("@desde", SqlDbType.Date).Value = (object?)desde?.Date ?? DBNull.Value;
@@ -84,14 +36,14 @@ namespace Sistema_ERP
             using var conexion = Conexion.AbrirConexion();
             using var transaccion = conexion.BeginTransaction(IsolationLevel.Serializable);
             AutorizacionDatos.Exigir(conexion, Modulos.compras, transaccion: transaccion);
-            using var cabecera = new SqlCommand(cabeceraSql + " WHERE c.id_compra=@id", conexion, transaccion);
+            using var cabecera = Procedimientos.Crear("dbo.usp_Compra_Obtener", conexion, transaccion);
             cabecera.Parameters.Add("@id", SqlDbType.Int).Value = id;
             var datos = new DataSet();
             DataTable tabla = Llenar(cabecera);
             tabla.TableName = "Compra";
             ConsultarCompraValidacion.Existe(tabla.Rows.Count);
             datos.Tables.Add(tabla);
-            using var detalle = new SqlCommand(detalleSql, conexion, transaccion);
+            using var detalle = Procedimientos.Crear("dbo.usp_Compra_Obtener_2", conexion, transaccion);
             detalle.Parameters.Add("@id", SqlDbType.Int).Value = id;
             tabla = Llenar(detalle);
             tabla.TableName = "Detalle";
@@ -122,16 +74,7 @@ namespace Sistema_ERP
             int numero;
             try
             {
-                using var guardar = new SqlCommand(id.HasValue ? """
-                    UPDATE dbo.Compra SET numero_factura=@factura,fecha_factura=@fecha,observaciones=@texto
-                    WHERE id_compra=@id AND estado='BORRADOR' AND id_proveedor=@proveedor AND id_tienda=@tienda;
-                    IF @@ROWCOUNT=0 THROW 50001, 'No se permite cambiar proveedor ni tienda de una compra existente.', 1;
-                    SELECT @id;
-                    """ : """
-                    INSERT dbo.Compra(id_proveedor,id_tienda,numero_factura,fecha_factura,id_usuario,observaciones)
-                    VALUES(@proveedor,@tienda,@factura,@fecha,@usuario,@texto);
-                    SELECT CAST(SCOPE_IDENTITY() AS int);
-                    """, conexion, transaccion);
+                using var guardar = Procedimientos.Crear(id.HasValue ? "dbo.usp_Compra_Guardar" : "dbo.usp_Compra_Guardar_2", conexion, transaccion);
                 guardar.Parameters.Add("@id", SqlDbType.Int).Value = (object?)id ?? DBNull.Value;
                 guardar.Parameters.Add("@proveedor", SqlDbType.Int).Value = proveedor;
                 guardar.Parameters.Add("@tienda", SqlDbType.Int).Value = tienda;
@@ -140,17 +83,14 @@ namespace Sistema_ERP
                 guardar.Parameters.Add("@usuario", SqlDbType.Int).Value = usuario;
                 guardar.Parameters.Add("@texto", SqlDbType.NVarChar, 500).Value = TextoOpcional(observaciones);
                 numero = Convert.ToInt32(guardar.ExecuteScalar());
-                using (var borrar = new SqlCommand("DELETE dbo.DetalleCompra WHERE id_compra=@id", conexion, transaccion))
+                using (var borrar = Procedimientos.Crear("dbo.usp_Compra_Guardar_3", conexion, transaccion))
                 {
                     borrar.Parameters.Add("@id", SqlDbType.Int).Value = numero;
                     borrar.ExecuteNonQuery();
                 }
                 foreach (var linea in lineas)
                 {
-                    using var detalle = new SqlCommand("""
-                        INSERT dbo.DetalleCompra(id_compra,id_producto,cantidad,costo_unitario)
-                        VALUES(@id,@producto,@cantidad,@costo)
-                        """, conexion, transaccion);
+                    using var detalle = Procedimientos.Crear("dbo.usp_Compra_Guardar_4", conexion, transaccion);
                     detalle.Parameters.Add("@id", SqlDbType.Int).Value = numero;
                     detalle.Parameters.Add("@producto", SqlDbType.Int).Value = linea.Producto;
                     detalle.Parameters.Add("@cantidad", SqlDbType.Int).Value = linea.Cantidad;
@@ -175,22 +115,12 @@ namespace Sistema_ERP
             using var transaccion = conexion.BeginTransaction(IsolationLevel.Serializable);
             Preparar(conexion, transaccion, "Confirmar compra");
             ConfirmarCompraValidacion.Estado(ComprobarVersion(conexion, transaccion, id, version));
-            using (var validar = new SqlCommand("""
-                IF NOT EXISTS(SELECT 1 FROM dbo.DetalleCompra WHERE id_compra=@id)
-                    THROW 50001, 'Agrega al menos un producto antes de confirmar.', 1;
-                IF EXISTS(SELECT 1 FROM dbo.Compra c JOIN dbo.Proveedor p WITH(HOLDLOCK) ON p.id_proveedor=c.id_proveedor
-                    JOIN dbo.Tienda t WITH(HOLDLOCK) ON t.id_tienda=c.id_tienda
-                    WHERE c.id_compra=@id AND (p.activo=0 OR t.activo=0))
-                    THROW 50001, 'El proveedor y la tienda deben estar activos para confirmar.', 1;
-                IF EXISTS(SELECT 1 FROM dbo.DetalleCompra d JOIN dbo.Producto p WITH(HOLDLOCK) ON p.id_producto=d.id_producto
-                    WHERE d.id_compra=@id AND p.activo=0)
-                    THROW 50001, 'La compra contiene productos inactivos. Actualiza su detalle antes de confirmar.', 1;
-                """, conexion, transaccion))
+            using (var validar = Procedimientos.Crear("dbo.usp_Compra_Confirmar", conexion, transaccion))
             {
                 validar.Parameters.Add("@id", SqlDbType.Int).Value = id;
                 validar.ExecuteNonQuery();
             }
-            using var confirmar = new SqlCommand("UPDATE dbo.Compra SET estado='CONFIRMADA' WHERE id_compra=@id", conexion, transaccion);
+            using var confirmar = Procedimientos.Crear("dbo.usp_Compra_Confirmar_2", conexion, transaccion);
             confirmar.Parameters.Add("@id", SqlDbType.Int).Value = id;
             confirmar.ExecuteNonQuery();
             transaccion.Commit();
@@ -204,10 +134,7 @@ namespace Sistema_ERP
             int usuario = Preparar(conexion, transaccion, motivo.Trim());
             string estado = ComprobarVersion(conexion, transaccion, id, version);
             AnularCompraValidacion.Estado(estado);
-            using var anular = new SqlCommand("""
-                UPDATE dbo.Compra SET estado='ANULADA',anulado_en=SYSUTCDATETIME(),
-                    anulado_por=@usuario,motivo_anulacion=@motivo WHERE id_compra=@id
-                """, conexion, transaccion);
+            using var anular = Procedimientos.Crear("dbo.usp_Compra_Anular", conexion, transaccion);
             anular.Parameters.Add("@id", SqlDbType.Int).Value = id;
             anular.Parameters.Add("@usuario", SqlDbType.Int).Value = usuario;
             anular.Parameters.Add("@motivo", SqlDbType.NVarChar, 500).Value = motivo.Trim();
@@ -222,11 +149,7 @@ namespace Sistema_ERP
         private static void ValidarEntidades(SqlConnection conexion, SqlTransaction transaccion,
             int proveedor, int tienda, IEnumerable<int> productos)
         {
-            using (var validar = new SqlCommand("""
-                IF NOT EXISTS(SELECT 1 FROM dbo.Proveedor WITH(HOLDLOCK) WHERE id_proveedor=@proveedor AND activo=1)
-                    OR NOT EXISTS(SELECT 1 FROM dbo.Tienda WITH(HOLDLOCK) WHERE id_tienda=@tienda AND activo=1)
-                    THROW 50001, 'El proveedor y la tienda deben estar activos.', 1;
-                """, conexion, transaccion))
+            using (var validar = Procedimientos.Crear("dbo.usp_Compra_ValidarEntidades", conexion, transaccion))
             {
                 validar.Parameters.Add("@proveedor", SqlDbType.Int).Value = proveedor;
                 validar.Parameters.Add("@tienda", SqlDbType.Int).Value = tienda;
@@ -234,10 +157,7 @@ namespace Sistema_ERP
             }
             foreach (int producto in productos)
             {
-                using var validar = new SqlCommand("""
-                    IF NOT EXISTS(SELECT 1 FROM dbo.Producto WITH(HOLDLOCK) WHERE id_producto=@producto AND activo=1)
-                        THROW 50001, 'Un producto ya no está activo. Recarga los catálogos y revisa el detalle.', 1;
-                    """, conexion, transaccion);
+                using var validar = Procedimientos.Crear("dbo.usp_Compra_ValidarEntidades_2", conexion, transaccion);
                 validar.Parameters.Add("@producto", SqlDbType.Int).Value = producto;
                 validar.ExecuteNonQuery();
             }
@@ -246,15 +166,12 @@ namespace Sistema_ERP
         private static string ComprobarVersion(SqlConnection conexion, SqlTransaction transaccion, int id, byte[] version)
         {
             ConsultarCompraValidacion.Version(id, version);
-            using (var bloquear = new SqlCommand("""
-                SELECT id_compra FROM dbo.Compra WITH(UPDLOCK,HOLDLOCK) WHERE id_compra=@id;
-                SELECT id_detalle_compra FROM dbo.DetalleCompra WITH(UPDLOCK,HOLDLOCK) WHERE id_compra=@id;
-                """, conexion, transaccion))
+            using (var bloquear = Procedimientos.Crear("dbo.usp_Compra_ComprobarVersion", conexion, transaccion))
             {
                 bloquear.Parameters.Add("@id", SqlDbType.Int).Value = id;
                 bloquear.ExecuteNonQuery();
             }
-            using var comando = new SqlCommand($"SELECT c.estado,{versionSql} AS version_fila FROM dbo.Compra c WHERE c.id_compra=@id", conexion, transaccion);
+            using var comando = Procedimientos.Crear("dbo.usp_Compra_ComprobarVersion_2", conexion, transaccion);
             comando.Parameters.Add("@id", SqlDbType.Int).Value = id;
             using var lector = comando.ExecuteReader();
             bool existe = lector.Read();
@@ -265,21 +182,7 @@ namespace Sistema_ERP
         private static int Preparar(SqlConnection conexion, SqlTransaction transaccion, string motivo)
         {
             int usuario = AutorizacionDatos.Exigir(conexion, Modulos.compras, gestionar: true, transaccion: transaccion);
-            using var comando = new SqlCommand("""
-                IF (SELECT value_in_use FROM sys.configurations WHERE name='nested triggers')<>1
-                    OR DATABASEPROPERTYEX(DB_NAME(),'IsRecursiveTriggersEnabled')=1
-                    THROW 50004, 'Compras requiere nested triggers habilitado y RECURSIVE_TRIGGERS OFF, como indica Triggers2.sql.', 1;
-                IF EXISTS(SELECT requerido.nombre FROM (VALUES
-                    (N'trg_Compra_alta_baja'),(N'trg_Compra_cabecera'),(N'trg_Compra_estado'),
-                    (N'trg_DetalleCompra_bloqueo'),(N'trg_Compra_contabilizar'),(N'trg_Compra_auditoria'),
-                    (N'trg_MovimientoInventario_validar'),(N'trg_MovimientoInventario_documento'),
-                    (N'trg_MovimientoInventario_aplicar'),(N'trg_MovimientoInventario_inmutable')) requerido(nombre)
-                    WHERE NOT EXISTS(SELECT 1 FROM sys.triggers t
-                        WHERE t.object_id=OBJECT_ID(N'dbo.'+requerido.nombre) AND t.is_disabled=0))
-                    THROW 50004, 'Instale todos los triggers de compras e inventario de Triggers2.sql antes de operar.', 1;
-                EXEC sys.sp_set_session_context @key=N'id_usuario',@value=@usuario;
-                EXEC sys.sp_set_session_context @key=N'motivo',@value=@motivo;
-                """, conexion, transaccion);
+            using var comando = Procedimientos.Crear("dbo.usp_Compra_Preparar", conexion, transaccion);
             comando.Parameters.Add("@usuario", SqlDbType.Int).Value = usuario;
             comando.Parameters.Add("@motivo", SqlDbType.NVarChar, 500).Value = motivo;
             comando.ExecuteNonQuery();
@@ -288,11 +191,11 @@ namespace Sistema_ERP
 
         private static object TextoOpcional(string texto) => string.IsNullOrWhiteSpace(texto) ? DBNull.Value : texto.Trim();
 
-        private static DataTable Consultar(string sql)
+        private static DataTable Consultar(string procedimiento)
         {
             using var conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.compras);
-            using var comando = new SqlCommand(sql, conexion);
+            using var comando = Procedimientos.Crear(procedimiento, conexion);
             return Llenar(comando);
         }
 

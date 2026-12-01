@@ -45,7 +45,7 @@ internal static partial class Program
             tabla.CurrentCell = fila.Cells[0]; fila.Selected = true;
         }
         Campo<Button>(editor, "guardar").PerformClick();
-        Comprobar(Campo<Label>(editor, "estado").Text.Contains("módulo") && editor.PermisosCreados.Length == 0,
+        Comprobar(Campo<Label>(editor, "estado").Text == "El primer campo es obligatorio." && editor.PermisosCreados.Length == 0,
             $"Se validan los campos antes de crear un permiso (guardar={Campo<Button>(editor, "guardar").Enabled}, id={Campo<int?>(editor, "idSeleccionado")}, estado={Campo<Label>(editor, "estado").Text})");
         Crear("ROL_PROPIO", "CONSULTAR", "Consultar módulo propio");
         int consulta = Id("ROL_PROPIO", "CONSULTAR");

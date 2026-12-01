@@ -15,34 +15,7 @@ internal static class InicioDatos
     {
         using var conexion = Conexion.AbrirConexion();
         var permisos = AutorizacionDatos.Obtener(conexion);
-        using var comando = new SqlCommand("""
-            WITH dias AS (
-                SELECT DATEADD(day,n,@desde) AS Fecha FROM (VALUES(0),(1),(2),(3),(4),(5),(6)) d(n)
-            ), ventas AS (
-                SELECT CONVERT(date,DATEADD(hour,-6,v.fecha)) AS Fecha,SUM(t.total) AS Total,COUNT_BIG(*) AS Cantidad
-                FROM dbo.Venta v JOIN dbo.vw_VentaTotal t ON t.id_venta=v.id_venta
-                WHERE @ventas=1 AND v.estado='CONFIRMADA' AND (@tienda IS NULL OR v.id_tienda=@tienda)
-                    AND v.fecha>=@inicioUtc AND v.fecha<@finUtc
-                GROUP BY CONVERT(date,DATEADD(hour,-6,v.fecha))
-            ), compras AS (
-                SELECT c.fecha_factura AS Fecha,SUM(t.total) AS Total,COUNT_BIG(*) AS Cantidad
-                FROM dbo.Compra c JOIN dbo.vw_CompraTotal t ON t.id_compra=c.id_compra
-                WHERE @compras=1 AND c.estado='CONFIRMADA' AND (@tienda IS NULL OR c.id_tienda=@tienda)
-                    AND c.fecha_factura>=@desde AND c.fecha_factura<@hasta
-                GROUP BY c.fecha_factura
-            )
-            SELECT d.Fecha,ISNULL(v.Total,0) AS Ventas,ISNULL(v.Cantidad,0) AS FacturasVenta,
-                ISNULL(c.Total,0) AS Compras,ISNULL(c.Cantidad,0) AS FacturasCompra
-            FROM dias d LEFT JOIN ventas v ON v.Fecha=d.Fecha LEFT JOIN compras c ON c.Fecha=d.Fecha
-            ORDER BY d.Fecha;
-
-            SELECT (SELECT COUNT_BIG(*) FROM dbo.Traspaso
-                WHERE @traspasos=1 AND estado='PENDIENTE' AND (@tienda IS NULL OR id_tienda_origen=@tienda OR id_tienda_destino=@tienda)) AS TraspasosPendientes,
-                (SELECT COUNT_BIG(*) FROM dbo.InventarioTienda i
-                JOIN dbo.Tienda t ON t.id_tienda=i.id_tienda JOIN dbo.Producto p ON p.id_producto=i.id_producto
-                WHERE @inventario=1 AND t.activo=1 AND p.activo=1 AND i.existencia-i.reservado<=i.stock_minimo
-                    AND (@tienda IS NULL OR i.id_tienda=@tienda)) AS AlertasStock;
-            """, conexion);
+        using var comando = Procedimientos.Crear("dbo.usp_Inicio_Obtener", conexion);
         DateTime desde = hoy.Date.AddDays(-6), hasta = hoy.Date.AddDays(1);
         comando.Parameters.Add("@ventas", SqlDbType.Bit).Value = permisos.Puede(Modulos.ventas);
         comando.Parameters.Add("@compras", SqlDbType.Bit).Value = permisos.Puede(Modulos.compras);

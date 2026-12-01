@@ -151,7 +151,7 @@ public sealed partial class CargaMasiva : PantallaMaqueta
         {
             object? anterior = cmbTiendaImportacion.SelectedValue;
             cmbTiendaImportacion.DisplayMember = "nombre"; cmbTiendaImportacion.ValueMember = "id_tienda";
-            cmbTiendaImportacion.DataSource = VentaDatos.Consultar("SELECT id_tienda,nombre FROM dbo.Tienda WHERE activo=1 ORDER BY nombre", modulo: Modulos.cargaMasiva);
+            cmbTiendaImportacion.DataSource = VentaDatos.Consultar("dbo.usp_Venta_TiendasActivas", modulo: Modulos.cargaMasiva);
             cmbTiendaImportacion.SelectedIndex = -1;
             if (anterior is int id) cmbTiendaImportacion.SelectedValue = id;
         }

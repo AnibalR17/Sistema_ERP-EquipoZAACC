@@ -8,23 +8,20 @@ namespace Sistema_ERP
     {
         public static DataTable ListarParaCombo()
         {
-            const string sql = "SELECT id_proveedor, nombre_empresa FROM dbo.Proveedor WHERE activo = 1 ORDER BY nombre_empresa";
 
             using SqlConnection conexion = Conexion.AbrirConexion();
             AutorizacionDatos.ExigirAlguno(conexion, Modulos.proveedores, Modulos.productos);
-            using var adaptador = new SqlDataAdapter(sql, conexion);
+            using var adaptador = Procedimientos.Adaptador("dbo.usp_Proveedor_ListarParaCombo", conexion);
             var tabla = new DataTable();
             adaptador.Fill(tabla);
             return tabla;
         }
         public static DataTable Listar(bool incluirInactivos = false)
         {
-            const string sql = @"SELECT id_proveedor, nombre_empresa, rtn, contacto, telefono, correo, direccion,
-                                        activo, motivo_desactivacion
-                                 FROM dbo.Proveedor WHERE activo = 1 OR @incluirInactivos = 1 ORDER BY nombre_empresa";
+
             using SqlConnection conexion = Conexion.AbrirConexion();
             AutorizacionDatos.ExigirAlguno(conexion, Modulos.proveedores, Modulos.directorio);
-            using var adaptador = new SqlDataAdapter(sql, conexion);
+            using var adaptador = Procedimientos.Adaptador("dbo.usp_Proveedor_Listar", conexion);
             adaptador.SelectCommand.Parameters.Add("@incluirInactivos", SqlDbType.Bit).Value = incluirInactivos;
             var tabla = new DataTable();
             adaptador.Fill(tabla);
@@ -34,14 +31,13 @@ namespace Sistema_ERP
         public static bool ExisteRtn(string rtn, int? excluirId = null)
         {
             if (string.IsNullOrWhiteSpace(rtn)) return false;
-            const string sql = @"SELECT COUNT(*) FROM dbo.Proveedor
-                                 WHERE rtn = @rtn AND (@id IS NULL OR id_proveedor <> @id)";
+
             using SqlConnection conexion = Conexion.AbrirConexion();
             AutorizacionDatos.ExigirAlguno(conexion, Modulos.proveedores, Modulos.directorio);
-            using var comando = new SqlCommand(sql, conexion);
+            using var comando = Procedimientos.Crear("dbo.usp_Proveedor_ExisteRtn", conexion);
             comando.Parameters.Add("@rtn", SqlDbType.VarChar, 30).Value = rtn.Trim();
-            comando.Parameters.Add("@id", SqlDbType.Int).Value = (object?)excluirId ?? DBNull.Value;
-            return (int)comando.ExecuteScalar() > 0;
+            comando.Parameters.Add("@excluirId", SqlDbType.Int).Value = (object?)excluirId ?? DBNull.Value;
+            return Convert.ToInt32(comando.ExecuteScalar()) > 0;
         }
 
         public static int Agregar(Proveedor proveedor) => Ingresar.Proveedor(proveedor);

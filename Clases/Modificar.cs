@@ -21,12 +21,7 @@ namespace Sistema_ERP.Clases
             AutorizacionDatos.Exigir(conexion, estado is "APROBADO" or "RECHAZADO" ? Modulos.validacion : Modulos.traspasos,
                 gestionar: true, transaccion: transaccion);
             TraspasoDatos.PrepararOperacion(conexion, transaccion, usuario, motivo.Trim());
-            using var comando = new SqlCommand(@"UPDATE dbo.Traspaso SET estado=@estado
-                WHERE id_traspaso=@id AND version_fila=@version AND
-                ((estado='PENDIENTE' AND @estado IN ('APROBADO','RECHAZADO','CANCELADO'))
-                 OR (estado='APROBADO' AND @estado IN ('EN_TRANSITO','CANCELADO'))
-                 OR (estado='EN_TRANSITO' AND @estado='RECIBIDO'));
-                IF @@ROWCOUNT=0 THROW 50003, 'La solicitud cambió o no permite esta transición. Actualice la lista.', 1;", conexion, transaccion);
+            using var comando = Procedimientos.Crear("dbo.usp_Modificar_ResolverTraspaso", conexion, transaccion);
             comando.Parameters.AddWithValue("@id", id);
             comando.Parameters.AddWithValue("@estado", estado);
             comando.Parameters.Add("@version", SqlDbType.Timestamp).Value = version;
@@ -35,28 +30,24 @@ namespace Sistema_ERP.Clases
         }
 
         public static bool ReactivarProducto(int idProducto)
-            => Reactivar("Producto", "id_producto", idProducto);
+            => Reactivar("Producto", idProducto);
 
         public static bool ReactivarProveedor(int idProveedor)
-            => Reactivar("Proveedor", "id_proveedor", idProveedor);
+            => Reactivar("Proveedor", idProveedor);
 
         public static bool ReactivarCategoria(int idCategoria)
-            => Reactivar("Categoria", "id_categoria", idCategoria);
+            => Reactivar("Categoria", idCategoria);
 
-        private static bool Reactivar(string tabla, string columnaId, int id)
+        private static bool Reactivar(string tabla, int id)
         {
             ReactivarRegistroValidacion.Validar(id);
 
-            string sql = $@"UPDATE dbo.{tabla}
-                            SET desactivado_en = NULL, desactivado_por = NULL,
-                                motivo_desactivacion = NULL, actualizado_en = SYSUTCDATETIME()
-                            WHERE {columnaId} = @id AND activo = 0;
-                            SELECT CONVERT(int, @@ROWCOUNT);";
+            string procedimiento = tabla switch { "Producto" => "dbo.usp_Producto_Reactivar", "Proveedor" => "dbo.usp_Proveedor_Reactivar", "Categoria" => "dbo.usp_Categoria_Reactivar", _ => throw new ArgumentOutOfRangeException(nameof(tabla)) };
 
             using SqlConnection conexion = Conexion.AbrirConexion();
             if (tabla == "Proveedor") AutorizacionDatos.ExigirAlguno(conexion, true, Modulos.proveedores, Modulos.directorio);
             else AutorizacionDatos.Exigir(conexion, Modulos.productos, gestionar: true);
-            using var comando = new SqlCommand(sql, conexion);
+            using var comando = Procedimientos.Crear(procedimiento, conexion);
             comando.Parameters.Add("@id", SqlDbType.Int).Value = id;
             return (int)comando.ExecuteScalar() > 0;
         }
@@ -65,15 +56,10 @@ namespace Sistema_ERP.Clases
         {
             proveedor.Validar();
             GuardarProveedorValidacion.Edicion(proveedor.IdProveedor);
-            const string sql = @"UPDATE dbo.Proveedor
-                                 SET nombre_empresa = @nombre, rtn = @rtn, contacto = @contacto,
-                                     telefono = @telefono, correo = @correo, direccion = @direccion,
-                                     actualizado_en = SYSUTCDATETIME()
-                                 WHERE id_proveedor = @id AND activo = 1;
-                                 SELECT CONVERT(int, @@ROWCOUNT);";
+            const string procedimiento = "dbo.usp_Proveedor_Actualizar";
             using SqlConnection conexion = Conexion.AbrirConexion();
             AutorizacionDatos.ExigirAlguno(conexion, true, Modulos.proveedores, Modulos.directorio);
-            using var comando = new SqlCommand(sql, conexion);
+            using var comando = Procedimientos.Crear(procedimiento, conexion);
             ProveedorDatos.AgregarParametros(comando, proveedor);
             comando.Parameters.Add("@id", SqlDbType.Int).Value = proveedor.IdProveedor;
             return (int)comando.ExecuteScalar() > 0;
@@ -83,14 +69,10 @@ namespace Sistema_ERP.Clases
         {
             GuardarCategoriaValidacion.Validar(nombre, descripcion, idCategoria);
 
-            const string sql = @"UPDATE dbo.Categoria SET nombre = @nombre, descripcion = @descripcion,
-                                 actualizado_en = SYSUTCDATETIME()
-                                 WHERE id_categoria = @id AND activo = 1;
-                                 SELECT CONVERT(int, @@ROWCOUNT);";
-
+            const string procedimiento = "dbo.usp_Categoria_Actualizar";
             using SqlConnection conexion = Conexion.AbrirConexion();
             AutorizacionDatos.Exigir(conexion, Modulos.productos, gestionar: true);
-            using var comando = new SqlCommand(sql, conexion);
+            using var comando = Procedimientos.Crear(procedimiento, conexion);
             comando.Parameters.Add("@nombre", SqlDbType.NVarChar, 100).Value = nombre.Trim();
             comando.Parameters.Add("@id", SqlDbType.Int).Value = idCategoria;
             comando.Parameters.Add("@descripcion", SqlDbType.NVarChar, 300).Value =
