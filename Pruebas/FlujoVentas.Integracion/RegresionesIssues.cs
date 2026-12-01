@@ -25,6 +25,7 @@ internal static partial class Program
             ProbarDesplegableRoles();
             ProbarTemasVisuales();
             ProbarTablasTematicas();
+            ProbarTablasInventario();
             ProbarDisposicion();
             ProbarCierreSesion();
             return 0;

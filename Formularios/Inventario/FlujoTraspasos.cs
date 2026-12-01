@@ -15,6 +15,21 @@ namespace Sistema_ERP
 
         internal FlujoTraspasos(bool validacion)
         {
+            lista.AutoGenerateColumns = false;
+            foreach (var (campo, tipo) in new[]
+            {
+                ("id_traspaso", typeof(int)), ("Origen", typeof(string)), ("Destino", typeof(string)),
+                ("estado", typeof(string)), ("Solicitante", typeof(string)),
+                ("solicitado_en", typeof(DateTime)), ("observaciones", typeof(string))
+            })
+            {
+                var columna = new DataGridViewTextBoxColumn
+                {
+                    Name = campo, DataPropertyName = campo, HeaderText = campo, ValueType = tipo
+                };
+                if (tipo == typeof(DateTime)) columna.DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+                lista.Columns.Add(columna);
+            }
             crearSolicitud = !validacion;
             if (crearSolicitud)
                 ConfigurarSolicitud();
@@ -167,9 +182,6 @@ namespace Sistema_ERP
             if (filtro.SelectedIndex > 0)
                 vista.RowFilter = $"estado = '{filtro.SelectedItem}'";
             lista.DataSource = vista;
-            foreach (string columna in new[] { "id_tienda_origen", "id_tienda_destino", "version_fila" })
-                if (lista.Columns[columna] is DataGridViewColumn encontrada)
-                    encontrada.Visible = false;
             ActualizarAcciones();
         }
 

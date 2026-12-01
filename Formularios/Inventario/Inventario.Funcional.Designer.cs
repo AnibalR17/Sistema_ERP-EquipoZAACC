@@ -21,6 +21,29 @@ namespace Sistema_ERP
             consultarInventario = new Button(); guardarMinimo = new Button();
             minimoInventario = new NumericUpDown(); estadoInventario = new Label(); resumenInventario = new Label();
             existenciasInventario = new DataGridView(); historialInventario = new DataGridView(); pestanasInventario = new Sistema_ERP.PestanasTematicas();
+            // version_fila es un token binario de concurrencia, no una imagen para mostrar.
+            existenciasInventario.AutoGenerateColumns = false;
+            foreach (var (campo, tipo) in new[]
+            {
+                ("Codigo", typeof(string)), ("Producto", typeof(string)), ("Existencia", typeof(int)),
+                ("Reservado", typeof(int)), ("Disponible", typeof(int)), ("Minimo", typeof(int))
+            })
+            {
+                var columna = new DataGridViewTextBoxColumn
+                {
+                    Name = campo, DataPropertyName = campo, HeaderText = campo, ValueType = tipo
+                };
+                if (tipo == typeof(int))
+                {
+                    columna.DefaultCellStyle.Format = "N0";
+                    columna.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                }
+                existenciasInventario.Columns.Add(columna);
+            }
+            existenciasInventario.Columns.Add(new DataGridViewCheckBoxColumn
+            {
+                Name = "Activo", DataPropertyName = "Activo", HeaderText = "Activo", ValueType = typeof(bool)
+            });
             contenidoInventario.Dock = DockStyle.Fill;
             contenidoInventario.Padding = new Padding(32, 34, 32, 36);
             contenidoInventario.ColumnCount = 1; contenidoInventario.RowCount = 6;

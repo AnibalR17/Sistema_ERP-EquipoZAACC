@@ -2,6 +2,12 @@
 
 Gestión de ventas, compras e inventario.
 
+## Versión 1.1.1
+
+- Corrige el error `Parameter is not valid` del DataGridView al cargar inventario y validación de traspasos. El token binario `version_fila` permanece en los datos internos y no genera una columna de imagen.
+- Conserva el token de concurrencia y admite los productos que aún no tienen un registro de inventario, cuya versión es nula.
+- El instalador **Albor_Setup_1.1.1.exe** instala **Albor.exe 1.1.1**, con la identidad y los temas de Albor.
+
 ## Versión 1.1.0
 
 - El programa se compila como **Albor.exe**, con producto y título **Albor**, versión **1.1.0** y el icono de la marca integrado.
@@ -115,6 +121,8 @@ Aplicacion de escritorio desarrollada con C# y Windows Forms sobre .NET 10 para 
 `dotnet run --project Pruebas/FlujoVentas.Integracion -- --sin-bd` verifica los formatos de precios, el selector de roles, los cambios de tema, el contraste, las preferencias de apariencia y la distribución de botones, etiquetas y campos sin conexión a SQL Server.
 
 `dotnet run --project Pruebas/FlujoVentas.Integracion -- --temas` comprueba las tablas de 16 pantallas en modo claro y oscuro, incluidas pestañas ocultas, configuración posterior a la carga, recargas, columnas dinámicas, edición pendiente y filas de error de importación. Añade `--capturas` para guardar las vistas de una tabla en ambos temas en `capturas-temas`, dentro de la salida de las pruebas. No requiere SQL Server.
+
+`dotnet run --project Pruebas/FlujoVentas.Integracion -- --inventario-tablas` verifica la carga, el formato y el dibujo de inventario y validación de traspasos con tokens binarios de concurrencia y versiones nulas, en ambos temas y sin SQL. Estas pantallas definen sus columnas de consulta antes de enlazar datos: `version_fila` permanece en los datos originales y no genera columnas de imagen en el DataGridView.
 
 `dotnet run --project Pruebas/FlujoVentas.Integracion -- --disposicion` comprueba 14 pantallas con dos anchos de ventana y métricas simuladas de 100 %, 125 %, 150 % y 200 %. Añade `--rapida` para comprobar solo 900 px al 100 %, o `--capturas` para guardar imágenes de pantallas representativas en `capturas-disposicion` dentro de la salida de las pruebas. Estas comprobaciones no cambian la escala de Windows ni requieren SQL Server.
 

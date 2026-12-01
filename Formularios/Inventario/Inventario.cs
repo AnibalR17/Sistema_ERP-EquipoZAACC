@@ -58,8 +58,6 @@ namespace Sistema_ERP
                 if (IsDisposed) return;
                 existenciasInventario.DataSource = resultado.Item1;
                 historialInventario.DataSource = resultado.Item2;
-                foreach (string columna in new[] { "id_producto", "version_fila" })
-                    if (existenciasInventario.Columns[columna] is DataGridViewColumn oculta) oculta.Visible = false;
                 resumenInventario.Text = $"{resultado.Item1.Rows.Count} productos · {resultado.Item2.Rows.Count} movimientos en el intervalo. Las existencias son actuales.";
                 MensajeInventario("Datos actualizados. Las existencias son de solo lectura. Puedes cambiar el umbral de stock mínimo para avisos.");
             }
