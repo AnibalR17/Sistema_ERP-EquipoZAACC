@@ -65,7 +65,9 @@ Para desarrollo también se admite `SISTEMA_ERP_CONNECTION_STRING` o `connection
 
 En Inicio, **Abrir gráficos en R** ejecuta automáticamente `SegundoAvance.R` mediante `Rscript.exe` y muestra los dos gráficos en una ventana del ERP. Utiliza los archivos `Ventas_limpias.csv` y `Compras_Limpias.csv` de `ProyectoSegundoAvance`, junto al ejecutable; no consulta la base de datos ni actualiza esos CSV. El proyecto de R y sus entradas se incluyen al compilar o publicar, sin depender de una ruta personal. Requiere R y los paquetes `tidyverse`, `rpart` y `ranger`; el script instala solo los paquetes faltantes desde CRAN. Se busca R en `R_HOME`, las carpetas habituales de instalación y el `PATH` de Windows.
 
-Los PNG se generan en una carpeta temporal y se guardan en la carpeta del proyecto solo cuando el script termina correctamente y produce ambos gráficos. **Generar de nuevo** repite el análisis; **Cerrar** cancela una ejecución pendiente. La ejecución tiene un límite de dos minutos y los errores de R se muestran en pantalla. **Abrir en RStudio** conserva el acceso al archivo `ProyectoSegundoAvance.Rproj`.
+Los PNG se generan en una carpeta temporal y se guardan en `%LOCALAPPDATA%\Sistema_ERP\GraficosR` solo cuando el script termina correctamente y produce ambos gráficos. Esta ubicación permite usarlos sin permisos de administrador cuando el ERP está instalado en Archivos de programa. **Generar de nuevo** repite el análisis; **Cerrar** cancela una ejecución pendiente. La ejecución tiene un límite de dos minutos y los errores de R se muestran en pantalla. **Abrir en RStudio** conserva el acceso al archivo `ProyectoSegundoAvance.Rproj`.
+
+La carpeta [`Instalador`](Instalador/LEEME_INSTALADOR.md) contiene los scripts de publicación e Inno Setup para construir el instalador de Windows x64 con .NET incluido. Los archivos del análisis en R se incluyen en el paquete; R y RStudio se instalan por separado.
 
 Inicio muestra las ventas y compras confirmadas del dia y un grafico de los ultimos siete dias, filtrados por el selector de tienda de la cabecera. Las tarjetas abren los modulos correspondientes. El resumen se actualiza al regresar, al cambiar de tienda, con **Reiniciar** y cada minuto mientras Inicio esta visible. Consulte [Datos/Inicio-verificacion.md](Datos/Inicio-verificacion.md) para criterios y pruebas.
 
@@ -82,6 +84,8 @@ Al iniciar, el programa prepara el esquema y los triggers faltantes en una base 
 Aplicacion de escritorio desarrollada con C# y Windows Forms sobre .NET 10 para Windows.
 
 ## Pruebas
+
+`dotnet run --project Pruebas/FlujoVentas.Integracion -- --graficos-r` comprueba el login integrado sin SQL, ejecuta R con los CSV incluidos y verifica ambos PNG en el perfil del usuario, además de la cancelación sin sobrescribir resultados. Requiere R y sus paquetes instalados.
 
 `dotnet run --project Pruebas/FlujoVentas.Integracion -- --sin-bd` verifica los formatos de precios, el selector de roles, los cambios de tema, el contraste, las preferencias de apariencia y la distribución de botones, etiquetas y campos sin conexión a SQL Server.
 

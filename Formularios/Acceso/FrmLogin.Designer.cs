@@ -154,7 +154,7 @@
             this.lblTarjeta1Desc.Name = "lblTarjeta1Desc";
             this.lblTarjeta1Desc.Size = new System.Drawing.Size(246, 17);
             this.lblTarjeta1Desc.TabIndex = 1;
-            this.lblTarjeta1Desc.Text = "Facturacion rapida con control de pagos";
+            this.lblTarjeta1Desc.Text = "Facturación rápida con control de pagos";
             // 
             // pnlTarjeta2
             // 
@@ -175,7 +175,7 @@
             this.lblTarjeta2Desc.Name = "lblTarjeta2Desc";
             this.lblTarjeta2Desc.Size = new System.Drawing.Size(216, 17);
             this.lblTarjeta2Desc.TabIndex = 1;
-            this.lblTarjeta2Desc.Text = "Solicitud, aprobacion y seguimiento";
+            this.lblTarjeta2Desc.Text = "Solicitud, aprobación y seguimiento";
             // 
             // lblTarjeta2Titulo
             // 
@@ -251,7 +251,7 @@
             this.lblLoginTitulo.Name = "lblLoginTitulo";
             this.lblLoginTitulo.Size = new System.Drawing.Size(229, 46);
             this.lblLoginTitulo.TabIndex = 0;
-            this.lblLoginTitulo.Text = "Iniciar sesion";
+            this.lblLoginTitulo.Text = "Iniciar sesión";
             // 
             // lblLoginSub
             // 
@@ -284,7 +284,7 @@
             this.lblClave.Name = "lblClave";
             this.lblClave.Size = new System.Drawing.Size(74, 17);
             this.lblClave.TabIndex = 3;
-            this.lblClave.Text = "Contrasena";
+            this.lblClave.Text = "Contraseña";
             // 
             // txtUsuario
             // 
@@ -416,7 +416,7 @@
             this.MaximizeBox = false;
             this.Name = "FrmLogin";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Iniciar Sesion";
+            this.Text = "Iniciar sesión";
             this.Load += new System.EventHandler(this.FrmLogin_Load);
             this.pnlIzquierdo.ResumeLayout(false);
             this.pnlIzquierdo.PerformLayout();

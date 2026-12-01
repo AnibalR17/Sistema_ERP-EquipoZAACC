@@ -7,6 +7,8 @@ internal static class ProyectoR
 {
     private static readonly string archivoProyecto = Path.Combine(
         AppContext.BaseDirectory, "ProyectoSegundoAvance", "ProyectoSegundoAvance.Rproj");
+    internal static string CarpetaGraficos => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Sistema_ERP", "GraficosR");
     private static readonly string[] archivosGraficos =
     [
         "Grafico_1_Comparacion_Exactitud.png",
@@ -77,7 +79,8 @@ internal static class ProyectoR
                         "El script terminó sin generar " + archivo + ".\n" + diagnostico);
             }
 
-            string[] rutas = archivosGraficos.Select(archivo => Path.Combine(carpetaProyecto, archivo)).ToArray();
+            string carpetaGraficos = Directory.CreateDirectory(CarpetaGraficos).FullName;
+            string[] rutas = archivosGraficos.Select(archivo => Path.Combine(carpetaGraficos, archivo)).ToArray();
             for (int i = 0; i < archivosGraficos.Length; i++)
                 File.Copy(Path.Combine(temporal, archivosGraficos[i]), rutas[i], overwrite: true);
             return rutas;

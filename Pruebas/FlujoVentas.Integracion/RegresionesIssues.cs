@@ -17,6 +17,7 @@ internal static partial class Program
             ProbarFiltrosFechas();
             ProbarValidacionCeros();
             ProbarValidacionContactos();
+            ProbarLoginFusionado();
             ProbarDesplegableRoles();
             ProbarTemasVisuales();
             ProbarDisposicion();

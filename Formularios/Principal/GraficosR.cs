@@ -69,7 +69,7 @@ internal sealed class GraficosR : FormularioTematico
                 pagina.Controls.Add(new PictureBox { Dock = DockStyle.Fill, Image = imagen, SizeMode = PictureBoxSizeMode.Zoom });
                 pestanas.TabPages.Add(pagina);
             }
-            estado.Text = "Gráficos generados y guardados en la carpeta ProyectoSegundoAvance.";
+            estado.Text = "Gráficos guardados en " + ProyectoR.CarpetaGraficos;
         }
         catch (OperationCanceledException) when (ejecucion.IsCancellationRequested) { }
         catch (Exception ex)
