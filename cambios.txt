@@ -191,7 +191,7 @@ CAMBIOS — ORGANIZACIÓN DE VALIDACIONES
 Fecha: 2026-12-01
 
 Objetivo
-Agrupar las validaciones por función de negocio, reducir la dispersión de archivos y evitar reglas duplicadas sin modificar el comportamiento ni la API interna que usan formularios, acceso a datos e integración.
+Agrupar las validaciones por función de negocio, reducir la dispersión de archivos y evitar reglas duplicadas conservando el comportamiento. Las sustituciones de métodos internos se acompañan de la actualización de formularios, acceso a datos y pruebas.
 
 Reorganización
 Se consolidaron 59 archivos fuente pequeños en 9 archivos funcionales dentro de Clases/Validaciones:
@@ -205,21 +205,21 @@ Se consolidaron 59 archivos fuente pequeños en 9 archivos funcionales dentro de
 - ValidacionesImportacion.cs: importación y catálogos auxiliares.
 - ValidacionesCompartidas.cs: captura común de motivos.
 
-Se conservaron los nombres de clases, métodos, mensajes y firmas para mantener compatibilidad con los consumidores existentes. La agrupación es por dominio funcional y no por formulario.
+La agrupación conserva las clases con reglas propias, sus mensajes y sus firmas. La depuración posterior retira tres envoltorios y un alias, descritos a continuación, y actualiza sus consumidores. Los archivos se organizan por dominio funcional.
 
 Reglas reutilizadas
 - ValidacionDatos centraliza reglas comunes de identificadores, texto, nombres, correo, importes, líneas, estados y versiones.
 - ImporteMonetario comparte la conversión de valores monetarios.
-- RegistrarImporteValidacion comparte la regla de importe positivo y precisión entre compras, ventas, apartados y pagos.
+- ValidacionDatos.Importe comparte la regla de importe positivo y precisión entre compras, ventas, apartados y pagos; sustituye al envoltorio RegistrarImporteValidacion.
 - RegistrarMotivoValidacion aplica una sola regla de captura, con límite configurable, a anulaciones, desactivaciones y otros flujos.
 - DesactivarRegistroValidacion y ReactivarRegistroValidacion comparten validaciones de activación/desactivación de registros.
 - ConsultarHistorialValidacion centraliza el control de intervalos de fechas utilizado también por inventario.
 
-No se combinaron las reglas de compra y devolución que parecen similares pero tienen mensajes, estados o transiciones distintos. Se conservaron adaptadores de acción como ConfirmarCompraValidacion y ConfirmarDevolucionValidacion porque tienen mensajes específicos y consumidores de regresión.
+Se conservaron las reglas, los mensajes y las transiciones específicas de compras y devoluciones. Las comprobaciones de confirmación se trasladaron a GuardarCompraValidacion.Confirmar y GuardarDevolucionValidacion.Borrador, con sus consumidores y pruebas actualizados.
 
 Verificación
 - `dotnet build Sistema_ERP.csproj --no-restore`: correcto; 0 advertencias y 0 errores.
-- No se ejecutaron pruebas automatizadas.
+- En esta etapa no se ejecutaron pruebas automatizadas; la verificación de integración se documenta al final.
 - No se cambiaron reglas funcionales en esta reorganización.
 DEPURACION DE CLASES DE VALIDACION
 
@@ -247,9 +247,18 @@ Fecha: 2026-12-01
 
 VALIDACION Y COMPILACION POSTERIOR
 - Tras retirar validadores duplicados, compilar Sistema_ERP.csproj y FlujoVentas.Integracion.csproj con --no-restore: ambos correctos, 0 advertencias y 0 errores.
-- No se ejecutaron pruebas automatizadas.
+- En esta etapa no se ejecutaron pruebas automatizadas; la verificación de integración se documenta al final.
 
 INTEGRACION SOBRE LA RAMA procedimientos (v1.2.0)
 - Se conservaron la implementacion y las migraciones de procedimientos almacenados que ya existen en origin/procedimientos (Datos/Migraciones/007_catalogos_procedimientos.sql y 008_operaciones_procedimientos.sql).
 - Se aplicaron a esta rama la reorganizacion de validaciones, la eliminacion de envoltorios redundantes, la actualizacion de sus consumidores y las pruebas de regresion.
 - Los borradores locales consultas.md y consultas2.sql no se agregaron a esta rama porque duplican el inventario y las definiciones ya versionadas en las migraciones oficiales. Se preservaron en el stash local para recuperacion.
+
+INTEGRACIÓN DE procedimientos EN master
+Fecha: 2026-12-01
+
+- master avanzó mediante fast-forward de cf57643 (v1.2.1) a 2e5581e, incorporando la reorganización de validaciones y manteniendo los cambios de ambas ramas.
+- Se corrigió la codificación del README de validaciones y se aclararon las sustituciones de clases y métodos redundantes en la documentación.
+- La revisión de 2e5581e en una copia aislada completó correctamente la suite FlujoVentas.Integracion con --sin-bd, incluidas las 45 comprobaciones de acciones y las 136 comprobaciones de reglas compartidas.
+- Tras el fast-forward, dotnet build Pruebas/FlujoVentas.Integracion/FlujoVentas.Integracion.csproj --no-restore compiló el programa y las pruebas con 0 advertencias y 0 errores.
+- No se ejecutaron pruebas contra SQL Server durante esta integración; las migraciones y los scripts SQL no cambian entre las dos ramas.
