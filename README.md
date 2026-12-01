@@ -53,6 +53,18 @@ En **Usuarios**, elige un rol en el desplegable y pulsa **Agregar**. La lista co
 
 En **Pantallas y presets…**, **Seleccionar módulo** incluye todos los permisos activos del módulo mostrado y **Quitar del módulo** retira solamente los de ese módulo. **Quitar todos** vacía la selección completa para empezar sin accesos.
 
+## Códigos de barras y etiquetas
+
+En **Catálogo → Nuevo producto**, se propone un código interno; **Generar código** permite crear otro. También puedes escanear el código del fabricante en ese campo. El código se guarda con el producto y debe ser único, incluso entre productos inactivos. Se conservan los ceros iniciales y los códigos existentes.
+
+En el catálogo, enfoca **Escanear o escribir código** y lee con un lector USB en modo teclado configurado para terminar con **Enter**. La lectura localiza únicamente el código completo entre los productos cargados; puedes incluir inactivos con la casilla correspondiente. Selecciona un producto activo y pulsa **Imprimir etiquetas** para previsualizar e imprimir su nombre, precio y código. La impresión usa **Code 128** mediante [ZXing.Net](https://www.nuget.org/packages/ZXing.Net/0.16.11), admite códigos ASCII imprimibles de hasta 50 caracteres y conserva las barras y sus márgenes en blanco.
+
+En **Ventas**, **F8** enfoca el lector. Cada código seguido de **Enter** agrega **una unidad**, aunque el selector manual de cantidad indique otra cifra o la búsqueda oculte ese producto. Las lecturas repetidas acumulan unidades y conservan la tasa ISV de la línea; los códigos desconocidos y las cantidades que superan el disponible no modifican la venta. La factura vuelve a comprobar precios y existencias en la base de datos. La impresión de etiquetas se realiza desde el catálogo de productos.
+
+La columna **Cantidad** del carrito se puede editar directamente. Haz clic en la celda, escribe un entero positivo y pulsa **Enter**; el subtotal, el ISV, el total y el cambio se recalculan al aplicar la edición. Se rechazan cantidades que superen el stock disponible. **Escape** cancela la edición y conserva el valor anterior. El escaneo y la emisión de la factura aplican primero cualquier edición pendiente válida.
+
+Configura el lector para **Code 128**, distribución de teclado de Windows y terminación **Enter**, sin prefijos adicionales. Para probar sin hardware, escribe el código y pulsa Enter. La prueba `dotnet run --project Pruebas/FlujoVentas.Integracion -- --codigos-barras` comprueba generación, decodificación de imágenes, lecturas y existencias sin SQL. Para el uso físico, selecciona la impresora y revisa una etiqueta con el lector antes de imprimir un lote.
+
 ## Busqueda global
 
 La barra superior del MDI permite buscar en todos los módulos autorizados: nombres, códigos, contactos y números de documentos. Escribe dos caracteres o más; **Enter** busca inmediatamente, **Ctrl+K** enfoca la barra y **Escape** limpia la búsqueda. Los resultados permiten consultar detalles de solo lectura o abrir su módulo. El selector de tienda filtra los documentos y las existencias; los catálogos compartidos conservan su alcance. Ver [búsqueda global y verificación](Datos/BusquedaGlobal-verificacion.md).

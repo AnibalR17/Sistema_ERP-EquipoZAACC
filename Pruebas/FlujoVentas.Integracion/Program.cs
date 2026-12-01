@@ -19,6 +19,16 @@ internal static partial class Program
         // La suite usa DoEvents en lugar de Application.Run; conserva el contexto de UI
         // entre ventanas para que las continuaciones no terminen en el ThreadPool.
         WindowsFormsSynchronizationContext.AutoInstall = false;
+        if (args.Contains("--cantidades-venta"))
+        {
+            try { ProbarEdicionCantidadVenta(); ProbarEscaneoVenta(); return 0; }
+            catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+        }
+        if (args.Contains("--codigos-barras"))
+        {
+            try { ProbarCodigoBarras(); ProbarEscaneoCatalogo(); ProbarEscaneoVenta(); return 0; }
+            catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+        }
         using var contextoInterfaz = new WindowsFormsSynchronizationContext();
         SynchronizationContext.SetSynchronizationContext(contextoInterfaz);
         if (args.Contains("--graficos-r"))

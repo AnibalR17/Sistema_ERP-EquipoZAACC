@@ -8,6 +8,7 @@ Cada acción reúne sus reglas en una clase `*Validacion`, compartida por sus pa
 | Guardar directorio y cambiar su estado | `GuardarDirectorioValidacion`, `CambiarEstadoDirectorioValidacion`, `DesactivarRegistroValidacion`, `ReactivarRegistroValidacion` |
 | Guardar, confirmar y anular compras | `AgregarLineaCompraValidacion`, `GuardarCompraValidacion`, `ConfirmarCompraValidacion`, `AnularCompraValidacion`, `ConsultarCompraValidacion` |
 | Facturar y registrar pagos | `AgregarProductoVentaValidacion`, `EmitirVentaValidacion`, `RegistrarPagoValidacion`, `RegistrarImporteValidacion`, `AsignarRtnVentaValidacion`, `CalcularIsvValidacion` |
+| Imprimir etiquetas de producto | `ImprimirCodigoBarrasValidacion`; la lectura exacta y la codificación Code 128 se comparten en `CodigoBarras` |
 | Crear, abonar, entregar y reembolsar apartados | `CrearApartadoValidacion`, `AgregarProductoApartadoValidacion`, `RegistrarAbonoApartadoValidacion`, `EntregarApartadoValidacion`, `ReembolsarApartadoValidacion`, `ConsultarApartadoValidacion` |
 | Guardar, confirmar, anular y reembolsar devoluciones | `GuardarDevolucionValidacion`, `ConfirmarDevolucionValidacion`, `AnularDevolucionValidacion`, `ReembolsarDevolucionValidacion`, `ConsultarDevolucionValidacion` |
 | Guardar y resolver traspasos | `GuardarTraspasoValidacion`, `ResolverTraspasoValidacion`, `ConsultarTraspasoValidacion` |

@@ -134,6 +134,9 @@
     <Compile Update="Formularios/Dialogos/ConfirmarVenta.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="Formularios/Dialogos/EtiquetasProducto.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="Formularios/Dialogos/MotivoDesactivacion.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -249,6 +252,7 @@
 
   <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
     <PackageReference Include="Fido2" Version="4.3.3" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
     <EmbeddedResource Include="Base de Datos/01_esquema_erp_3fn.sql" LogicalName="Sistema_ERP.Setup.Esquema.sql" />

@@ -8,6 +8,9 @@ public sealed class PuntoVenta : PantallaMaqueta
     private readonly ComboBox tasaIsv = new() { Name = "tasaISV", DropDownStyle = ComboBoxStyle.DropDownList, Width = 120, AccessibleName = "ISV del producto que se agregará" };
     private readonly TextBox buscar = Buscar("Buscar por cualquier dato del producto"), referencia = new() { Name = "referenciaPago", MaxLength = 100 }, observaciones = new() { MaxLength = 500 };
     private readonly TextBox rtnCliente = new() { Name = "rtnCliente", MaxLength = 30, PlaceholderText = "14 dígitos (opcional)", AccessibleName = "RTN del cliente (opcional)" };
+    private readonly TextBox codigoEscaneado = new() { Name = "codigoEscaneado", MaxLength = 0, ReadOnly = true,
+        PlaceholderText = "Escanea o escribe el código y pulsa Enter", AccessibleName = "Código de barras del producto para agregar una unidad",
+        AccessibleDescription = "Lector USB en modo teclado con terminación Enter. F8 enfoca este campo." };
     private readonly NumericUpDown cantidad = new() { Minimum = 1, Maximum = 100000, Value = 1 }, recibido = new() { DecimalPlaces = 2, Maximum = ValidacionDatos.MaximoImporte, ThousandsSeparator = true };
     private readonly DataGridView productos = Tabla(), carrito = Tabla();
     private readonly Label resumen = Etiqueta("Total: L 0.00", 12, true), estado = Etiqueta("");
@@ -20,12 +23,17 @@ public sealed class PuntoVenta : PantallaMaqueta
     private string comprobante = "";
     private bool refrescarAlActivar;
     private bool cargandoCatalogos;
+    private bool gestionarVenta;
+    private bool actualizacionCarritoPendiente;
 
     public PuntoVenta() : base("Facturación de ventas", "Productos, cliente y pago", "Selecciona una tienda, agrega productos y confirma la factura para registrar el pago y descontar inventario.")
     {
         var columnas = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2 };
         columnas.ColumnStyles.Add(new(SizeType.Percent, 100)); columnas.ColumnStyles.Add(new(SizeType.Absolute, 310));
-        var izquierda = Filas(48, -50, 44, -50, 54);
+        var izquierda = Filas(24, 38, 48, -50, 44, -50, 54);
+        izquierda.Controls.Add(Etiqueta("Escanear código · Enter agrega 1 unidad · F8", 10), 0, 0);
+        codigoEscaneado.Dock = DockStyle.Fill; codigoEscaneado.Margin = new Padding(0, 0, 0, 6);
+        izquierda.Controls.Add(codigoEscaneado, 0, 1);
         var busqueda = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
         busqueda.ColumnStyles.Add(new(SizeType.Percent, 100)); busqueda.ColumnStyles.Add(new(SizeType.Absolute, 180));
         busqueda.RowStyles.Add(new(SizeType.Percent, 100));
@@ -33,13 +41,20 @@ public sealed class PuntoVenta : PantallaMaqueta
         refrescarStock.Name = "refrescarStock"; refrescarStock.Dock = DockStyle.Fill; refrescarStock.Margin = new Padding(0, 2, 0, 2);
         refrescarStock.AccessibleDescription = "Carga desde la base de datos todo el stock de la tienda seleccionada y limpia la búsqueda.";
         busqueda.Controls.Add(buscar, 0, 0); busqueda.Controls.Add(refrescarStock, 1, 0);
-        izquierda.Controls.Add(busqueda, 0, 0); izquierda.Controls.Add(productos, 0, 1);
+        izquierda.Controls.Add(busqueda, 0, 2); izquierda.Controls.Add(productos, 0, 3);
         var acciones = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = false };
         var agregar = Boton("Agregar"); var quitar = Boton("Quitar"); var vaciar = Boton("Vaciar");
         PermisosInterfaz.Configurar(this, Modulos.ventas, procesar, agregar, quitar, vaciar);
+        Shown += (_, _) =>
+        {
+            gestionarVenta = Enabled && procesar.Visible;
+            codigoEscaneado.ReadOnly = !gestionarVenta;
+            carrito.Columns["Cantidad"]!.ReadOnly = !gestionarVenta;
+            if (gestionarVenta) codigoEscaneado.Focus();
+        };
         cantidad.Width = 70; tasaIsv.Items.AddRange(["Exento (0%)", "ISV 15%", "ISV 18%"]); tasaIsv.SelectedIndex = 1;
-        acciones.Controls.AddRange([cantidad, tasaIsv, agregar, quitar, vaciar]); izquierda.Controls.Add(acciones, 0, 2);
-        izquierda.Controls.Add(BusquedaTabla.Crear(carrito), 0, 3); izquierda.Controls.Add(estado, 0, 4);
+        acciones.Controls.AddRange([cantidad, tasaIsv, agregar, quitar, vaciar]); izquierda.Controls.Add(acciones, 0, 4);
+        izquierda.Controls.Add(BusquedaTabla.Crear(carrito), 0, 5); izquierda.Controls.Add(estado, 0, 6);
         var lateral = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(12, 0, 0, 0) };
         var campos = Filas(26, 36, 26, 36, 26, 36, 26, 36, 26, 36, 26, 36, 26, 36, 112, 42, 42, 42, 42, 42);
         campos.Dock = DockStyle.Top; campos.Height = 774;
@@ -58,12 +73,31 @@ public sealed class PuntoVenta : PantallaMaqueta
         detalle.Columns.Add("Importe", typeof(decimal), "Cantidad * Precio"); detalle.Columns.Add("TasaISV", typeof(decimal)).DefaultValue = 15m;
         detalle.Columns.Add("ISV", typeof(decimal)); detalle.Columns.Add("Total", typeof(decimal));
         carrito.DataSource = detalle; carrito.Columns["Id"]!.Visible = false;
+        carrito.Name = "carritoVenta";
+        carrito.ReadOnly = false;
+        carrito.EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2;
+        foreach (DataGridViewColumn columna in carrito.Columns) columna.ReadOnly = true;
+        carrito.Columns["Cantidad"]!.ToolTipText = "Edita las unidades del producto y pulsa Enter para aplicar el cambio.";
+        carrito.CellBeginEdit += Carrito_CellBeginEdit;
+        carrito.CellValidating += Carrito_CellValidating;
+        carrito.CellEndEdit += Carrito_CellEndEdit;
+        carrito.CellValueChanged += (_, e) =>
+        {
+            if (e.RowIndex >= 0 && e.ColumnIndex >= 0 && carrito.Columns[e.ColumnIndex].Name == "Cantidad") ProgramarActualizacionCarrito();
+        };
+        carrito.DataError += (_, e) =>
+        {
+            e.ThrowException = false; e.Cancel = true;
+            estado.Text = "Escribe una cantidad entera mayor que cero y dentro de las existencias disponibles.";
+        };
         carrito.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells;
         carrito.Columns["Importe"]!.HeaderText = "Subtotal";
         foreach (string columna in new[] { "Precio", "Importe", "ISV", "Total" }) carrito.Columns[columna]!.DefaultCellStyle.Format = "'L '#,##0.00";
         agregar.Click += (_, _) => Agregar(); productos.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0) Agregar(); };
-        quitar.Click += (_, _) => { if (carrito.CurrentRow?.DataBoundItem is DataRowView r) { detalle.Rows.Remove(r.Row); Totales(); } };
-        vaciar.Click += (_, _) => { detalle.Clear(); Totales(); };
+        codigoEscaneado.KeyDown += CodigoEscaneado_KeyDown;
+        quitar.CausesValidation = vaciar.CausesValidation = false;
+        quitar.Click += (_, _) => { carrito.CancelEdit(); if (carrito.CurrentRow?.DataBoundItem is DataRowView r) { detalle.Rows.Remove(r.Row); Totales(); } };
+        vaciar.Click += (_, _) => { carrito.CancelEdit(); detalle.Clear(); Totales(); };
         buscar.TextChanged += (_, _) => Filtrar(); recibido.ValueChanged += (_, _) => Totales();
         tienda.SelectedIndexChanged += (_, _) => { if (!cargandoCatalogos) { detalle.Clear(); CargarProductos(); Totales(); } };
         cliente.SelectedIndexChanged += (_, _) => { if (!cargandoCatalogos) rtnCliente.Text = cliente.SelectedItem is DataRowView fila ? VentaDatos.RtnSugerido(fila["documento_fiscal"]) : ""; };
@@ -74,6 +108,14 @@ public sealed class PuntoVenta : PantallaMaqueta
         ActualizarPago();
     }
     private static ComboBox Combo() => new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == Keys.F8)
+        {
+            codigoEscaneado.Focus(); codigoEscaneado.SelectAll(); return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
     private bool EsEfectivo => metodo.SelectedItem is DataRowView r && string.Equals(Convert.ToString(r["codigo"]), "EFECTIVO", StringComparison.OrdinalIgnoreCase);
     private void ActualizarPago()
     {
@@ -83,6 +125,22 @@ public sealed class PuntoVenta : PantallaMaqueta
         if (efectivo) referencia.Clear();
         referencia.PlaceholderText = efectivo ? "Se genera al registrar el pago" : "Introduce la referencia del pago";
         Totales();
+    }
+    private void ProgramarActualizacionCarrito()
+    {
+        if (!carrito.IsHandleCreated || actualizacionCarritoPendiente) return;
+        actualizacionCarritoPendiente = true;
+        // Espera a que WinForms termine de transferir la celda a la fila enlazada.
+        carrito.BeginInvoke(() =>
+        {
+            try
+            {
+                if (carrito.IsDisposed || carrito.IsCurrentCellInEditMode) return;
+                if (carrito.DataSource is not null) carrito.BindingContext?[carrito.DataSource]?.EndCurrentEdit();
+                Totales();
+            }
+            finally { actualizacionCarritoPendiente = false; }
+        });
     }
     protected override void OnLoad(EventArgs e) { base.OnLoad(e); if (!ModoDiseno.Activo(this)) Cargar(); }
     protected override void OnDeactivate(EventArgs e) { base.OnDeactivate(e); refrescarAlActivar = true; }
@@ -153,21 +211,114 @@ public sealed class PuntoVenta : PantallaMaqueta
     private void Agregar()
     {
         if (productos.CurrentRow?.DataBoundItem is not DataRowView p) return;
-        int id = (int)p["id_producto"], unidades = (int)cantidad.Value;
+        AgregarProducto(p.Row, (int)cantidad.Value);
+    }
+    private bool AgregarProducto(DataRow producto, int unidades)
+    {
+        if (!gestionarVenta || !procesar.Enabled)
+        {
+            estado.Text = "No tienes permiso para agregar productos a la venta."; return false;
+        }
+        if (!TerminarEdicionCarrito()) return false;
+        int id = (int)producto["id_producto"];
         var fila = detalle.AsEnumerable().FirstOrDefault(r => r.Field<int>("Id") == id);
         int total;
-        try { total = AgregarProductoVentaValidacion.Cantidad(unidades, fila?.Field<int>("Cantidad") ?? 0, Convert.ToInt32(p["Disponible"])); }
-        catch (ArgumentException ex) { estado.Text = ex.Message; return; }
-        decimal tasa = tasaIsv.SelectedIndex switch { 0 => 0m, 2 => 18m, _ => 15m };
-        if (fila is null) fila = detalle.Rows.Add(id, p["Producto"], total, p["Precio"]); else fila["Cantidad"] = total;
-        fila["TasaISV"] = tasa;
-        Totales(); estado.Text = "Producto agregado.";
+        try { total = AgregarProductoVentaValidacion.Cantidad(unidades, fila?.Field<int>("Cantidad") ?? 0, Convert.ToInt32(producto["Disponible"])); }
+        catch (ArgumentException ex) { estado.Text = ex.Message; return false; }
+        if (fila is null)
+        {
+            fila = detalle.Rows.Add(id, producto["Producto"], total, producto["Precio"]);
+            fila["TasaISV"] = tasaIsv.SelectedIndex switch { 0 => 0m, 2 => 18m, _ => 15m };
+        }
+        else fila["Cantidad"] = total;
+        Totales(); estado.Text = $"{producto["Producto"]}: {total} unidad(es) en la venta."; return true;
+    }
+    private void CodigoEscaneado_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode != Keys.Enter) return;
+        e.Handled = true; e.SuppressKeyPress = true;
+        EscanearProducto();
+    }
+    private void EscanearProducto()
+    {
+        try
+        {
+            if (!gestionarVenta || !procesar.Enabled)
+            {
+                estado.Text = "No tienes permiso para agregar productos a la venta."; return;
+            }
+            if (catalogo is null || tienda.SelectedValue is not int)
+            {
+                estado.Text = "Selecciona una tienda y carga sus productos antes de escanear."; return;
+            }
+            DataRow? producto = CodigoBarras.BuscarProducto(catalogo, "Codigo", codigoEscaneado.Text);
+            if (producto is null)
+            {
+                estado.Text = "Código no encontrado entre los productos activos de la tienda."; return;
+            }
+            // La lectura siempre representa una unidad y consulta el catálogo completo,
+            // aunque otra búsqueda esté ocultando ese producto en la tabla.
+            if (AgregarProducto(producto, 1)) codigoEscaneado.Clear();
+        }
+        catch (ArgumentException ex) { estado.Text = ex.Message; }
+        finally { codigoEscaneado.Focus(); codigoEscaneado.SelectAll(); }
     }
     private decimal Total => detalle.AsEnumerable().Sum(r => r.Field<decimal>("Total"));
+    private void Carrito_CellBeginEdit(object? sender, DataGridViewCellCancelEventArgs e)
+    {
+        e.Cancel = !gestionarVenta || !procesar.Enabled || carrito.Columns[e.ColumnIndex].Name != "Cantidad";
+    }
+    private void Carrito_CellValidating(object? sender, DataGridViewCellValidatingEventArgs e)
+    {
+        if (e.RowIndex < 0 || e.ColumnIndex < 0 || carrito.Columns[e.ColumnIndex].Name != "Cantidad"
+            || !carrito.IsCurrentCellInEditMode) return;
+        e.Cancel = !ValidarCantidadCarrito(carrito.Rows[e.RowIndex], e.FormattedValue);
+    }
+    private bool ValidarCantidadCarrito(DataGridViewRow fila, object? valor)
+    {
+        var celda = fila.Cells["Cantidad"];
+        try
+        {
+            if (!gestionarVenta || !procesar.Enabled) throw new ArgumentException("No puedes modificar cantidades en este momento.");
+            if (catalogo is null || tienda.SelectedValue is not int)
+                throw new ArgumentException("Selecciona una tienda y carga sus productos antes de modificar la cantidad.");
+            if (fila.DataBoundItem is not DataRowView linea) throw new ArgumentException("Selecciona una línea de la venta para modificar su cantidad.");
+            var producto = catalogo.AsEnumerable().FirstOrDefault(p => p.Field<int>("id_producto") == linea.Row.Field<int>("Id"));
+            if (producto is null) throw new ArgumentException("El producto ya no está disponible. Actualiza el stock o quítalo de la venta.");
+            AgregarProductoVentaValidacion.Edicion(Convert.ToString(valor), Convert.ToInt32(producto["Disponible"]));
+            celda.ErrorText = "";
+            return true;
+        }
+        catch (ArgumentException ex)
+        {
+            celda.ErrorText = ex.Message; estado.Text = ex.Message; return false;
+        }
+    }
+    private void Carrito_CellEndEdit(object? sender, DataGridViewCellEventArgs e)
+    {
+        if (e.RowIndex >= 0 && e.RowIndex < carrito.Rows.Count)
+        {
+            var fila = carrito.Rows[e.RowIndex];
+            if (e.ColumnIndex >= 0) fila.Cells[e.ColumnIndex].ErrorText = "";
+        }
+        ProgramarActualizacionCarrito();
+    }
+    private bool TerminarEdicionCarrito()
+    {
+        if (carrito.IsCurrentCellInEditMode && carrito.CurrentCell is { OwningColumn.Name: "Cantidad", OwningRow: { } fila } celda
+            && !ValidarCantidadCarrito(fila, celda.EditedFormattedValue)) return false;
+        if (!carrito.EndEdit()) return false;
+        if (carrito.DataSource is not null) carrito.BindingContext?[carrito.DataSource]?.EndCurrentEdit();
+        Totales();
+        return true;
+    }
     private void Totales()
     {
         foreach (DataRow fila in detalle.Rows)
-        { fila["ISV"] = ImpuestosVenta.Isv((decimal)fila["Importe"], (decimal)fila["TasaISV"]); fila["Total"] = (decimal)fila["Importe"] + (decimal)fila["ISV"]; }
+        {
+            fila["ISV"] = ImpuestosVenta.Isv((decimal)fila["Importe"], (decimal)fila["TasaISV"]);
+            fila["Total"] = (decimal)fila["Importe"] + (decimal)fila["ISV"];
+        }
         decimal subtotal = detalle.AsEnumerable().Sum(r => r.Field<decimal>("Importe"));
         decimal isv15 = detalle.AsEnumerable().Where(r => r.Field<decimal>("TasaISV") == 15).Sum(r => r.Field<decimal>("ISV"));
         decimal isv18 = detalle.AsEnumerable().Where(r => r.Field<decimal>("TasaISV") == 18).Sum(r => r.Field<decimal>("ISV"));
@@ -175,6 +326,7 @@ public sealed class PuntoVenta : PantallaMaqueta
     }
     private void Emitir()
     {
+        if (!TerminarEdicionCarrito()) return;
         int t, c, m;
         try { (t, c, m) = EmitirVentaValidacion.Captura(tienda.SelectedValue as int?, cliente.SelectedValue as int?, metodo.SelectedValue as int?, detalle.Rows.Count); }
         catch (ArgumentException ex) { estado.Text = ex.Message; return; }

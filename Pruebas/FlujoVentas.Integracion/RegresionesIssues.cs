@@ -12,6 +12,10 @@ internal static partial class Program
         {
             ProbarLecturaPrecios();
             ProbarValidacionesAcciones();
+            ProbarCodigoBarras();
+            ProbarEscaneoCatalogo();
+            ProbarEscaneoVenta();
+            ProbarEdicionCantidadVenta();
             ProbarBusquedaDatos();
             ProbarBusquedaCombos();
             ProbarFiltrosFechas();

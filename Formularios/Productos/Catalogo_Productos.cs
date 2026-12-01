@@ -33,6 +33,13 @@ namespace Sistema_ERP
             btnDesactivar.Click += BtnDesactivar_Click;
             btnReactivarProducto.Click += (_, _) => CambiarEstadoProducto(true);
             btnExportarExcel.Click += async (_, _) => await ExportarCatalogoExcel();
+            btnEtiquetas.Click += (_, _) => ImprimirEtiquetas();
+            txtEscanearCodigo.KeyDown += (_, e) =>
+            {
+                if (e.KeyCode != Keys.Enter) return;
+                e.Handled = e.SuppressKeyPress = true;
+                LocalizarCodigo();
+            };
             chkProductosInactivos.CheckedChanged += (_, _) => CargarProductos();
             dgvProductos.SelectionChanged += (_, _) => ActualizarAccionesProducto();
             dgvProductos.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0) BtnEditar_Click(this, EventArgs.Empty); };
@@ -155,8 +162,61 @@ namespace Sistema_ERP
         {
             btnExportarExcel.Enabled = vistaProductos?.Count > 0 && !exportandoCatalogo;
             Producto? producto = ProductoSeleccionado();
+            btnEtiquetas.Enabled = producto?.Activo == true;
             btnEditar.Enabled = btnDesactivar.Enabled = producto?.Activo == true;
             btnReactivarProducto.Enabled = producto is not null && !producto.Activo;
+        }
+
+        private void LocalizarCodigo()
+        {
+            try
+            {
+                if (vistaProductos is null) throw new ArgumentException("Carga el catálogo antes de escanear un producto.");
+                DataRow? producto = CodigoBarras.BuscarProducto(vistaProductos.Table!, "codigo_barras", txtEscanearCodigo.Text);
+                if (producto is null)
+                {
+                    dgvProductos.ClearSelection();
+                    ActualizarAccionesProducto();
+                    estadoEscaner.Text = "Código no encontrado en el catálogo cargado. Revisa el código o incluye los productos inactivos.";
+                    txtEscanearCodigo.SelectAll();
+                    return;
+                }
+                txtBuscar.Text = Convert.ToString(producto["codigo_barras"]) ?? "";
+                // La lectura debe seleccionar únicamente el código completo, incluso si otra fila lo contiene en su nombre.
+                vistaProductos.RowFilter = $"id_producto = {Convert.ToInt32(producto["id_producto"])}";
+                dgvProductos.ClearSelection();
+                if (dgvProductos.Rows.Count > 0)
+                {
+                    dgvProductos.CurrentCell = dgvProductos.Rows[0].Cells["nombre"];
+                    dgvProductos.Rows[0].Selected = true;
+                }
+                ActualizarAccionesProducto();
+                estadoEscaner.Text = $"Producto encontrado: {producto["nombre"]}";
+                txtEscanearCodigo.Clear();
+            }
+            catch (ArgumentException ex)
+            {
+                dgvProductos.ClearSelection();
+                ActualizarAccionesProducto();
+                estadoEscaner.Text = ex.Message;
+                txtEscanearCodigo.SelectAll();
+            }
+            finally { txtEscanearCodigo.Focus(); }
+        }
+
+        private void ImprimirEtiquetas()
+        {
+            Producto? producto = ProductoSeleccionado();
+            if (producto?.Activo != true) return;
+            try
+            {
+                using var etiquetas = new EtiquetasProducto(producto);
+                etiquetas.ShowDialog(FindForm());
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Etiquetas del producto", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private async Task ExportarCatalogoExcel()

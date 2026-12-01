@@ -4,6 +4,18 @@ namespace Sistema_ERP
     {
         private readonly Button btnReactivarProducto = new() { Name = "btnReactivarProducto", Text = "Reactivar", Enabled = false };
         private readonly Button btnExportarExcel = new() { Name = "btnExportarCatalogoExcel", Text = "Exportar a Excel", Enabled = false };
+        private readonly Button btnEtiquetas = new() { Name = "btnEtiquetasProducto", Text = "Imprimir etiquetas", Enabled = false };
+        private readonly TextBox txtEscanearCodigo = new()
+        {
+            Name = "txtEscanearCodigo", MaxLength = 0, Dock = DockStyle.Fill,
+            PlaceholderText = "Escanea un código de barras y pulsa Enter",
+            AccessibleName = "Código de barras para localizar un producto"
+        };
+        private readonly Label estadoEscaner = new()
+        {
+            Name = "estadoEscanerCatalogo", Dock = DockStyle.Fill, AutoEllipsis = true,
+            Text = "Lector USB en modo teclado, con terminador Enter. También puedes escribir el código."
+        };
         private readonly CheckBox chkProductosInactivos = new()
         {
             Name = "chkProductosInactivos",
@@ -37,6 +49,7 @@ namespace Sistema_ERP
             ProductoEstilo.Boton(btnDesactivar);
             ProductoEstilo.Boton(btnReactivarProducto);
             ProductoEstilo.Boton(btnExportarExcel);
+            ProductoEstilo.Boton(btnEtiquetas);
             btnEditar.Enabled = btnDesactivar.Enabled = false;
             btnNuevoProducto.Text = "+ Nuevo producto";
 
@@ -80,15 +93,20 @@ namespace Sistema_ERP
                 layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             var acciones = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, AutoScroll = true };
-            acciones.Controls.AddRange(new Control[] { btnNuevoProducto, btnEditar, btnDesactivar, btnReactivarProducto, btnExportarExcel });
+            acciones.Controls.AddRange(new Control[] { btnNuevoProducto, btnEditar, btnDesactivar, btnReactivarProducto, btnEtiquetas, btnExportarExcel });
             RecargaManual.Agregar(acciones, CargarProductos);
             foreach (Button boton in acciones.Controls) boton.Margin = new Padding(0, 10, 12, 0);
-            var productos = PantallaMaqueta.Filas(76, 36, 48, -100);
+            var productos = PantallaMaqueta.Filas(76, 36, 76, 48, -100);
             acciones.Dock = txtBuscar.Dock = dgvProductos.Dock = DockStyle.Fill;
             productos.Controls.Add(acciones, 0, 0);
             productos.Controls.Add(chkProductosInactivos, 0, 1);
-            productos.Controls.Add(txtBuscar, 0, 2);
-            productos.Controls.Add(dgvProductos, 0, 3);
+            var lectura = PantallaMaqueta.Filas(40, 36);
+            lectura.Controls.Add(txtEscanearCodigo, 0, 0);
+            estadoEscaner.Font = new Font("Segoe UI", 9F);
+            lectura.Controls.Add(estadoEscaner, 0, 1);
+            productos.Controls.Add(lectura, 0, 2);
+            productos.Controls.Add(txtBuscar, 0, 3);
+            productos.Controls.Add(dgvProductos, 0, 4);
             var categorias = CrearPanelCategorias();
             categorias.Visible = false;
             var cuerpo = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };

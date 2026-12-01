@@ -17,10 +17,19 @@ namespace Sistema_ERP
             var reiniciar = RecargaManual.Agregar(this, CargarReferencias);
             reiniciar.SetBounds(32, 582, 120, 44);
             reiniciar.TabIndex = 8;
-            PermisosInterfaz.Configurar(this, Modulos.productos, btnGuardar);
+            PermisosInterfaz.Configurar(this, Modulos.productos, btnGuardar, btnGenerarCodigo);
 
             Load += FormProducto_Load;
             btnGuardar.Click += BtnGuardar_Click;
+            btnGenerarCodigo.Click += (_, _) => GenerarCodigo();
+            // Enter pertenece al lector mientras el código tiene el foco, incluso con AcceptButton configurado.
+            txtCodigo.PreviewKeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) e.IsInputKey = true; };
+            txtCodigo.KeyDown += (_, e) =>
+            {
+                if (e.KeyCode != Keys.Enter) return;
+                e.Handled = e.SuppressKeyPress = true;
+                txtNombre.Focus();
+            };
             btnCancelar.Click += (_, _) => DialogResult = DialogResult.Cancel;
             AcceptButton = btnGuardar;
             CancelButton = btnCancelar;
@@ -65,7 +74,15 @@ namespace Sistema_ERP
             else
             {
                 Text = "Nuevo producto";
+                if (string.IsNullOrWhiteSpace(txtCodigo.Text)) GenerarCodigo();
             }
+        }
+
+        private void GenerarCodigo()
+        {
+            txtCodigo.Text = CodigoBarras.Generar();
+            txtCodigo.Focus();
+            txtCodigo.SelectAll();
         }
 
         private void CargarReferencias()
@@ -114,6 +131,10 @@ namespace Sistema_ERP
             catch (ArgumentException ex)
             {
                 Error(ex.Message, txtCodigo);
+            }
+            catch (SqlException ex) when (ex.Number is 2601 or 2627)
+            {
+                Error("Ya existe un producto con ese código de barras. Escanea otro código o genera uno nuevo.", txtCodigo);
             }
             catch (SqlException)
             {
