@@ -8,8 +8,8 @@ internal static class CambiarClaveValidacion
     }
     internal static void Confirmacion(string clave, string confirmacion)
     {
-        if (ValidacionDatos.SoloCeros(clave)) throw new ArgumentException("La contraseña no puede contener solo ceros.");
-        if (clave != confirmacion) throw new ArgumentException("Las contraseñas no coinciden.");
+        CrearClaveValidacion.Validar(clave);
+        GuardarUsuarioValidacion.Confirmacion(clave, confirmacion);
     }
 
     internal static void Validar(bool pendiente, string anterior, string nueva)

@@ -56,7 +56,7 @@ internal static partial class Program
             Comprobar((bool)nombreValido.Invoke(null, [nombre, false])!, "Se cuentan letras y acentos: " + nombre);
             new Cliente { Nombre = nombre }.Validar();
             new Proveedor { NombreEmpresa = nombre, Contacto = nombre }.Validar();
-            new Producto { CodigoBarras = "0001", Nombre = nombre }.Validar();
+            new Producto { CodigoBarras = "0001", Nombre = nombre, PrecioUnitario = 1, IdCategoria = 1, IdProveedor = 1 }.Validar();
         }
         foreach (string? nombre in new string?[] { null, "", " ", "AB", "A12", "12A", "123", "A - B", "A..." })
             Comprobar(!(bool)nombreValido.Invoke(null, [nombre, false])!, "Se rechazan nombres sin tres letras: " + nombre);

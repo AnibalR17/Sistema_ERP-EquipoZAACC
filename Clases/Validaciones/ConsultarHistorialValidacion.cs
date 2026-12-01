@@ -11,6 +11,6 @@ internal static class ConsultarHistorialValidacion
     internal static void Compras(string estado, DateTime? desde, DateTime? hasta)
     {
         if (estado.Length > 0 && estado is not ("BORRADOR" or "CONFIRMADA" or "ANULADA")) throw new ArgumentException("Selecciona un estado de compra válido.");
-        if (desde.HasValue && hasta.HasValue && desde.Value.Date > hasta.Value.Date) throw new ArgumentException("La fecha inicial no puede ser posterior a la final.");
+        Fechas(desde, hasta);
     }
 }

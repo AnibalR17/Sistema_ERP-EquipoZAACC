@@ -7,13 +7,15 @@ internal static class EntregarApartadoValidacion
         if (saldo > 0)
         {
             RegistrarAbonoApartadoValidacion.Validar(metodo, monto, saldo, efectivo, referencia);
-            if (efectivo && recibido < saldo) throw new ArgumentException("El monto recibido es insuficiente.");
+            Importe(efectivo, recibido, saldo);
         }
     }
 
     internal static void Importe(bool efectivo, decimal recibido, decimal saldo)
     {
-        if (efectivo && (recibido < saldo || decimal.Round(recibido, 2) != recibido))
-            throw new ArgumentException("El monto recibido no cubre el saldo.");
+        if (efectivo)
+        {
+            EmitirVentaValidacion.Total(saldo, true, recibido);
+        }
     }
 }

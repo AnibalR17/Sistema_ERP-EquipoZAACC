@@ -297,16 +297,7 @@ internal sealed class ConfiguracionConexionInicial : FormularioTematico
 
     private string CrearCadenaConexion()
     {
-        if (string.IsNullOrWhiteSpace(servidor.Text))
-            throw new InvalidOperationException("Escribe el servidor o la instancia de SQL Server.");
-        if (string.IsNullOrWhiteSpace(baseDatos.Text))
-            throw new InvalidOperationException("Escribe el nombre de la base de datos del ERP.");
-
         bool integrada = autenticacion.SelectedIndex == 0;
-        if (!integrada && string.IsNullOrWhiteSpace(usuarioSql.Text))
-            throw new InvalidOperationException("Escribe el usuario de SQL Server.");
-        if (!integrada && string.IsNullOrEmpty(claveSql.Text))
-            throw new InvalidOperationException("Escribe la contraseña de SQL Server.");
 
         var builder = new SqlConnectionStringBuilder
         {
@@ -324,6 +315,7 @@ internal sealed class ConfiguracionConexionInicial : FormularioTematico
             builder.UserID = usuarioSql.Text.Trim();
             builder.Password = claveSql.Text;
         }
+        ConfigurarConexionValidacion.Validar(builder);
         return builder.ConnectionString;
     }
 

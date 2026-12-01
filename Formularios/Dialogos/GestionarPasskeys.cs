@@ -16,7 +16,7 @@ internal sealed class GestionarPasskeys : FormularioTematico
     }
 
     private readonly AccesoUsuario acceso;
-    private readonly TextBox clave = new() { UseSystemPasswordChar = true, MaxLength = 128, Width = 250 };
+    private readonly TextBox clave = new() { UseSystemPasswordChar = true, MaxLength = IniciarSesionValidacion.MaximoClave, Width = 250 };
     private readonly TextBox nombrePasskey = new() { Text = "Passkey", MaxLength = 100, Width = 250 };
     private readonly Panel contenedorLista = new() { Location = new Point(26, 276), Size = new Size(548, 140) };
     private readonly ListBox lista = new() { IntegralHeight = false, Dock = DockStyle.Fill };

@@ -11,8 +11,6 @@ internal static class GuardarPermisoValidacion
 
     internal static void Captura(string modulo, string accion, string descripcion)
     {
-        if (string.IsNullOrWhiteSpace(modulo)) throw new ArgumentException("Selecciona o escribe el módulo del permiso.");
-        if (string.IsNullOrWhiteSpace(accion)) throw new ArgumentException("Selecciona o escribe la acción del permiso.");
-        if (string.IsNullOrWhiteSpace(descripcion)) throw new ArgumentException("Escribe la descripción del permiso.");
+        Validar(modulo, accion, descripcion);
     }
 }

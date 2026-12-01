@@ -8,8 +8,6 @@ internal static class AnularCompraValidacion
     }
     internal static void Motivo(string motivo)
     {
-        if (string.IsNullOrWhiteSpace(motivo) || motivo.Trim().Length > 500)
-            throw new ArgumentException("Introduce un motivo de anulación de hasta 500 caracteres.");
-        ValidacionDatos.NoSoloCeros(motivo, "Motivo");
+        RegistrarMotivoValidacion.Validar(motivo);
     }
 }

@@ -128,7 +128,7 @@ internal static class VentaDatos
         preparar.Parameters.AddWithValue("@cliente", cliente);
         preparar.Parameters.AddWithValue("@metodo", metodo);
         bool efectivo = string.Equals(Convert.ToString(preparar.ExecuteScalar()), "EFECTIVO", StringComparison.OrdinalIgnoreCase);
-        RegistrarPagoValidacion.ReferenciaObligatoria(efectivo, referencia);
+        RegistrarPagoValidacion.Validar(efectivo, referencia);
         referencia = FlujoVentaDatos.ReferenciaPago(efectivo, referencia);
         string numero = "V-" + Guid.NewGuid().ToString("N");
         using var cabecera = new SqlCommand("""

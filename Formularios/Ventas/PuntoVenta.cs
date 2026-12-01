@@ -8,7 +8,7 @@ public sealed class PuntoVenta : PantallaMaqueta
     private readonly ComboBox tasaIsv = new() { Name = "tasaISV", DropDownStyle = ComboBoxStyle.DropDownList, Width = 120, AccessibleName = "ISV del producto que se agregará" };
     private readonly TextBox buscar = Buscar("Buscar por cualquier dato del producto"), referencia = new() { Name = "referenciaPago", MaxLength = 100 }, observaciones = new() { MaxLength = 500 };
     private readonly TextBox rtnCliente = new() { Name = "rtnCliente", MaxLength = 30, PlaceholderText = "14 dígitos (opcional)", AccessibleName = "RTN del cliente (opcional)" };
-    private readonly NumericUpDown cantidad = new() { Minimum = 1, Maximum = 100000, Value = 1 }, recibido = new() { DecimalPlaces = 2, Maximum = 9999999999999999.99m, ThousandsSeparator = true };
+    private readonly NumericUpDown cantidad = new() { Minimum = 1, Maximum = 100000, Value = 1 }, recibido = new() { DecimalPlaces = 2, Maximum = ValidacionDatos.MaximoImporte, ThousandsSeparator = true };
     private readonly DataGridView productos = Tabla(), carrito = Tabla();
     private readonly Label resumen = Etiqueta("Total: L 0.00", 12, true), estado = Etiqueta("");
     private readonly Button procesar = Boton("Emitir factura", true);

@@ -21,7 +21,7 @@ namespace Sistema_ERP
 
         internal static bool Verificar(string clave, string almacenado)
         {
-            if (clave.Length is < 1 or > 128) return false;
+            if (!IniciarSesionValidacion.ClaveValida(clave)) return false;
             string[] partes = almacenado.Split('$');
             if (partes.Length != 4 || partes[0] != "PBKDF2-SHA256" || partes[1] != "600000") return false;
             try

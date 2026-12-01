@@ -6,7 +6,7 @@ public sealed partial class ApartadosDevoluciones
 {
     private static ComboBox Combo(DataTable datos, string id, string texto = "nombre") => new()
     { DataSource = datos, ValueMember = id, DisplayMember = texto, DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
-    private static NumericUpDown Dinero(decimal maximo = 9999999999999999.99m) => new()
+    private static NumericUpDown Dinero(decimal maximo = ValidacionDatos.MaximoImporte) => new()
     { DecimalPlaces = 2, Maximum = Math.Max(0, maximo), ThousandsSeparator = true, Dock = DockStyle.Fill };
     private static void Error(Form propietario, Exception ex) => MessageBox.Show(propietario, ex.Message, "Revisa los datos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     private static void ColumnaOculta(DataGridView tabla, string nombre) { if (tabla.Columns[nombre] is { } c) c.Visible = false; }

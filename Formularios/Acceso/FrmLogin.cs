@@ -25,15 +25,10 @@ namespace LoginERP
             if (trabajando) return;
             string usuario = txtUsuario.Text.Trim(), clave = txtClave.Text;
             if (!ValidarUsuario(usuario)) return;
-            if (pendiente is null && clave.Length == 0)
+            try { IniciarSesionValidacion.Clave(clave, obligatoria: pendiente is null); }
+            catch (ArgumentException ex)
             {
-                MostrarError("Escribe tu contraseña.");
-                txtClave.Focus();
-                return;
-            }
-            if (clave.Length > 128)
-            {
-                MostrarError("La contraseña admite hasta 128 caracteres.");
+                MostrarError(ex.Message);
                 txtClave.Focus();
                 return;
             }
@@ -140,25 +135,13 @@ namespace LoginERP
 
         private bool ValidarUsuario(string usuario)
         {
-            if (usuario.Length == 0)
+            try { IniciarSesionValidacion.Usuario(usuario); return true; }
+            catch (ArgumentException ex)
             {
-                MostrarError("Escribe tu usuario.");
+                MostrarError(ex.Message);
                 txtUsuario.Focus();
                 return false;
             }
-            if (usuario.Length < 3)
-            {
-                MostrarError("El usuario debe tener al menos 3 caracteres.");
-                txtUsuario.Focus();
-                return false;
-            }
-            if (usuario.Length > 50)
-            {
-                MostrarError("El usuario admite hasta 50 caracteres.");
-                txtUsuario.Focus();
-                return false;
-            }
-            return true;
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)

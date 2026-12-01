@@ -7,7 +7,7 @@ internal static class GuardarCaiValidacion
 {
     internal static void VersionActual(DataTable anterior, byte[]? version)
     {
-        if ((anterior.Rows.Count == 0 && version != null) || (anterior.Rows.Count == 1 && (version is null || !((byte[])anterior.Rows[0][0]).SequenceEqual(version))))
+        if (anterior.Rows.Count > 1 || !ValidacionDatos.MismaVersion(anterior.Rows.Count == 0 ? null : (byte[])anterior.Rows[0][0], version))
             throw new InvalidOperationException("El CAI cambió en otra ventana. Actualiza la configuración antes de guardar.");
     }
     internal static int Tienda(int? tienda) => tienda ?? throw new ArgumentException("Selecciona una tienda.");

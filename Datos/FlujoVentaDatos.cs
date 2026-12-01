@@ -67,7 +67,7 @@ internal static class FlujoVentaDatos
         var tabla = Tabla(cn, tx, "SELECT codigo FROM dbo.MetodoPago WITH(HOLDLOCK) WHERE id_metodo_pago=@id AND activo=1", ("@id", metodo));
         RegistrarPagoValidacion.MetodoActivo(tabla.Rows.Count == 1);
         bool efectivo = string.Equals(Convert.ToString(tabla.Rows[0][0]), "EFECTIVO", StringComparison.OrdinalIgnoreCase);
-        RegistrarPagoValidacion.ReferenciaObligatoria(efectivo, referencia);
+        RegistrarPagoValidacion.Validar(efectivo, referencia);
         return efectivo;
     }
 

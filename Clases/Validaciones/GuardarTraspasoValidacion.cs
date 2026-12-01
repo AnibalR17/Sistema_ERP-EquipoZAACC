@@ -17,14 +17,11 @@ internal static class GuardarTraspasoValidacion
     internal static bool FilaVacia(DataRow fila) => fila.Table.Columns.Cast<DataColumn>().All(c => fila.IsNull(c) || fila[c] is string texto && string.IsNullOrWhiteSpace(texto));
     internal static void Validar(int origen, int destino, string observaciones, IReadOnlyCollection<LineaTraspaso> lineas)
     {
-        if (origen <= 0 || destino <= 0 || origen == destino)
+        if (!ValidacionDatos.IdValido(origen) || !ValidacionDatos.IdValido(destino) || origen == destino)
             throw new ArgumentException("Seleccione dos tiendas distintas.");
-        if (observaciones.Length > 500)
-            throw new ArgumentException("Las observaciones admiten hasta 500 caracteres.");
-        ValidacionDatos.NoSoloCeros(observaciones, "Observaciones");
-        if (lineas.Count == 0 || lineas.Any(l => l.Producto <= 0 || l.Cantidad <= 0 || l.Precio < 0 || l.Precio > 9999999999999999.99m)
-            || lineas.Select(l => l.Producto).Distinct().Count() != lineas.Count)
-            throw new ArgumentException("Agregue productos sin repetir, con cantidades enteras positivas y precios válidos.");
-
+        ValidacionDatos.Texto(observaciones, 500, "Observaciones", false);
+        ValidacionDatos.Lineas(lineas, l => l.Producto, l => l.Cantidad,
+            "Agregue productos sin repetir, con cantidades enteras positivas.");
+        foreach (var linea in lineas) ValidacionDatos.Importe(linea.Precio, "El precio de referencia", permitirCero: true);
     }
 }

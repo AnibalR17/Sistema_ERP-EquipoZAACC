@@ -11,7 +11,7 @@ internal static class ConsultarDevolucionValidacion
 
     internal static DataRow VersionActual(DataTable datos, byte[] version)
     {
-        if (datos.Rows.Count != 1 || !((byte[])datos.Rows[0]["version_fila"]).SequenceEqual(version))
+        if (datos.Rows.Count != 1 || !ValidacionDatos.MismaVersion((byte[])datos.Rows[0]["version_fila"], version))
             throw new InvalidOperationException("La devolución cambió. Actualiza la lista antes de continuar.");
         return datos.Rows[0];
     }

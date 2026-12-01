@@ -4,7 +4,7 @@ internal static class ReembolsarDevolucionValidacion
 {
     internal static void Estado(string? estado)
     {
-        if (estado != "CONFIRMADA") throw new InvalidOperationException("Primero confirma la devolución.");
+        ValidacionDatos.Estado(estado, "CONFIRMADA", "Primero confirma la devolución.");
     }
 
     internal static void Pendiente(decimal pendiente)

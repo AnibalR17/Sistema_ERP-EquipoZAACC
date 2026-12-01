@@ -4,7 +4,7 @@ internal static class CambiarEstadoSeguridadValidacion
 {
     internal static void Motivo(bool activar, string motivo)
     {
-        if (!activar) ValidacionDatos.Texto(motivo.Trim(), 300, "El motivo", true);
+        if (!activar) RegistrarMotivoValidacion.Validar(motivo, maximo: 300);
     }
 
     internal static void Resultado(int filas)

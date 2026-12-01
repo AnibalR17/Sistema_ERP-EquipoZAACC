@@ -94,5 +94,6 @@ internal static partial class Program
         Comprobar(tipos.SelectMany(t => t.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
             .All(c => !typeof(Control).IsAssignableFrom(c.FieldType)), "Las validaciones no almacenan controles visuales");
         Console.WriteLine($"OK: {comprobaciones} comprobaciones directas de acciones, referencias, pagos, permisos e importación, sin formularios ni SQL.");
+        ProbarValidacionesCompartidas();
     }
 }

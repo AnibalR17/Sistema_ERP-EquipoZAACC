@@ -25,7 +25,7 @@ internal static class ImportarProductosValidacion
 
     internal static void AntesDeImportar(IReadOnlyCollection<ProductoImportado> productos, int? tienda, string ruta, byte[]? hash)
     {
-        if (productos.Any(p => p.StockInicial > 0) && tienda is null) throw new InvalidOperationException("Selecciona la tienda para el stock inicial.");
+        Validar(productos, tienda);
         using var original = File.OpenRead(ruta);
         if (hash is null || !System.Security.Cryptography.SHA256.HashData(original).SequenceEqual(hash))
             throw new InvalidOperationException("El archivo cambió desde la previsualización. Vuelve a seleccionarlo.");
@@ -84,19 +84,20 @@ internal static class ImportarProductosValidacion
         string[] obligatorios = { "CodigoBarras", "Nombre", "Precio", "NombreCategoria", "RTNProveedor" };
         string[] vacios = obligatorios.Where(c => Texto(c).Length == 0).ToArray();
         if (vacios.Length > 0) errores.Add("Falta: " + string.Join(", ", vacios));
-        foreach (string campo in new[] { "CodigoBarras", "Nombre", "NombreCategoria", "RTNProveedor" })
-            if (ValidacionDatos.SoloCeros(Texto(campo))) errores.Add($"{campo} no puede contener solo ceros");
-        foreach (string campo in new[] { "Nombre", "NombreCategoria" })
-            if (Texto(campo).Length > 0 && !ValidacionDatos.SoloCeros(Texto(campo)) && !ValidacionDatos.NombreValido(Texto(campo)))
-                errores.Add($"{campo} debe contener al menos 3 letras");
-        if (Texto("CodigoBarras").Length > 50) errores.Add("El código admite hasta 50 caracteres");
-        if (Texto("Nombre").Length > 150) errores.Add("El nombre admite hasta 150 caracteres");
+        void Comprobar(Action validacion)
+        {
+            try { validacion(); }
+            catch (ArgumentException ex) { errores.Add(ex.Message); }
+        }
+        if (Texto("CodigoBarras").Length > 0) Comprobar(() => GuardarProductoValidacion.Codigo(Texto("CodigoBarras")));
+        if (Texto("Nombre").Length > 0) Comprobar(() => GuardarProductoValidacion.Nombre(Texto("Nombre")));
+        if (Texto("NombreCategoria").Length > 0) Comprobar(() => GuardarCategoriaValidacion.NombreConsultable(Texto("NombreCategoria")));
+        Comprobar(() => ValidacionDatos.NoSoloCeros(Texto("RTNProveedor"), "RTNProveedor"));
 
         if (Texto("Precio").Length > 0)
         {
             if (!TryParseDecimal(Texto("Precio"), out decimal precio)) errores.Add("Precio no válido: usa 12.50 o 12,50, hasta dos decimales, sin moneda ni separadores de miles");
-            else if (precio <= 0) errores.Add("El precio debe ser mayor a cero");
-            else if (precio > 99999999.99m || decimal.Round(precio, 2) != precio) errores.Add("El precio admite hasta 99999999.99 y dos decimales");
+            else Comprobar(() => GuardarProductoValidacion.Precio(precio));
         }
 
         if (Texto("StockInicial").Length > 0 &&
@@ -134,7 +135,7 @@ internal static class ImportarProductosValidacion
             lista.Add(new ProductoImportado(
                 Texto("CodigoBarras"),
                 Texto("Nombre"),
-                Math.Round(precio, 2),
+                precio,
                 stock,
                 cat.Categorias[Texto("NombreCategoria")],
                 cat.Proveedores[CargaMasivaDatos.NormalizarRtn(Texto("RTNProveedor"))], tabla.Rows.IndexOf(fila) + 2));
@@ -145,12 +146,10 @@ internal static class ImportarProductosValidacion
     {
         foreach (var producto in productos)
         {
-            ValidacionDatos.NoSoloCeros(producto.CodigoBarras, "Código de barras");
-            ValidacionDatos.Nombre(producto.Nombre, "Nombre del producto");
+            GuardarProductoValidacion.Captura(producto.CodigoBarras, producto.Nombre, producto.Precio, producto.IdCategoria, producto.IdProveedor);
         }
 
-        if (productos.Any(p => string.IsNullOrWhiteSpace(p.CodigoBarras) || p.CodigoBarras.Length > 50 || string.IsNullOrWhiteSpace(p.Nombre) || p.Nombre.Length > 150
-            || p.Precio <= 0 || p.Precio > 99999999.99m || decimal.Round(p.Precio, 2) != p.Precio || p.StockInicial < 0)
+        if (productos.Any(p => p.StockInicial < 0)
             || productos.Select(p => p.CodigoBarras.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != productos.Count)
             throw new ArgumentException("Revisa códigos únicos, nombres, precios positivos de hasta dos decimales y stock entero no negativo.");
         if (productos.Any(p => p.StockInicial > 0) && tienda is not > 0) throw new ArgumentException("Selecciona la tienda donde se registrará el stock inicial.");

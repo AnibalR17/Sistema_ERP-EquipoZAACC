@@ -4,7 +4,7 @@ internal static class CrearClaveValidacion
 {
     internal static void Validar(string clave)
     {
-        if (clave.Length is < 12 or > 128) throw new ArgumentException("La contraseña debe tener entre 12 y 128 caracteres.");
+        if (clave.Length is < 12 or > IniciarSesionValidacion.MaximoClave) throw new ArgumentException($"La contraseña debe tener entre 12 y {IniciarSesionValidacion.MaximoClave} caracteres.");
         ValidacionDatos.NoSoloCeros(clave, "Contraseña");
     }
 }

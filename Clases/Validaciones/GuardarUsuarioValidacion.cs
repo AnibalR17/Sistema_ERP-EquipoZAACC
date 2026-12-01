@@ -8,9 +8,8 @@ internal static class GuardarUsuarioValidacion
     }
     internal static bool Validar(int? id, string usuario, int? empleado, string clave)
     {
-        ValidacionDatos.Texto(usuario, 50, "El primer campo", true);
-        ValidacionDatos.Nombre(usuario, "Usuario");
-        if (empleado is null or <= 0) throw new ArgumentException("Selecciona un empleado.");
+        ValidacionDatos.Nombre(usuario, "Usuario", maximo: 50);
+        if (!ValidacionDatos.IdValido(empleado)) throw new ArgumentException("Selecciona un empleado.");
         bool requiereClave = !id.HasValue || clave.Length > 0;
         if (requiereClave) CrearClaveValidacion.Validar(clave);
         return requiereClave;

@@ -8,13 +8,7 @@ internal static class ValidadorConexion
     {
         SqlConnectionStringBuilder destino = new(cadena);
         string baseDatos = destino.InitialCatalog.Trim();
-        if (string.IsNullOrWhiteSpace(destino.DataSource))
-            throw new InvalidOperationException("Escribe el servidor o la instancia de SQL Server.");
-        if (baseDatos.Length == 0)
-            throw new InvalidOperationException("Escribe el nombre de la base de datos del ERP.");
-        if (baseDatos.Length > 128 || new[] { "master", "model", "msdb", "tempdb" }
-                .Contains(baseDatos, StringComparer.OrdinalIgnoreCase))
-            throw new InvalidOperationException("El nombre debe ser una base de datos del ERP, no una base del sistema.");
+        ConfigurarConexionValidacion.Validar(destino);
 
         var administrador = new SqlConnectionStringBuilder(destino.ConnectionString)
         {

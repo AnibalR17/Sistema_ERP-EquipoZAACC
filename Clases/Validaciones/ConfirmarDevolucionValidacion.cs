@@ -4,6 +4,6 @@ internal static class ConfirmarDevolucionValidacion
 {
     internal static void Estado(string? estado)
     {
-        if (estado != "BORRADOR") throw new InvalidOperationException("Solo se confirma una devolución en borrador.");
+        ValidacionDatos.Estado(estado, "BORRADOR", "Solo se confirma una devolución en borrador.");
     }
 }

@@ -107,6 +107,7 @@ internal static partial class Program
         using var login = new LoginERP.FrmLogin();
         object acceso = Activator.CreateInstance(app.GetType("Sistema_ERP.AccesoUsuario")!, [1, "Prueba", "Prueba", true, new byte[8], null])!;
         typeof(LoginERP.FrmLogin).GetField("pendiente", instancia)!.SetValue(login, acceso);
+        ((TextBox)typeof(LoginERP.FrmLogin).GetField("txtUsuario", instancia)!.GetValue(login)!).Text = "Prueba";
         foreach (string nombre in new[] { "txtClave", "txtConfirmacion" })
             ((TextBox)typeof(LoginERP.FrmLogin).GetField(nombre, instancia)!.GetValue(login)!).Text = new string('0', 12);
         typeof(LoginERP.FrmLogin).GetMethod("btnIngresar_Click", instancia)!.Invoke(login, [null, EventArgs.Empty]);

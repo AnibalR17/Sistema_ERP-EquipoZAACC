@@ -35,7 +35,7 @@ namespace Sistema_ERP
 
             nudPrecio.DecimalPlaces = 2;
             nudPrecio.Minimum = 0;
-            nudPrecio.Maximum = 99999999.99m;
+            nudPrecio.Maximum = ValidacionDatos.MaximoPrecioProducto;
             nudPrecio.ThousandsSeparator = true;
 
             try
