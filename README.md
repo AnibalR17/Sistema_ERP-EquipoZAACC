@@ -79,7 +79,9 @@ En Inicio, **Abrir gráficos en R** ejecuta automáticamente `SegundoAvance.R` m
 
 Los PNG se generan en una carpeta temporal y se guardan en `%LOCALAPPDATA%\Sistema_ERP\GraficosR` solo cuando el script termina correctamente y produce ambos gráficos. Esta ubicación permite usarlos sin permisos de administrador cuando el ERP está instalado en Archivos de programa. **Generar de nuevo** repite el análisis; **Cerrar** cancela una ejecución pendiente. La ejecución tiene un límite de dos minutos y los errores de R se muestran en pantalla. **Abrir en RStudio** conserva el acceso al archivo `ProyectoSegundoAvance.Rproj`.
 
-La carpeta [`Instalador`](Instalador/LEEME_INSTALADOR.md) contiene los scripts de publicación e Inno Setup para construir el instalador de Windows x64 con .NET incluido. Los archivos del análisis en R se incluyen en el paquete; R y RStudio se instalan por separado.
+Descarga el instalador para Windows x64 desde [GitHub Releases](https://github.com/AnibalR17/Sistema_ERP-EquipoZAACC/releases). Incluye .NET 10 y comprueba las dependencias antes de instalar: detecta SQL Server local o permite indicar que se utilizará un servidor remoto. Los archivos del análisis en R se incluyen en el paquete; R y RStudio se instalan por separado.
+
+La carpeta `Instalador/` se conserva solo de forma local y está excluida de Git. El ejecutable se publica como archivo adjunto del release.
 
 Inicio muestra las ventas y compras confirmadas del dia y un grafico de los ultimos siete dias, filtrados por el selector de tienda de la cabecera. Las tarjetas abren los modulos correspondientes. El resumen se actualiza al regresar, al cambiar de tienda, con **Reiniciar** y cada minuto mientras Inicio esta visible. Consulte [Datos/Inicio-verificacion.md](Datos/Inicio-verificacion.md) para criterios y pruebas.
 
