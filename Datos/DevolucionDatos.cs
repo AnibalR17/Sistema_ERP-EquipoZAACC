@@ -66,7 +66,7 @@ internal static class DevolucionDatos
     {
         using var cn = Conexion.AbrirConexion(); using var tx = cn.BeginTransaction(IsolationLevel.Serializable);
         Preparar(cn, tx, "Confirmar devolución"); var d = Bloquear(cn, tx, id, version);
-        ConfirmarDevolucionValidacion.Estado(Convert.ToString(d["Estado"]));
+        GuardarDevolucionValidacion.Borrador(Convert.ToString(d["Estado"]));
         Ejecutar(cn, tx, "dbo.usp_Devolucion_Confirmar", ("@id", id)); tx.Commit();
     }
 

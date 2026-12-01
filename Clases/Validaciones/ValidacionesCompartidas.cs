@@ -1,6 +1,5 @@
 
 namespace Sistema_ERP;
-
 internal static class RegistrarMotivoValidacion
 {
     internal static bool CapturaValida(string motivo)

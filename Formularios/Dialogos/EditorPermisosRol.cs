@@ -111,7 +111,7 @@ public sealed partial class EditorPermisosRol : FormularioTematico
         if (!disponible || (editar && (!idSeleccionado.HasValue || !activo))) return;
         Ejecutar(() =>
         {
-            GuardarPermisoValidacion.Captura(CodigoModulo(), accion.Text, descripcion.Text);
+            GuardarPermisoValidacion.Validar(CodigoModulo(), accion.Text, descripcion.Text);
             int id = SeguridadDatos.Guardar(TipoSeguridad.Permisos, editar ? idSeleccionado : null, editar ? version : null,
                 CodigoModulo().ToUpperInvariant(), accion.Text.Trim().ToUpperInvariant(), descripcion.Text, null, "", []);
             if (!editar) creados.Add(id);

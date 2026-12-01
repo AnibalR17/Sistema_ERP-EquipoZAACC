@@ -1,9 +1,16 @@
-using System.Data;
-using System.Globalization;
 using ClosedXML.Excel;
 using Sistema_ERP.Clases;
+using System.Data;
+using System.Globalization;
 
 namespace Sistema_ERP;
+internal class CatalogosImportacion
+{
+    public HashSet<string> CodigosBD { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    public HashSet<string> CodigosArchivo { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, int> Categorias { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, int> Proveedores { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+}
 
 internal static class ImportarProductosValidacion
 {

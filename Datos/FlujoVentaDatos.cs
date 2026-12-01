@@ -39,7 +39,7 @@ internal static class FlujoVentaDatos
     }
 
     internal static void Importe(decimal importe)
-    { RegistrarImporteValidacion.Validar(importe); }
+    { ValidacionDatos.Importe(importe); }
 
     internal static string Motivo(string motivo)
     { return RegistrarMotivoValidacion.Validar(motivo); }

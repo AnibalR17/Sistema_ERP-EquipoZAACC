@@ -50,8 +50,8 @@ internal static partial class Program
         Invocar("GuardarMinimoInventarioValidacion", "VersionActual", null, null);
         Comprobar(true, "Un inventario que aún no existe conserva la versión vacía para su creación");
         Rechazar("ConsultarCompraValidacion", "VersionActual", true, new byte[] { 1 }, new byte[] { 2 });
-        Rechazar("ConfirmarCompraValidacion", "Estado", "CONFIRMADA");
-        Rechazar("ConfirmarDevolucionValidacion", "Estado", "ANULADA");
+        Rechazar("GuardarCompraValidacion", "Confirmar", "CONFIRMADA");
+        Rechazar("GuardarDevolucionValidacion", "Borrador", "ANULADA");
         Rechazar("ReembolsarDevolucionValidacion", "Pendiente", 0m);
         Rechazar("ReembolsarApartadoValidacion", "Estado", "ACTIVO");
         Rechazar("GuardarRegistroSeguridadValidacion", "Resultado", 1, 0);

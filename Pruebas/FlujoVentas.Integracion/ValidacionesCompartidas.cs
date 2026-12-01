@@ -47,7 +47,7 @@ internal static partial class Program
         const decimal maximo = 9999999999999999.99m;
         foreach (decimal costo in new[] { -1m, 0m, 1.001m, maximo + .01m })
         {
-            Rechazar(() => Invocar("RegistrarImporteValidacion", "Validar", costo), "importe fuera de rango");
+            Rechazar(() => Invocar("ValidacionDatos", "Importe", costo), "importe fuera de rango");
             Rechazar(() => Invocar("AgregarLineaCompraValidacion", "Subtotal", 1, costo), "importe en edición de compra");
             Rechazar(() => Invocar("GuardarCompraValidacion", "Validar", 1, 1, "FAC-1", "", new LineaCompra[] { new(1, 1, costo) }), "importe al guardar compra");
             Rechazar(() => Invocar("RegistrarAbonoApartadoValidacion", "Validar", 1, costo, 10m, true, ""), "importe en abono", "Monto");
@@ -111,7 +111,7 @@ internal static partial class Program
         Rechazar(() => Invocar("DesactivarRegistroValidacion", "Validar", 1, new string('A', 301)), "límite particular de desactivación");
         Invocar("ResolverTraspasoValidacion", "Validar", 1, new byte[8], "APROBADO", "");
         Rechazar(() => Invocar("ResolverTraspasoValidacion", "Validar", 1, new byte[8], "RECHAZADO", ""), "motivo obligatorio al rechazar traspaso");
-        Rechazar(() => Invocar("GuardarPermisoValidacion", "Captura", new string('A', 51), "CONSULTAR", "Descripción"), "captura completa de permisos");
+        Rechazar(() => Invocar("GuardarPermisoValidacion", "Validar", new string('A', 51), "CONSULTAR", "Descripción"), "captura completa de permisos");
         Rechazar(() => Invocar("CambiarClaveValidacion", "Confirmacion", "corta", "corta"), "confirmación con política de nueva contraseña");
 
         foreach (var (desde, hasta) in new[] { (new DateTime(2026, 2, 2), new DateTime(2026, 2, 1)), (DateTime.Today, DateTime.MaxValue) })

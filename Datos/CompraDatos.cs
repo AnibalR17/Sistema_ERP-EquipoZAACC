@@ -114,7 +114,7 @@ namespace Sistema_ERP
             using var conexion = Conexion.AbrirConexion();
             using var transaccion = conexion.BeginTransaction(IsolationLevel.Serializable);
             Preparar(conexion, transaccion, "Confirmar compra");
-            ConfirmarCompraValidacion.Estado(ComprobarVersion(conexion, transaccion, id, version));
+            GuardarCompraValidacion.Confirmar(ComprobarVersion(conexion, transaccion, id, version));
             using (var validar = Procedimientos.Crear("dbo.usp_Compra_Confirmar", conexion, transaccion))
             {
                 validar.Parameters.Add("@id", SqlDbType.Int).Value = id;

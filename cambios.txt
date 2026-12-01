@@ -186,3 +186,70 @@ ACTUALIZACIÓN DE FORMATO VISUAL
 - El inicio de sesión existente es una maqueta. Por ahora se selecciona
   manualmente el usuario para atribuir las operaciones; falta integrar
   la identidad autenticada y los permisos por rol y tienda.
+
+CAMBIOS — ORGANIZACIÓN DE VALIDACIONES
+Fecha: 2026-12-01
+
+Objetivo
+Agrupar las validaciones por función de negocio, reducir la dispersión de archivos y evitar reglas duplicadas sin modificar el comportamiento ni la API interna que usan formularios, acceso a datos e integración.
+
+Reorganización
+Se consolidaron 59 archivos fuente pequeños en 9 archivos funcionales dentro de Clases/Validaciones:
+- ValidacionesCatalogos.cs: productos, clientes, proveedores, categorías, tiendas y directorio.
+- ValidacionesVentasApartados.cs: ventas, pagos, apartado y reembolsos.
+- ValidacionesComprasDevoluciones.cs: compras y devoluciones.
+- ValidacionesInventarioTraspasos.cs: inventario y traspasos.
+- ValidacionesSeguridadPermisos.cs: acceso, credenciales, usuarios, roles y permisos.
+- ValidacionesConsultasConfiguracion.cs: consultas, búsqueda, CAI, configuración, opciones y exportación.
+- ValidacionesCodigoBarras.cs: reglas para impresión de etiquetas.
+- ValidacionesImportacion.cs: importación y catálogos auxiliares.
+- ValidacionesCompartidas.cs: captura común de motivos.
+
+Se conservaron los nombres de clases, métodos, mensajes y firmas para mantener compatibilidad con los consumidores existentes. La agrupación es por dominio funcional y no por formulario.
+
+Reglas reutilizadas
+- ValidacionDatos centraliza reglas comunes de identificadores, texto, nombres, correo, importes, líneas, estados y versiones.
+- ImporteMonetario comparte la conversión de valores monetarios.
+- RegistrarImporteValidacion comparte la regla de importe positivo y precisión entre compras, ventas, apartados y pagos.
+- RegistrarMotivoValidacion aplica una sola regla de captura, con límite configurable, a anulaciones, desactivaciones y otros flujos.
+- DesactivarRegistroValidacion y ReactivarRegistroValidacion comparten validaciones de activación/desactivación de registros.
+- ConsultarHistorialValidacion centraliza el control de intervalos de fechas utilizado también por inventario.
+
+No se combinaron las reglas de compra y devolución que parecen similares pero tienen mensajes, estados o transiciones distintos. Se conservaron adaptadores de acción como ConfirmarCompraValidacion y ConfirmarDevolucionValidacion porque tienen mensajes específicos y consumidores de regresión.
+
+Verificación
+- `dotnet build Sistema_ERP.csproj --no-restore`: correcto; 0 advertencias y 0 errores.
+- No se ejecutaron pruebas automatizadas.
+- No se cambiaron reglas funcionales en esta reorganización.
+DEPURACION DE CLASES DE VALIDACION
+
+Se eliminaron tres clases que duplicaban reglas o solo delegaban en validaciones ya existentes:
+- RegistrarImporteValidacion: era un envoltorio sin reglas propias; sus consumidores ahora llaman ValidacionDatos.Importe directamente.
+- ConfirmarCompraValidacion: su comprobacion se integro como Confirmar en GuardarCompraValidacion.
+- ConfirmarDevolucionValidacion: su comprobacion se integro como Borrador en GuardarDevolucionValidacion, reutilizado tambien por Editable.
+
+Tambien se elimino GuardarPermisoValidacion.Captura, un alias identico a Validar; la interfaz y su comprobacion llaman ahora Validar directamente. Se actualizaron las pruebas de regresion que invocaban los nombres anteriores.
+
+Las demas clases revisadas tienen consumidores en acceso a datos, formularios, modelos o pruebas, o conservan mensajes/reglas especificos; no se eliminaron para evitar quitar validaciones funcionales.
+ACTUALIZACION DE ACCESO A DATOS CON PROCEDIMIENTOS ALMACENADOS
+Fecha: 2026-12-01
+
+- consultas.md contiene el inventario de consultas SQL detectadas en el codigo, organizadas por su funcion.
+- consultas2.sql define procedimientos almacenados para Producto, Categoria, Cliente, Proveedor y Tienda; usa INSERT OUTPUT INTO para compatibilidad con triggers.
+- ProductoDatos ahora llama usp_Producto_Listar, usp_Producto_ExisteCodigo, usp_Producto_Insertar y usp_Producto_Actualizar. Desactivar y reactivar usan los procedimientos correspondientes desde Borrar y Modificar.
+- CategoriaDatos llama usp_Categoria_Listar y usp_Categoria_ExisteNombre; Ingresar y Modificar llaman los procedimientos de alta, edicion, desactivacion y reactivacion.
+- ClienteDatos llama los procedimientos de listar, insertar, actualizar, desactivar y reactivar.
+- ProveedorDatos llama los procedimientos de combo, listar, existencia de RTN, alta, edicion, desactivacion y reactivacion.
+- TiendaDatos llama los procedimientos de seleccion, listar, alta, edicion, desactivacion y reactivacion.
+- Las llamadas configuran CommandType.StoredProcedure y parametros tipados. Se conservan validaciones, autorizaciones y conversion de resultados.
+- Borrar y Modificar seleccionan nombres de procedimiento mediante listas permitidas; sus operaciones de catalogo ya no generan SQL dinamico para tablas.
+- La actualizacion local de master se hizo por fast-forward a origin/master cff1f94 (v1.1.1); no se escribio al remoto.
+
+VALIDACION Y COMPILACION POSTERIOR
+- Tras retirar validadores duplicados, compilar Sistema_ERP.csproj y FlujoVentas.Integracion.csproj con --no-restore: ambos correctos, 0 advertencias y 0 errores.
+- No se ejecutaron pruebas automatizadas.
+
+INTEGRACION SOBRE LA RAMA procedimientos (v1.2.0)
+- Se conservaron la implementacion y las migraciones de procedimientos almacenados que ya existen en origin/procedimientos (Datos/Migraciones/007_catalogos_procedimientos.sql y 008_operaciones_procedimientos.sql).
+- Se aplicaron a esta rama la reorganizacion de validaciones, la eliminacion de envoltorios redundantes, la actualizacion de sus consumidores y las pruebas de regresion.
+- Los borradores locales consultas.md y consultas2.sql no se agregaron a esta rama porque duplican el inventario y las definiciones ya versionadas en las migraciones oficiales. Se preservaron en el stash local para recuperacion.

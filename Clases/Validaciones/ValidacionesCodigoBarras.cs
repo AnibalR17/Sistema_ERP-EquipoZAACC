@@ -1,5 +1,5 @@
-namespace Sistema_ERP;
 
+namespace Sistema_ERP;
 internal static class ImprimirCodigoBarrasValidacion
 {
     internal static void Codigo(string codigo)
