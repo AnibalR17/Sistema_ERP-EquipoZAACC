@@ -2,6 +2,12 @@
 
 Gestión de ventas, compras e inventario.
 
+## Versión 1.2.1
+
+- Agrega **Abrir carpeta de gráficos** en la ventana de gráficos de R para abrir `%LOCALAPPDATA%\Sistema_ERP\GraficosR` en el Explorador de archivos.
+- Crea la carpeta de destino si todavía no existe y muestra un mensaje si no puede abrirse.
+- El instalador **Albor_Setup_1.2.1.exe** instala **Albor.exe 1.2.1** para Windows x64 con .NET 10 incluido. Descargas en [GitHub Releases](https://github.com/AnibalR17/Sistema_ERP-EquipoZAACC/releases/tag/v1.2.1).
+
 ## Versión 1.2.0
 
 - Migra las operaciones del programa a **230 procedimientos almacenados**. El código C# de aplicación utiliza llamadas parametrizadas con `CommandType.StoredProcedure`.
@@ -127,7 +133,7 @@ Para desarrollo también se admite `SISTEMA_ERP_CONNECTION_STRING` o `connection
 
 En Inicio, **Abrir gráficos en R** ejecuta automáticamente `SegundoAvance.R` mediante `Rscript.exe` y muestra los dos gráficos en una ventana del ERP. Utiliza los archivos `Ventas_limpias.csv` y `Compras_Limpias.csv` de `ProyectoSegundoAvance`, junto al ejecutable; no consulta la base de datos ni actualiza esos CSV. El proyecto de R y sus entradas se incluyen al compilar o publicar, sin depender de una ruta personal. Requiere R y los paquetes `tidyverse`, `rpart` y `ranger`; el script instala solo los paquetes faltantes desde CRAN. Se busca R en `R_HOME`, las carpetas habituales de instalación y el `PATH` de Windows.
 
-Los PNG se generan en una carpeta temporal y se guardan en `%LOCALAPPDATA%\Sistema_ERP\GraficosR` solo cuando el script termina correctamente y produce ambos gráficos. Esta ubicación permite usarlos sin permisos de administrador cuando el ERP está instalado en Archivos de programa. **Generar de nuevo** repite el análisis; **Cerrar** cancela una ejecución pendiente. La ejecución tiene un límite de dos minutos y los errores de R se muestran en pantalla. **Abrir en RStudio** conserva el acceso al archivo `ProyectoSegundoAvance.Rproj`.
+Los PNG se generan en una carpeta temporal y se guardan en `%LOCALAPPDATA%\Sistema_ERP\GraficosR` solo cuando el script termina correctamente y produce ambos gráficos. Esta ubicación permite usarlos sin permisos de administrador cuando el ERP está instalado en Archivos de programa. **Abrir carpeta de gráficos** abre ese destino en el Explorador de archivos y crea la carpeta si todavía no existe. **Generar de nuevo** repite el análisis; **Cerrar** cancela una ejecución pendiente. La ejecución tiene un límite de dos minutos y los errores de R se muestran en pantalla. **Abrir en RStudio** conserva el acceso al archivo `ProyectoSegundoAvance.Rproj`.
 
 Descarga el instalador para Windows x64 desde [GitHub Releases](https://github.com/AnibalR17/Sistema_ERP-EquipoZAACC/releases). Incluye .NET 10 y comprueba las dependencias antes de instalar: detecta SQL Server local o permite indicar que se utilizará un servidor remoto. Los archivos del análisis en R se incluyen en el paquete; R y RStudio se instalan por separado.
 

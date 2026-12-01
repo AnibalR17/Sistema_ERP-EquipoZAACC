@@ -31,7 +31,8 @@ internal sealed class GraficosR : FormularioTematico
         var acciones = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, WrapContents = false };
         var cerrar = new Button { Text = "Cerrar", AutoSize = true, DialogResult = DialogResult.Cancel };
         var abrirProyecto = new Button { Text = "Abrir en RStudio", AutoSize = true };
-        acciones.Controls.AddRange([cerrar, abrirProyecto, generar]);
+        var abrirCarpeta = new Button { Text = "Abrir carpeta de gráficos", AutoSize = true };
+        acciones.Controls.AddRange([cerrar, abrirProyecto, abrirCarpeta, generar]);
         contenido.Controls.Add(acciones, 0, 3);
         Controls.Add(contenido);
         CancelButton = cerrar;
@@ -39,6 +40,11 @@ internal sealed class GraficosR : FormularioTematico
         {
             try { ProyectoR.Abrir(); }
             catch (Exception ex) { MessageBox.Show(this, ex.Message, "RStudio", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        };
+        abrirCarpeta.Click += (_, _) =>
+        {
+            try { ProyectoR.AbrirCarpetaGraficos(); }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Carpeta de gráficos", MessageBoxButtons.OK, MessageBoxIcon.Error); }
         };
         generar.Click += async (_, _) => await GenerarAsync();
         Shown += async (_, _) => await GenerarAsync();

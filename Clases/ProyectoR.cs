@@ -15,6 +15,16 @@ internal static class ProyectoR
         "Grafico_2_Comite_vs_Modelo_Individual.png"
     ];
 
+    internal static void AbrirCarpetaGraficos()
+    {
+        string carpeta = Directory.CreateDirectory(CarpetaGraficos).FullName;
+        using var proceso = Process.Start(new ProcessStartInfo
+        {
+            FileName = carpeta,
+            UseShellExecute = true
+        });
+    }
+
     internal static async Task<string[]> GenerarAsync(CancellationToken cancelacion)
     {
         string carpetaProyecto = Path.GetDirectoryName(archivoProyecto)!;
