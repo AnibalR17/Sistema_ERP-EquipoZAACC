@@ -15,6 +15,12 @@ namespace LoginERP
         {
             this.autenticar = autenticar;
             InitializeComponent();
+            Text = $"Iniciar sesión · {IdentidadVisual.Nombre}";
+            IdentidadVisual.PrepararMarca(lblMarca);
+            lblMarca.Size = new Size(300, 44);
+            lblSubtitulo.Text = IdentidadVisual.Lema;
+            lblSubtitulo.ForeColor = ProductoEstilo.TextoNaranja;
+            lblPie.Text = $"© 2026 {IdentidadVisual.Nombre} · v1.0";
         }
         private void FrmLogin_Load(object sender, EventArgs e) { if (!ModoDiseno.Activo(this)) txtUsuario.Focus(); }
         private void pnlLogin_Paint(object sender, PaintEventArgs e) { }

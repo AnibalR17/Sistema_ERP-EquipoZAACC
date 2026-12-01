@@ -6,6 +6,7 @@ public class FormularioTematico : Form
     {
         if (!ModoDiseno.Activo(this))
         {
+            Icon = IdentidadVisual.Icono;
             DisposicionControles.Preparar(this);
             TemaAplicacion.Aplicar(this);
         }

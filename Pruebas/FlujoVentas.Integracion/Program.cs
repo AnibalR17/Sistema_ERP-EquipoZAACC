@@ -31,6 +31,11 @@ internal static partial class Program
         }
         using var contextoInterfaz = new WindowsFormsSynchronizationContext();
         SynchronizationContext.SetSynchronizationContext(contextoInterfaz);
+        if (args.Contains("--temas"))
+        {
+            try { ProbarTemasVisuales(); ProbarTablasTematicas(args.Contains("--capturas")); return 0; }
+            catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+        }
         if (args.Contains("--graficos-r"))
         {
             try { ProbarLoginFusionado(); ProbarGraficosR(); return 0; }

@@ -56,6 +56,8 @@ namespace Sistema_ERP
         public Pagina_Central()
         {
             InitializeComponent();
+            Text = $"{IdentidadVisual.Nombre} — Inicio";
+            IdentidadVisual.PrepararMarca(brandLabel);
             if (Sistema_ERP.ModoDiseno.Activo(this)) return;
             Shown += (_, _) => { if (acceso is null) Close(); };
             FormClosed += (_, _) => comprobarSesion.Dispose();
@@ -252,7 +254,7 @@ namespace Sistema_ERP
                 boton.Size = inventoryButton.Size;
                 ProductoEstilo.Navegacion(boton, false);
             }
-            brandLabel.ForeColor = ProductoEstilo.Acento;
+            brandLabel.ForeColor = ProductoEstilo.TextoAcento;
             ResumeLayout(true);
             Shown += (_, _) => MostrarInicio();
         }
@@ -320,7 +322,7 @@ namespace Sistema_ERP
                 if (boton.Font.Style != estilo) boton.Font = new Font(boton.Font, estilo);
                 ProductoEstilo.Navegacion(boton, seleccionado);
             }
-            if (ActiveMdiChild != null) Text = $"Sistema ERP - {ActiveMdiChild.Text}";
+            if (ActiveMdiChild != null) Text = $"{IdentidadVisual.Nombre} - {ActiveMdiChild.Text}";
         }
 
         private void catalogButton_Click(object? sender, EventArgs e) =>

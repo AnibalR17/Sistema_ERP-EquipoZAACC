@@ -32,9 +32,10 @@ namespace Sistema_ERP
                 if (e.RowIndex < 0 || dgvPrevia.Rows[e.RowIndex].DataBoundItem is not DataRowView fila) return;
                 if (!string.IsNullOrEmpty(Convert.ToString(fila[colObservacion])))
                 {
-                    e.CellStyle.BackColor = Color.FromArgb(255, 199, 199);
-                    e.CellStyle.ForeColor = Color.FromArgb(110, 0, 0);
-                    e.CellStyle.SelectionBackColor = Color.FromArgb(235, 150, 150);
+                    e.CellStyle.BackColor = ProductoEstilo.FondoError;
+                    e.CellStyle.ForeColor = ProductoEstilo.TextoError;
+                    e.CellStyle.SelectionBackColor = ProductoEstilo.SeleccionError;
+                    e.CellStyle.SelectionForeColor = ProductoEstilo.TextoError;
                 }
             };
 

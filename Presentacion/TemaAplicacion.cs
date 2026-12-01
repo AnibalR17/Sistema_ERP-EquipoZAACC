@@ -5,7 +5,7 @@ namespace Sistema_ERP;
 
 internal static class TemaAplicacion
 {
-    private enum FondoControl { Heredado, Transparente, Fondo, Superficie, Lateral, Suave, Campo, Borde, Original }
+    private enum FondoControl { Heredado, Transparente, Fondo, Superficie, Lateral, Suave, Campo, Borde, NaranjaSuave, Original }
     private sealed class Preparacion(FondoControl fondo) { internal FondoControl fondoControl = fondo; }
     private static readonly ConditionalWeakTable<Control, Preparacion> preparados = new();
     internal static TemaVisual Actual => ProductoEstilo.Oscuro ? TemaVisual.Oscuro : TemaVisual.Claro;
@@ -80,12 +80,14 @@ internal static class TemaAplicacion
         if (TypeDescriptor.GetProperties(control)[nameof(Control.BackColor)]?.ShouldSerializeValue(control) == false)
             return FondoControl.Heredado;
         int rgb = color.ToArgb() & 0xFFFFFF;
-        if (rgb is 0xFFFFFF or 0x252526) return FondoControl.Superficie;
-        if (rgb == 0x181818) return FondoControl.Lateral;
-        if (rgb is 0xF4F7FB or 0x1F1F1F || color.R == color.G && color.G == color.B && color.R >= 250)
+        if (rgb is 0xFFFFFF or 0x252526 or 0x172338) return FondoControl.Superficie;
+        if (rgb is 0x181818 or 0x111D30) return FondoControl.Lateral;
+        if (rgb is 0xF4F7FB or 0x1F1F1F or 0xF4F7FC or 0x0E1726 || color.R == color.G && color.G == color.B && color.R >= 250)
             return FondoControl.Fondo;
-        if (rgb is 0xE8EEF5 or 0x2B2B2B || color.R == color.G && color.G == color.B && color.R >= 240)
+        if (rgb is 0xE8EEF5 or 0x2B2B2B or 0xEAF0FA or 0x21324D || color.R == color.G && color.G == color.B && color.R >= 240)
             return FondoControl.Suave;
+        if (rgb is 0xFFF0DF or 0x3B2B24) return FondoControl.NaranjaSuave;
+        if (rgb is 0xBDCBDF or 0x49607F) return FondoControl.Borde;
         if (color.R == color.G && color.G == color.B && color.R >= 180) return FondoControl.Borde;
         return FondoControl.Original;
     }
@@ -101,12 +103,13 @@ internal static class TemaAplicacion
             FondoControl.Superficie => ProductoEstilo.Superficie,
             FondoControl.Lateral => ProductoEstilo.Lateral,
             FondoControl.Suave => ProductoEstilo.Suave,
+            FondoControl.NaranjaSuave => ProductoEstilo.NaranjaSuave,
             FondoControl.Borde => ProductoEstilo.Borde,
             FondoControl.Campo => control is TextBoxBase { ReadOnly: true } ? ProductoEstilo.Suave : ProductoEstilo.Campo,
             _ => control.BackColor
         };
         if (control is PanelDisenoInventario tarjeta) tarjeta.ColorBorde = ProductoEstilo.Borde;
-        if (control is DataGridView tabla) AplicarTabla(tabla);
+        if (control is DataGridView tabla) EstiloTablas.Aplicar(tabla);
         if (control is ComboBox combo) combo.FlatStyle = FlatStyle.Flat;
         if (control is TabPage pagina) pagina.UseVisualStyleBackColor = false;
         if (control is DateTimePicker fecha)
@@ -123,30 +126,12 @@ internal static class TemaAplicacion
         int rgb = color.ToArgb() & 0xFFFFFF;
         if (rgb is 0x006400 or 0x89D185) return ProductoEstilo.Exito;
         if (rgb is 0xB22222 or 0xF85149) return ProductoEstilo.Error;
-        if (rgb is 0x1D4ED8 or 0x0078D4 or 0x4DAAFC) return ProductoEstilo.TextoAcento;
-        if (rgb is 0x475569 or 0x9D9D9D || color.R == color.G && color.G == color.B && color.R is >= 90 and <= 180)
+        if (rgb is 0x1D4ED8 or 0x0078D4 or 0x4DAAFC or 0x2457D6 or 0x3869DF or 0x8DB5FF) return ProductoEstilo.TextoAcento;
+        if (rgb is 0xA6490B or 0xFFB875) return ProductoEstilo.TextoNaranja;
+        if (rgb is 0x475569 or 0x9D9D9D or 0x52627A or 0xA9B8CC || color.R == color.G && color.G == color.B && color.R is >= 90 and <= 180)
             return ProductoEstilo.TextoSecundario;
-        if (rgb == 0x1F2937 || color.R == color.G && color.G == color.B) return ProductoEstilo.Texto;
+        if (rgb is 0x1F2937 or 0x18263D or 0xF3F6FC || color.R == color.G && color.G == color.B) return ProductoEstilo.Texto;
         return color;
-    }
-
-    private static void AplicarTabla(DataGridView tabla)
-    {
-        tabla.EnableHeadersVisualStyles = false;
-        tabla.BackgroundColor = ProductoEstilo.Superficie;
-        tabla.GridColor = ProductoEstilo.Borde;
-        tabla.ColumnHeadersDefaultCellStyle.BackColor = ProductoEstilo.Suave;
-        tabla.ColumnHeadersDefaultCellStyle.ForeColor = ProductoEstilo.Texto;
-        tabla.ColumnHeadersDefaultCellStyle.SelectionBackColor = ProductoEstilo.Suave;
-        tabla.ColumnHeadersDefaultCellStyle.SelectionForeColor = ProductoEstilo.Texto;
-        tabla.DefaultCellStyle.BackColor = ProductoEstilo.Superficie;
-        tabla.DefaultCellStyle.ForeColor = ProductoEstilo.Texto;
-        tabla.DefaultCellStyle.SelectionBackColor = ProductoEstilo.Seleccion;
-        tabla.DefaultCellStyle.SelectionForeColor = ProductoEstilo.TextoSeleccion;
-        tabla.AlternatingRowsDefaultCellStyle.BackColor = ProductoEstilo.Fondo;
-        tabla.AlternatingRowsDefaultCellStyle.ForeColor = ProductoEstilo.Texto;
-        tabla.RowHeadersDefaultCellStyle.BackColor = ProductoEstilo.Suave;
-        tabla.RowHeadersDefaultCellStyle.ForeColor = ProductoEstilo.Texto;
     }
 
     private static void PintarOpcion(object? sender, DrawItemEventArgs e)

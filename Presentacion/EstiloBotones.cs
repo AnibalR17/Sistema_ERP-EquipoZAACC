@@ -22,7 +22,7 @@ internal static class EstiloBotones
             colores = new Colores();
             estilos.Add(boton, colores);
             boton.EnabledChanged += ActualizarEstado;
-            boton.Paint += PintarDeshabilitado;
+            boton.Paint += PintarEstado;
         }
         colores.tipo = tipo;
         boton.FlatStyle = FlatStyle.Flat;
@@ -52,9 +52,19 @@ internal static class EstiloBotones
         boton.Invalidate();
     }
 
-    private static void PintarDeshabilitado(object? sender, PaintEventArgs e)
+    private static void PintarEstado(object? sender, PaintEventArgs e)
     {
-        if (sender is not Button { Enabled: false } boton) return;
+        if (sender is not Button boton) return;
+        if (boton.Enabled)
+        {
+            if (estilos.TryGetValue(boton, out var colores) && colores.tipo == Tipo.NavegacionSeleccionada)
+            {
+                using var acento = new SolidBrush(ProductoEstilo.Naranja);
+                int ancho = Math.Max(3, (int)(3 * boton.DeviceDpi / 96f));
+                e.Graphics.FillRectangle(acento, 0, 0, ancho, boton.Height);
+            }
+            return;
+        }
 
         // WinForms ignora ForeColor al deshabilitar un botón. Dibuja su texto
         // explícitamente para conservar el contraste sin habilitar la acción.

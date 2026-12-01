@@ -1,4 +1,6 @@
-# Sistema ERP
+# Albor
+
+Gestión de ventas, compras e inventario.
 
 
 ## Organizacion del proyecto
@@ -103,6 +105,8 @@ Aplicacion de escritorio desarrollada con C# y Windows Forms sobre .NET 10 para 
 
 `dotnet run --project Pruebas/FlujoVentas.Integracion -- --sin-bd` verifica los formatos de precios, el selector de roles, los cambios de tema, el contraste, las preferencias de apariencia y la distribución de botones, etiquetas y campos sin conexión a SQL Server.
 
+`dotnet run --project Pruebas/FlujoVentas.Integracion -- --temas` comprueba las tablas de 16 pantallas en modo claro y oscuro, incluidas pestañas ocultas, configuración posterior a la carga, recargas, columnas dinámicas, edición pendiente y filas de error de importación. Añade `--capturas` para guardar las vistas de una tabla en ambos temas en `capturas-temas`, dentro de la salida de las pruebas. No requiere SQL Server.
+
 `dotnet run --project Pruebas/FlujoVentas.Integracion -- --disposicion` comprueba 14 pantallas con dos anchos de ventana y métricas simuladas de 100 %, 125 %, 150 % y 200 %. Añade `--rapida` para comprobar solo 900 px al 100 %, o `--capturas` para guardar imágenes de pantallas representativas en `capturas-disposicion` dentro de la salida de las pruebas. Estas comprobaciones no cambian la escala de Windows ni requieren SQL Server.
 
 `dotnet run --project Pruebas/FlujoVentas.Integracion -- --cierre-sesion` verifica, sin SQL Server, el cierre por el botón y por la X con Compras en segundo plano. Las consultas pendientes permiten salir; una escritura en curso informa que debe terminar antes del cierre. Si el cierre se cancela, se conserva la sesión actual.
@@ -129,44 +133,44 @@ El estandar parte de `Formularios/Principal/Pagina_Central.Designer.cs` y `Formu
 
 ### 1. Identidad visual
 
-Interfaz de escritorio clara: fondos blancos y gris azulado, acciones azules, texto oscuro, tipografia Segoe UI, navegacion lateral y paneles con esquinas redondeadas. La jerarquia se establece mediante color, tamano, negrita y espaciado.
+Interfaz de escritorio con blanco, azul cobalto y naranja amanecer; en modo oscuro utiliza superficies azul noche. Conserva tipografia Segoe UI, navegacion lateral y paneles con esquinas redondeadas. La jerarquia se establece mediante color, tamano, negrita y espaciado.
 
-La marca se presenta como texto **Sistema ERP** con acento azul. Las paletas clara y oscura se definen en `Presentacion/ProductoEstilo.cs`; `TemaAplicacion` las aplica al acceso, las pantallas MDI, sus controles dinamicos y los dialogos. `FormularioTematico` aplica el tema antes de mostrar cada ventana y `PestanasTematicas` adapta las cabeceras de las pestañas.
+La marca es **Albor** y su lema es **Un nuevo día para tu negocio.** El símbolo combina una A azul con un sol naranja, como referencia al amanecer y al crecimiento del negocio. `Presentacion/IdentidadVisual.cs` presenta el logo y el nombre en el acceso, la configuración de conexión y la navegación principal. Los recursos se encuentran en `Recursos/Marca/`: símbolo PNG transparente, icono ICO con siete tamaños, paleta JSON y prompt de generación. El icono también se incorpora al ejecutable y a las ventanas.
 
-En **Configuración y auditoría → Apariencia**, selecciona **Claro (azul y gris)** u **Oscuro (estilo VS Code)** y pulsa **Aplicar tema**. Cambia las ventanas abiertas sin reiniciar ni perder la captura. La preferencia se guarda por usuario de Windows en `%LOCALAPPDATA%\Sistema_ERP\apariencia.json` y se recupera antes de mostrar el acceso. Si no existe o está dañada, se usa el tema claro. Si no se puede guardar, se conserva el tema anterior y se muestra un mensaje.
+`Recursos/` se conserva localmente y está excluida de Git. Los archivos de marca se incorporan al compilar cuando están presentes. Sin ellos, el programa compila y muestra el nombre Albor con el icono estándar de Windows; las paletas se mantienen definidas en el código.
+
+Las paletas clara y oscura se definen en `Presentacion/ProductoEstilo.cs`; `TemaAplicacion` las aplica al acceso, las pantallas MDI, sus controles dinamicos y los dialogos. `FormularioTematico` aplica el tema antes de mostrar cada ventana y `PestanasTematicas` adapta las cabeceras de las pestañas.
+
+En **Configuración y auditoría → Apariencia**, selecciona **Albor claro (blanco, azul y naranja)** o **Albor oscuro (azul noche y naranja)** y pulsa **Aplicar tema**. Cambia las ventanas abiertas sin reiniciar ni perder la captura. La preferencia se guarda por usuario de Windows en `%LOCALAPPDATA%\Sistema_ERP\apariencia.json` y se recupera antes de mostrar el acceso. Si no existe o está dañada, se usa el tema claro. Si no se puede guardar, se conserva el tema anterior y se muestra un mensaje.
 
 ### 2. Paleta de colores
 
-| Uso implementado | HEX | RGB |
+| Uso implementado | Claro | Oscuro |
 | --- | --- | --- |
-| Menu, barra superior, tarjetas y botones secundarios | `#FFFFFF` | 255, 255, 255 |
-| Fondo del area principal | `#F4F7FB` | 244, 247, 251 |
-| Texto principal | `#1F2937` | 31, 41, 55 |
-| Texto secundario y descripciones | `#475569` | 71, 85, 105 |
-| Franja informativa y encabezados de tablas | `#E8EEF5` | 232, 238, 245 |
-| Acciones principales y texto de botones secundarios | `#1D4ED8` | 29, 78, 216 |
-| Accion principal al pasar el puntero | `#1E40AF` | 30, 64, 175 |
-| Seleccion del menu y filas de tablas | `#DBEAFE` | 219, 234, 254 |
-| Texto de la seleccion | `#1E3A8A` | 30, 58, 138 |
-| Bordes y separadores | `#B8C5D6` | 184, 197, 214 |
-| Fondo de botones deshabilitados | `#E2E8F0` | 226, 232, 240 |
-| Texto de botones deshabilitados | `#475569` | 71, 85, 105 |
+| Fondo principal | `#F4F7FC` | `#0E1726` |
+| Tarjetas y botones secundarios | `#FFFFFF` | `#172338` |
+| Navegación y barra superior | `#FFFFFF` | `#111D30` |
+| Campos | `#FFFFFF` | `#1C2B43` |
+| Texto principal | `#18263D` | `#F3F6FC` |
+| Texto secundario | `#52627A` | `#A9B8CC` |
+| Franja informativa y encabezados de tablas | `#EAF0FA` | `#21324D` |
+| Acciones principales | `#2457D6` | `#3869DF` |
+| Texto azul y enlaces | `#2457D6` | `#8DB5FF` |
+| Acción principal al pasar el puntero | `#1D46AE` | `#2D59C2` |
+| Naranja de marca e indicador de navegación seleccionada | `#F28A2E` | `#FFAB66` |
+| Texto naranja | `#A6490B` | `#FFB875` |
+| Fondo naranja suave | `#FFF0DF` | `#3B2B24` |
+| Selección del menú y filas de tablas | `#E1EBFF` | `#263F66` |
+| Texto de la selección | `#183C8A` | `#EAF2FF` |
+| Bordes y separadores | `#BDCBDF` | `#49607F` |
+| Fondo de botones deshabilitados | `#E5EBF5` | `#24324A` |
+| Texto de botones deshabilitados | `#52627A` | `#A9B8CC` |
 
-Las acciones principales usan texto blanco. Los botones deshabilitados conservan `Enabled = false` y dibujan su texto con contraste en ambos temas para evitar el atenuado de WinForms. Al habilitarse recuperan el estilo del tema actual. `ColoresBoton` permite cambiar colores sin modificar las medidas del disenador.
+Las acciones principales usan texto blanco; el naranja identifica la marca y la navegación seleccionada. Para textos naranjas se usa `TextoNaranja`, que conserva contraste sobre los fondos claros y oscuros. Los mensajes de éxito y error mantienen sus colores semánticos verde y rojo.
 
-El tema oscuro se inspira en [Dark Modern de VS Code](https://github.com/microsoft/vscode/blob/main/extensions/theme-defaults/themes/dark_modern.json):
+`Presentacion/EstiloTablas.cs` mantiene una misma paleta para todos los DataGridView: fondo, separadores, cabeceras, filas alternas y selección. También la conserva cuando una pantalla configura colores durante la carga o recarga sus datos, sin cambiar formatos numéricos, alineación, selección ni edición pendiente. Las filas con errores de importación usan fondos y texto rojos adaptados a cada tema.
 
-| Uso | HEX |
-| --- | --- |
-| Fondo principal | `#1F1F1F` |
-| Navegación y cabeceras | `#181818` |
-| Tarjetas y superficies | `#252526` |
-| Campos | `#313131` |
-| Texto principal / secundario | `#CCCCCC` / `#9D9D9D` |
-| Acciones principales / hover | `#0078D4` / `#026EC1` |
-| Selección | `#264F78` |
-| Bordes | `#3C3C3C` |
-| Botones deshabilitados: fondo / texto | `#2D2D2D` / `#A0A0A0` |
+Los botones deshabilitados conservan `Enabled = false` y dibujan su texto con contraste en ambos temas para evitar el atenuado de WinForms. Al habilitarse recuperan el estilo del tema actual. `ColoresBoton` permite cambiar colores sin modificar las medidas del disenador.
 
 Los controles nativos usan además el modo de color de Windows Forms cuando Windows lo admite. Las ventanas del sistema (por ejemplo, impresión y selección de archivos) conservan el estilo que ofrece Windows.
 
@@ -179,7 +183,7 @@ Familia: **Segoe UI**. Los tamanos declarados con `Font` estan en puntos (pt).
 | Titulo de pantalla: Inicio | 27 pt | Negrita |
 | Valores de las tarjetas | 25 pt | Negrita |
 | Letras de dias del grafico | 18 pt | Regular |
-| Marca Sistema ERP | 16 pt | Negrita |
+| Marca Albor | 16 pt | Negrita |
 | Nombre de usuario | 14 pt | Negrita |
 | Subtitulo, buscador y titulo del grafico | 12 pt | Regular |
 | Texto general, navegacion y cuenta | 11 pt | Regular |

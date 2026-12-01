@@ -108,7 +108,7 @@
             brandLabel.Name = "brandLabel";
             brandLabel.Size = new System.Drawing.Size(225, 40);
             brandLabel.TabIndex = 0;
-            brandLabel.Text = "Sistema ERP";
+            brandLabel.Text = "Albor";
             brandLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // discoverLabel

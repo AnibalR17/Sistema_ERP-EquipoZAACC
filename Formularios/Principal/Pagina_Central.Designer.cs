@@ -793,7 +793,7 @@ namespace Sistema_ERP
             brandLabel.Name = "brandLabel";
             brandLabel.Size = new System.Drawing.Size(225, 40);
             brandLabel.TabIndex = 0;
-            brandLabel.Text = "Sistema ERP";
+            brandLabel.Text = "Albor";
             brandLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // panelContenedor
@@ -837,7 +837,7 @@ namespace Sistema_ERP
             MinimumSize = new System.Drawing.Size(1050, 720);
             Name = "Pagina_Central";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            Text = "Sistema ERP — Inicio";
+            Text = "Albor — Inicio";
             main.ResumeLayout(false);
             content.ResumeLayout(false);
             dashboardLayout.ResumeLayout(false);

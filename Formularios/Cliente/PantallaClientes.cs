@@ -108,7 +108,7 @@ namespace Sistema_ERP.Vistas
             {
                 if (e.RowIndex < 0 || dgvClientes.Rows[e.RowIndex].DataBoundItem is not DataRowView fila) return;
                 if (fila["activo"] is bool activo && !activo)
-                    e.CellStyle.ForeColor = Color.FromArgb(125, 125, 125);
+                    e.CellStyle.ForeColor = ProductoEstilo.TextoSecundario;
             };
         }
 

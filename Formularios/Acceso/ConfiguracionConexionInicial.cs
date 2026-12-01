@@ -20,7 +20,7 @@ internal sealed class ConfiguracionConexionInicial : FormularioTematico
 
     internal ConfiguracionConexionInicial(string? cadenaActual, string? errorAnterior)
     {
-        Text = "Configuración de conexión · Sistema ERP";
+        Text = $"Configuración de conexión · {IdentidadVisual.Nombre}";
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -84,7 +84,13 @@ internal sealed class ConfiguracionConexionInicial : FormularioTematico
             BackColor = ProductoEstilo.Suave
         };
         distribucion.Controls.Add(panelMarca, 0, 0);
-        AgregarTexto(panelMarca, "Sistema ERP", new Point(34, 32), new Size(270, 34), 16F, FontStyle.Bold, ProductoEstilo.Texto);
+        var marca = new Label
+        {
+            Location = new Point(34, 32), Size = new Size(280, 44),
+            Font = new Font("Segoe UI", 16F, FontStyle.Bold), BackColor = Color.Transparent
+        };
+        IdentidadVisual.PrepararMarca(marca);
+        panelMarca.Controls.Add(marca);
         AgregarTexto(panelMarca, "Conecta tu\nbase de datos", new Point(34, 151), new Size(280, 116), 26F, FontStyle.Bold, ProductoEstilo.Texto);
         AgregarTexto(panelMarca,
             "Configura el servidor que utilizará el sistema para preparar la base y validar los usuarios del ERP.",
@@ -307,7 +313,7 @@ internal sealed class ConfiguracionConexionInicial : FormularioTematico
             TrustServerCertificate = confiarCertificado.Checked,
             ConnectTimeout = 8,
             PersistSecurityInfo = false,
-            ApplicationName = "Sistema ERP"
+            ApplicationName = IdentidadVisual.Nombre
         };
         builder["Encrypt"] = "True";
         if (!integrada)

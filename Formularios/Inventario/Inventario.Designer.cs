@@ -89,7 +89,7 @@ namespace Sistema_ERP
             brandLabel.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
             brandLabel.ForeColor = System.Drawing.Color.FromArgb(18, 18, 18);
             brandLabel.BackColor = System.Drawing.Color.Transparent;
-            brandLabel.Text = "Sistema ERP";
+            brandLabel.Text = "Albor";
             brandLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             sidebar.Controls.Add(brandLabel);
             // discoverLabel
@@ -471,7 +471,7 @@ namespace Sistema_ERP
             this.Font = new System.Drawing.Font("Segoe UI", 11F);
             this.MinimumSize = new System.Drawing.Size(1050, 720);
             this.Name = "Inventario";
-            this.Text = "Sistema ERP — Inventario";
+            this.Text = "Albor — Inventario";
             sidebar.ResumeLayout(false);
             sidebar.PerformLayout();
             sidebarDivider.ResumeLayout(false);

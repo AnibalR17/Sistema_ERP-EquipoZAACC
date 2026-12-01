@@ -7,6 +7,9 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon Condition="Exists('Recursos/Marca/albor.ico')">Recursos/Marca/albor.ico</ApplicationIcon>
+    <Product>Albor</Product>
+    <Title>Albor</Title>
   </PropertyGroup>
 
   <ItemGroup>
@@ -260,6 +263,10 @@
     <EmbeddedResource Include="Datos/Migraciones/002_bitacora_sistema.sql" LogicalName="Sistema_ERP.Setup.Bitacora.sql" />
     <EmbeddedResource Include="Datos/Migraciones/006_passkeys.sql" LogicalName="Sistema_ERP.Setup.Passkeys.sql" />
     <EmbeddedResource Include="Datos/Plantillas/Plantilla_carga_masiva.xlsx" LogicalName="Sistema_ERP.PlantillaCargaMasiva.xlsx" />
+    <EmbeddedResource Include="Recursos/Marca/albor-simbolo.png" LogicalName="Sistema_ERP.Marca.Simbolo.png"
+                      Condition="Exists('Recursos/Marca/albor-simbolo.png')" />
+    <EmbeddedResource Include="Recursos/Marca/albor.ico" LogicalName="Sistema_ERP.Marca.Icono.ico"
+                      Condition="Exists('Recursos/Marca/albor.ico')" />
     <None Update="connection.local.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
     <None Update="ProyectoSegundoAvance/*.R;ProyectoSegundoAvance/*.csv"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

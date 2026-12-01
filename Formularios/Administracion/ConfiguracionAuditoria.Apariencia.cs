@@ -17,7 +17,7 @@ public sealed partial class ConfiguracionAuditoria
             Name = "selectorTema", DropDownStyle = ComboBoxStyle.DropDownList,
             Dock = DockStyle.Left, Width = 340, AccessibleName = "Tema de colores"
         };
-        selector.Items.AddRange(["Claro (azul y gris)", "Oscuro (estilo VS Code)"]);
+        selector.Items.AddRange(["Albor claro (blanco, azul y naranja)", "Albor oscuro (azul noche y naranja)"]);
         selector.SelectedIndex = TemaAplicacion.Actual == TemaVisual.Oscuro ? 1 : 0;
         contenido.Controls.Add(selector, 0, 3);
         var acciones = new FlowLayoutPanel { Dock = DockStyle.Fill };

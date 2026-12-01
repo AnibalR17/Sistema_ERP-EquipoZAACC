@@ -90,7 +90,7 @@
             this.lblMarca.Name = "lblMarca";
             this.lblMarca.Size = new System.Drawing.Size(145, 31);
             this.lblMarca.TabIndex = 0;
-            this.lblMarca.Text = "Sistema ERP";
+            this.lblMarca.Text = "Albor";
             // 
             // lblTitulo
             // 
@@ -122,7 +122,7 @@
             this.lblPie.Name = "lblPie";
             this.lblPie.Size = new System.Drawing.Size(161, 17);
             this.lblPie.TabIndex = 3;
-            this.lblPie.Text = "© 2026 Sistema ERP · v1.0";
+            this.lblPie.Text = "© 2026 Albor · v1.0";
             // 
             // pnlTarjeta1
             // 
