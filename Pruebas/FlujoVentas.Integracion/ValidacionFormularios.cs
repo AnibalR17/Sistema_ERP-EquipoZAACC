@@ -32,11 +32,11 @@ internal static partial class Program
             Comprobar(!mensaje.Text.Contains("DBNull", StringComparison.OrdinalIgnoreCase), caso + ": mensaje comprensible");
             Comprobar(sonidos == antes + 1, caso + ": una señal sonora");
         }
-        string ErrorModal(Action accion, string caso)
+        string ErrorModal(Action accion, string caso, Form? propietario = null)
         {
             Console.WriteLine("CASO: " + caso);
             string? texto = null;
-            bool rojo = false;
+            bool rojo = false, propietarioCorrecto = false;
             int antes = sonidos;
             using var cerrar = new System.Windows.Forms.Timer { Interval = 20 };
             cerrar.Tick += (_, _) =>
@@ -45,12 +45,15 @@ internal static partial class Program
                 if (ventana is null) return;
                 var mensaje = ventana.Controls.Find("mensajeError", true).Single();
                 texto = mensaje.Text; rojo = mensaje.ForeColor == Rojo();
+                propietarioCorrecto = ventana.Owner == propietario;
                 ventana.DialogResult = DialogResult.OK;
             };
             cerrar.Start(); accion(); cerrar.Stop();
             Comprobar(!string.IsNullOrWhiteSpace(texto) && rojo, caso + ": diálogo con error rojo");
             Comprobar(sonidos == antes + 1, caso + ": una señal sonora");
             Comprobar(!texto!.Contains("DBNull", StringComparison.OrdinalIgnoreCase), caso + ": sin excepción técnica");
+            if (propietario is not null)
+                Comprobar(propietarioCorrecto, caso + ": diálogo vinculado a la ventana de traspasos");
             return texto;
         }
         try
@@ -280,13 +283,18 @@ internal static partial class Program
             var tabla = Controles(editor).OfType<DataGridView>().Single();
             var opciones = (DataTable)((DataGridViewComboBoxColumn)tabla.Columns[0]).DataSource!;
             opciones.Rows.Add(1, "Producto con saldo", 10m, 5);
+            opciones.Rows.Add(2, "Producto sin saldo", 10m, 0);
             var filas = (DataTable)tabla.DataSource!;
             var guardar = Controles(editor).OfType<Button>().Single(b => b.Name == "btnGuardarSolicitud");
             guardar.Enabled = true;
-            foreach (var (unidades, precio, esperado) in new (object, object, string)[]
-            { (0, DBNull.Value, "mayor que cero"), (DBNull.Value, 1m, "mayor que cero"), (6, 1m, "supera") })
+            foreach (var (id, unidades, precio, esperado) in new (int, object, object, string)[]
             {
-                filas.Clear(); filas.Rows.Add(1, unidades, precio);
+                (1, 0, DBNull.Value, "mayor que cero"), (1, -1, 1m, "mayor que cero"),
+                (1, DBNull.Value, 1m, "mayor que cero"), (1, 6, 1m, "supera"),
+                (2, 1, 1m, "No hay existencias"), (1, 1, DBNull.Value, "precio de referencia")
+            })
+            {
+                filas.Clear(); filas.Rows.Add(id, unidades, precio);
                 string texto = ErrorModal(() => typeof(Button).GetMethod("OnClick", instancia)!.Invoke(guardar, [EventArgs.Empty]), "Guardar traspaso inválido desde su botón");
                 Comprobar(texto.Contains(esperado), "El editor señala el campo o la disponibilidad, sin convertir DBNull");
             }
@@ -297,18 +305,23 @@ internal static partial class Program
                 StartPosition = FormStartPosition.Manual, Location = new Point(-10000, -10000) })
             {
                 contenedor.Controls.Add(tabla); contenedor.Show(); tabla.BindingContext = contenedor.BindingContext;
-                Application.DoEvents(); tabla.CurrentCell = tabla.Rows[0].Cells[1];
-                Comprobar(tabla.BeginEdit(true) && tabla.EditingControl is TextBox, "El traspaso permite editar la cantidad con el control nativo");
-                var entrada = (TextBox)tabla.EditingControl!; entrada.Text = "texto";
-                sonidosAntesDeCorregir = sonidos;
-                Comprobar(!tabla.EndEdit(), "Una cantidad no numérica no se confirma");
+                Application.DoEvents();
                 var aviso = Controles(editor).Single(c => c.Name == "errorTraspaso");
-                Comprobar(aviso.ForeColor == Rojo() && aviso.Text.Contains("cantidad entera") && sonidos == sonidosAntesDeCorregir + 1,
-                    "El error de celda del traspaso se ve en rojo y suena una vez");
-                entrada.Text = "2"; sonidosAntesDeCorregir = sonidos;
-                Comprobar(tabla.EndEdit(), "Corregir la cantidad permite finalizar la edición");
-                Comprobar(aviso.Text.Length == 0 && aviso.ForeColor != Rojo() && sonidos == sonidosAntesDeCorregir,
-                    "La corrección retira el aviso de traspaso sin una nueva alarma");
+                foreach (var (columna, invalido, corregido) in new[]
+                { (1, "texto", "2"), (1, "1.5", "3"), (1, "2147483648", "4"), (2, "texto", "2") })
+                {
+                    tabla.CurrentCell = tabla.Rows[0].Cells[columna];
+                    Comprobar(tabla.BeginEdit(true) && tabla.EditingControl is TextBox, "El traspaso permite editar la celda con el control nativo");
+                    var entrada = (TextBox)tabla.EditingControl!; entrada.Text = invalido;
+                    string texto = ErrorModal(() => Comprobar(!tabla.EndEdit(), "El dato inválido no se confirma"),
+                        "Celda de traspaso inválida: " + invalido, contenedor);
+                    Comprobar(aviso.ForeColor == Rojo() && aviso.Text == texto,
+                        "El aviso de celda conserva el mismo mensaje del diálogo sin duplicar el sonido");
+                    entrada.Text = corregido; sonidosAntesDeCorregir = sonidos;
+                    Comprobar(tabla.EndEdit(), "Corregir la celda permite finalizar la edición");
+                    Comprobar(aviso.Text.Length == 0 && aviso.ForeColor != Rojo() && sonidos == sonidosAntesDeCorregir,
+                        "La corrección retira el aviso de traspaso sin una nueva alarma");
+                }
             }
 
             foreach (string tema in new[] { "Oscuro", "Claro" })

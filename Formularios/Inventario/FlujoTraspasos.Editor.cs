@@ -69,20 +69,29 @@ namespace Sistema_ERP
                     foreach (DataGridViewRow renglon in lineas.Rows)
                         ActualizarProducto(renglon, false);
                 };
-                origen.SelectedIndexChanged += (_, _) => Ejecutar(() =>
+                origen.SelectedIndexChanged += (_, _) => Ejecutar(this, () =>
                 {
                     if (cargandoDatos) return;
                     datos.Clear();
                     productos.Clear();
                     productos.Merge(TraspasoDatos.Productos(origen.SelectedValue is int seleccion ? seleccion : 0));
                 });
-                bool errorEdicion = false;
+                bool errorEdicion = false, mostrandoErrorEdicion = false;
                 lineas.DataError += (_, e) =>
                 {
                     errorEdicion = true;
                     e.ThrowException = false;
                     e.Cancel = true;
-                    MensajesInterfaz.Actualizar(aviso, "Selecciona un producto e indica una cantidad entera mayor que cero y un precio numérico igual o mayor que cero.", error: true);
+                    // Abrir el diálogo puede volver a validar la celda al cambiar el foco.
+                    if (mostrandoErrorEdicion) return;
+                    mostrandoErrorEdicion = true;
+                    try
+                    {
+                        const string mensaje = "Selecciona un producto e indica una cantidad entera mayor que cero y un precio numérico igual o mayor que cero.";
+                        MensajesInterfaz.Actualizar(aviso, mensaje, error: true, notificar: false);
+                        MostrarError(lineas, mensaje);
+                    }
+                    finally { mostrandoErrorEdicion = false; }
                 };
                 lineas.CellEndEdit += (_, _) =>
                 {
@@ -147,9 +156,9 @@ namespace Sistema_ERP
                     }
                     finally { cargandoDatos = false; }
                 }
-                origen.DropDown += (_, _) => Ejecutar(ActualizarTiendas);
-                destino.DropDown += (_, _) => Ejecutar(ActualizarTiendas);
-                guardar.Click += (_, _) => Ejecutar(() =>
+                origen.DropDown += (_, _) => Ejecutar(this, ActualizarTiendas);
+                destino.DropDown += (_, _) => Ejecutar(this, ActualizarTiendas);
+                guardar.Click += (_, _) => Ejecutar(this, () =>
                 {
                     int usuario = obtenerUsuario();
                     errorEdicion = false;
@@ -241,7 +250,7 @@ namespace Sistema_ERP
                     acciones.Controls.Add(cerrar);
                 }
                 layout.Controls.Add(acciones, 0, 3);
-                Load += (_, _) => Ejecutar(() =>
+                Load += (_, _) => Ejecutar(this, () =>
                 {
                     RecargarReferencias();
                     if (fila != null)

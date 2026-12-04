@@ -35,7 +35,7 @@ namespace Sistema_ERP
                 ConfigurarSolicitud();
             else
                 ConfigurarPresentacion();
-            filtro.SelectedIndexChanged += (_, _) => Ejecutar(Cargar);
+            filtro.SelectedIndexChanged += (_, _) => Ejecutar(this, Cargar);
             Load += FlujoTraspasos_Load;
             lista.SelectionChanged += (_, _) => ActualizarAcciones();
             PermisosInterfaz.Configurar(this, validacion ? Modulos.validacion : Modulos.traspasos);
@@ -72,7 +72,7 @@ namespace Sistema_ERP
             {
                 var boton = new Button { Text = texto, AutoSize = true };
                 TraspasoEstilo.Boton(boton, texto is "Solicitar" or "Aprobar");
-                boton.Click += (_, _) => Ejecutar(accion);
+                boton.Click += (_, _) => Ejecutar(this, accion);
                 botones[texto] = boton;
                 barra.Controls.Add(boton);
             }
@@ -98,7 +98,7 @@ namespace Sistema_ERP
             if (cargado)
                 return;
 
-            Ejecutar(() =>
+            Ejecutar(this, () =>
             {
                 usuario.Text = SesionActual.Exigir().Nombre;
                 if (!crearSolicitud)
@@ -109,7 +109,7 @@ namespace Sistema_ERP
             });
         }
 
-        private static void Ejecutar(Action accion)
+        private static void Ejecutar(Control propietario, Action accion)
         {
             try
             {
@@ -117,9 +117,13 @@ namespace Sistema_ERP
             }
             catch (Exception ex)
             {
-                MensajesInterfaz.Mostrar(ex.Message, "Traspasos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MostrarError(propietario, ex.Message);
             }
         }
+
+        private static void MostrarError(Control propietario, string mensaje)
+            => MensajesInterfaz.Mostrar(propietario.FindForm(),
+                mensaje, "Traspasos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
         internal static DataGridView Tabla()
         {
@@ -250,7 +254,7 @@ namespace Sistema_ERP
             TraspasoEstilo.Superficie(dialogo);
             var motivo = new TextBox { Dock = DockStyle.Fill, Multiline = true, MaxLength = 500 };
             var aceptar = new Button { Text = "Confirmar", Dock = DockStyle.Bottom, Height = 36 };
-            aceptar.Click += (_, _) => Ejecutar(() =>
+            aceptar.Click += (_, _) => Ejecutar(dialogo, () =>
             {
                 Modificar.ResolverTraspaso((int)fila["id_traspaso"], (byte[])fila["version_fila"], actor, estado, motivo.Text);
                 dialogo.DialogResult = DialogResult.OK;

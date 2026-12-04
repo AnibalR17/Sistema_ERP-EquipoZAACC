@@ -7,7 +7,7 @@ Las pruebas están en `Pruebas/FlujoVentas.Integracion`. Se usa Release para pod
 | Cambio o comprobación | Comando | Alcance |
 | --- | --- | --- |
 | Compilación | `dotnet build Pruebas/FlujoVentas.Integracion -c Release --no-restore` | Aplicación y pruebas; errores y advertencias del compilador. |
-| Captura y presentación de errores | `dotnet run --project Pruebas/FlujoVentas.Integracion -c Release -- --validaciones-formularios` | 902 comprobaciones de acciones, reglas compartidas, ceros, contactos y avisos; 172 comprueban captura, presentación y recuperación de errores en la interfaz. |
+| Captura y presentación de errores | `dotnet run --project Pruebas/FlujoVentas.Integracion -c Release -- --validaciones-formularios` | 945 comprobaciones de acciones, reglas compartidas, ceros, contactos y avisos; 215 comprueban captura, presentación y recuperación de errores en la interfaz. |
 | Regresión de toda la interfaz | `dotnet run --project Pruebas/FlujoVentas.Integracion -c Release -- --sin-bd` | Incluye la validación anterior, ventas, lectores, filtros, temas, tablas, disposición y cierre de sesión. |
 | Traspasos en SQL | `dotnet run --project Pruebas/FlujoVentas.Integracion -c Release -- --validacion-traspasos-bd` | 20 comprobaciones transaccionales específicas en una base temporal. |
 | Integración completa | `dotnet run --project Pruebas/FlujoVentas.Integracion -c Release -- --solo-bd` | Catálogos, ventas, compras, apartados, devoluciones, inventario, traspasos, permisos, búsqueda, auditoría y preparación de la base. |
