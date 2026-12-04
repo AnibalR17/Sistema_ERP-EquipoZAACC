@@ -122,8 +122,8 @@ namespace Sistema_ERP
         }
 
         private static void MostrarError(Control propietario, string mensaje)
-            => MensajesInterfaz.Mostrar(propietario.FindForm(),
-                mensaje, "Traspasos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            => MessageBox.Show(propietario.FindForm(),
+                mensaje, "Traspasos", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
         internal static DataGridView Tabla()
         {
@@ -223,7 +223,7 @@ namespace Sistema_ERP
             TraspasoEstilo.Boton(cerrar);
             var pie = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, FlowDirection = FlowDirection.RightToLeft };
             pie.Controls.Add(cerrar);
-            RecargaManual.Agregar(pie, CargarDetalle);
+            RecargaManual.Agregar(pie, () => Ejecutar(ventana, CargarDetalle));
             ventana.Controls.Add(pie);
             ventana.CancelButton = cerrar;
             ventana.ShowDialog(this);

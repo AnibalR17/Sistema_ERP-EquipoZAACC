@@ -7,7 +7,7 @@ Las pruebas están en `Pruebas/FlujoVentas.Integracion`. Se usa Release para pod
 | Cambio o comprobación | Comando | Alcance |
 | --- | --- | --- |
 | Compilación | `dotnet build Pruebas/FlujoVentas.Integracion -c Release --no-restore` | Aplicación y pruebas; errores y advertencias del compilador. |
-| Captura y presentación de errores | `dotnet run --project Pruebas/FlujoVentas.Integracion -c Release -- --validaciones-formularios` | 945 comprobaciones de acciones, reglas compartidas, ceros, contactos y avisos; 215 comprueban captura, presentación y recuperación de errores en la interfaz. |
+| Captura y presentación de errores | `dotnet run --project Pruebas/FlujoVentas.Integracion -c Release -- --validaciones-formularios` | 978 comprobaciones de acciones, reglas compartidas, ceros, contactos y avisos; 248 comprueban captura, presentación y recuperación de errores en la interfaz. |
 | Regresión de toda la interfaz | `dotnet run --project Pruebas/FlujoVentas.Integracion -c Release -- --sin-bd` | Incluye la validación anterior, ventas, lectores, filtros, temas, tablas, disposición y cierre de sesión. |
 | Traspasos en SQL | `dotnet run --project Pruebas/FlujoVentas.Integracion -c Release -- --validacion-traspasos-bd` | 20 comprobaciones transaccionales específicas en una base temporal. |
 | Integración completa | `dotnet run --project Pruebas/FlujoVentas.Integracion -c Release -- --solo-bd` | Catálogos, ventas, compras, apartados, devoluciones, inventario, traspasos, permisos, búsqueda, auditoría y preparación de la base. |
@@ -40,6 +40,7 @@ Las pantallas de consulta y confirmación sin campos editables se verifican medi
 - Una solicitud pendiente no reserva unidades; la aprobación vuelve a comprobar y reservar el saldo actual.
 - Las celdas vacías se validan antes de convertirlas a números, tanto en traspasos como en devoluciones. Cantidad cero en una devolución significa omitir esa línea; en un traspaso se rechaza.
 - `MensajesInterfaz` presenta los errores de captura en rojo y solicita el sonido de error de Windows. Los errores modales también usan texto rojo. Los mensajes informativos recuperan su color normal.
+- Traspasos usa directamente `MessageBox.Show` con icono de error y botón Aceptar. Sus errores se muestran exclusivamente en el cuadro de Windows, sin el formulario `dialogoError` ni una etiqueta adicional. La suite comprueba el MessageBox real, su título, contenido, propietario y una sola aparición por intento; no añade una alarma interna al sonido del cuadro nativo.
 - La prueba sustituye temporalmente la salida de sonido por un contador para comprobar una notificación por intento, incluso cuando se repite el mismo error; restaura la salida de Windows al terminar. No es una medición del volumen ni del dispositivo de audio.
 
 ## Evidencia del 3 de diciembre de 2026

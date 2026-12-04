@@ -32,11 +32,11 @@ internal static partial class Program
             Comprobar(!mensaje.Text.Contains("DBNull", StringComparison.OrdinalIgnoreCase), caso + ": mensaje comprensible");
             Comprobar(sonidos == antes + 1, caso + ": una señal sonora");
         }
-        string ErrorModal(Action accion, string caso, Form? propietario = null)
+        string ErrorModal(Action accion, string caso)
         {
             Console.WriteLine("CASO: " + caso);
             string? texto = null;
-            bool rojo = false, propietarioCorrecto = false;
+            bool rojo = false;
             int antes = sonidos;
             using var cerrar = new System.Windows.Forms.Timer { Interval = 20 };
             cerrar.Tick += (_, _) =>
@@ -45,16 +45,28 @@ internal static partial class Program
                 if (ventana is null) return;
                 var mensaje = ventana.Controls.Find("mensajeError", true).Single();
                 texto = mensaje.Text; rojo = mensaje.ForeColor == Rojo();
-                propietarioCorrecto = ventana.Owner == propietario;
                 ventana.DialogResult = DialogResult.OK;
             };
             cerrar.Start(); accion(); cerrar.Stop();
             Comprobar(!string.IsNullOrWhiteSpace(texto) && rojo, caso + ": diálogo con error rojo");
             Comprobar(sonidos == antes + 1, caso + ": una señal sonora");
             Comprobar(!texto!.Contains("DBNull", StringComparison.OrdinalIgnoreCase), caso + ": sin excepción técnica");
-            if (propietario is not null)
-                Comprobar(propietarioCorrecto, caso + ": diálogo vinculado a la ventana de traspasos");
             return texto;
+        }
+        string ErrorMessageBox(Action accion, string caso, Form? propietario = null)
+        {
+            Console.WriteLine("CASO: " + caso);
+            int antes = sonidos;
+            var (mensajes, personalizado) = ObservarMessageBoxNativo(accion);
+            Comprobar(!personalizado, caso + ": no abre el formulario personalizado de errores");
+            Comprobar(mensajes.Count == 1 && mensajes[0].BotonAceptar, caso + ": un único MessageBox con Aceptar");
+            var mensaje = mensajes[0];
+            Comprobar(mensaje.Titulo == "Traspasos" && !string.IsNullOrWhiteSpace(mensaje.Texto), caso + ": título y detalle visibles");
+            Comprobar(!mensaje.Texto.Contains("DBNull", StringComparison.OrdinalIgnoreCase), caso + ": sin excepción técnica");
+            Comprobar(sonidos == antes, caso + ": no agrega otra alarma al sonido nativo de Windows");
+            if (propietario is not null)
+                Comprobar(mensaje.Propietario == propietario.Handle, caso + ": MessageBox vinculado a su ventana");
+            return mensaje.Texto;
         }
         try
         {
@@ -285,8 +297,17 @@ internal static partial class Program
             opciones.Rows.Add(1, "Producto con saldo", 10m, 5);
             opciones.Rows.Add(2, "Producto sin saldo", 10m, 0);
             var filas = (DataTable)tabla.DataSource!;
+            Comprobar(!Controles(editor).Any(c => c.Name == "errorTraspaso"), "Traspasos muestra sus errores solo en el MessageBox, sin otra etiqueta");
             var guardar = Controles(editor).OfType<Button>().Single(b => b.Name == "btnGuardarSolicitud");
             guardar.Enabled = true;
+            foreach (string tema in new[] { "Oscuro", "Claro" })
+            {
+                var enumTema = app.GetType("Sistema_ERP.TemaVisual")!;
+                Invocar("TemaAplicacion", "Cambiar", Enum.Parse(enumTema, tema), false);
+                string texto = ErrorMessageBox(() => typeof(Button).GetMethod("OnClick", instancia)!.Invoke(guardar, [EventArgs.Empty]),
+                    "Traspaso vacío en tema " + tema);
+                Comprobar(texto.Contains("tiendas distintas"), "El MessageBox explica qué falta al guardar el formulario vacío");
+            }
             foreach (var (id, unidades, precio, esperado) in new (int, object, object, string)[]
             {
                 (1, 0, DBNull.Value, "mayor que cero"), (1, -1, 1m, "mayor que cero"),
@@ -295,7 +316,7 @@ internal static partial class Program
             })
             {
                 filas.Clear(); filas.Rows.Add(id, unidades, precio);
-                string texto = ErrorModal(() => typeof(Button).GetMethod("OnClick", instancia)!.Invoke(guardar, [EventArgs.Empty]), "Guardar traspaso inválido desde su botón");
+                string texto = ErrorMessageBox(() => typeof(Button).GetMethod("OnClick", instancia)!.Invoke(guardar, [EventArgs.Empty]), "Guardar traspaso inválido desde su botón");
                 Comprobar(texto.Contains(esperado), "El editor señala el campo o la disponibilidad, sin convertir DBNull");
             }
 
@@ -306,21 +327,18 @@ internal static partial class Program
             {
                 contenedor.Controls.Add(tabla); contenedor.Show(); tabla.BindingContext = contenedor.BindingContext;
                 Application.DoEvents();
-                var aviso = Controles(editor).Single(c => c.Name == "errorTraspaso");
                 foreach (var (columna, invalido, corregido) in new[]
                 { (1, "texto", "2"), (1, "1.5", "3"), (1, "2147483648", "4"), (2, "texto", "2") })
                 {
                     tabla.CurrentCell = tabla.Rows[0].Cells[columna];
                     Comprobar(tabla.BeginEdit(true) && tabla.EditingControl is TextBox, "El traspaso permite editar la celda con el control nativo");
                     var entrada = (TextBox)tabla.EditingControl!; entrada.Text = invalido;
-                    string texto = ErrorModal(() => Comprobar(!tabla.EndEdit(), "El dato inválido no se confirma"),
+                    string texto = ErrorMessageBox(() => Comprobar(!tabla.EndEdit(), "El dato inválido no se confirma"),
                         "Celda de traspaso inválida: " + invalido, contenedor);
-                    Comprobar(aviso.ForeColor == Rojo() && aviso.Text == texto,
-                        "El aviso de celda conserva el mismo mensaje del diálogo sin duplicar el sonido");
+                    Comprobar(texto.Contains("cantidad entera"), "El MessageBox explica los datos válidos de la celda");
                     entrada.Text = corregido; sonidosAntesDeCorregir = sonidos;
                     Comprobar(tabla.EndEdit(), "Corregir la celda permite finalizar la edición");
-                    Comprobar(aviso.Text.Length == 0 && aviso.ForeColor != Rojo() && sonidos == sonidosAntesDeCorregir,
-                        "La corrección retira el aviso de traspaso sin una nueva alarma");
+                    Comprobar(sonidos == sonidosAntesDeCorregir, "La corrección de traspasos no agrega otra alarma");
                 }
             }
 

@@ -4,9 +4,9 @@ Gestión de ventas, compras e inventario.
 
 ## Versión 1.3.1
 
-- Unifica los errores de captura y guardado de traspasos en el cuadro de mensaje común, con texto rojo, botón Aceptar y una sola señal sonora.
-- Vincula los diálogos a la ventana que produjo el error y permite corregir cantidades y precios sin duplicar avisos al cambiar el foco.
-- Verifica cantidades cero, negativas, vacías, fraccionarias y fuera de rango, falta de existencias y exceso de cantidad. La suite de formularios incluye 945 comprobaciones aprobadas.
+- Muestra los errores de traspasos únicamente en el MessageBox de Windows, con icono de error, botón Aceptar y sonido del sistema, sin el formulario personalizado ni otra etiqueta de error.
+- Vincula el MessageBox a la ventana que produjo el error y permite corregir cantidades y precios sin duplicar avisos al cambiar el foco.
+- Verifica cantidades cero, negativas, vacías, fraccionarias y fuera de rango, falta de existencias y exceso de cantidad. La suite de formularios incluye 978 comprobaciones aprobadas.
 - El instalador **Albor_Setup_1.3.1.exe** se genera en `Instalador/salida/`, incluye .NET 10 para Windows x64 y conserva la identidad para actualizar versiones anteriores. La versión binaria es **1.3.1.0**.
 
 ## Versión 1.3.0.0

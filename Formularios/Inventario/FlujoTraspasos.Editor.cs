@@ -22,7 +22,6 @@ namespace Sistema_ERP
                 cabecera.Controls.AddRange(new[] { TraspasoEstilo.Campo("Tienda de origen", origen), TraspasoEstilo.Campo("Tienda de destino", destino), TraspasoEstilo.Campo("Observaciones", notas) });
                 var lineas = Tabla();
                 lineas.Name = "lineasTraspaso";
-                var aviso = new Label { Name = "errorTraspaso", Dock = DockStyle.Fill, AutoSize = true };
                 lineas.ReadOnly = false;
                 lineas.AllowUserToAddRows = true;
                 lineas.AllowUserToDeleteRows = true;
@@ -88,16 +87,11 @@ namespace Sistema_ERP
                     try
                     {
                         const string mensaje = "Selecciona un producto e indica una cantidad entera mayor que cero y un precio numérico igual o mayor que cero.";
-                        MensajesInterfaz.Actualizar(aviso, mensaje, error: true, notificar: false);
                         MostrarError(lineas, mensaje);
                     }
                     finally { mostrandoErrorEdicion = false; }
                 };
-                lineas.CellEndEdit += (_, _) =>
-                {
-                    errorEdicion = false;
-                    MensajesInterfaz.Actualizar(aviso, "");
-                };
+                lineas.CellEndEdit += (_, _) => errorEdicion = false;
                 lineas.DataSource = datos;
                 bool limpiandoFilas = false;
                 void QuitarFilasVacias()
@@ -187,17 +181,15 @@ namespace Sistema_ERP
                 });
                 var layout = new TableLayoutPanel
                 {
-                    Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4,
+                    Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3,
                     Margin = Padding.Empty
                 };
                 layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
                 layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
                 layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-                layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
                 layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
                 layout.Controls.Add(cabecera, 0, 0);
                 layout.Controls.Add(TraspasoEstilo.Tarjeta(BusquedaTabla.Crear(lineas)), 0, 1);
-                layout.Controls.Add(aviso, 0, 2);
                 Controls.Add(layout);
                 if (mostrarCabecera)
                     Controls.Add(TraspasoEstilo.Cabecera(Text, fila == null
@@ -241,7 +233,7 @@ namespace Sistema_ERP
                     }
                     finally { cargandoDatos = cargandoAntes; }
                 }
-                RecargaManual.Agregar(acciones, RecargarReferencias);
+                RecargaManual.Agregar(acciones, () => Ejecutar(this, RecargarReferencias));
                 if (mostrarCabecera)
                 {
                     var cerrar = new Button { Text = "Cerrar" };
@@ -249,7 +241,7 @@ namespace Sistema_ERP
                     cerrar.Click += (_, _) => FindForm()?.Close();
                     acciones.Controls.Add(cerrar);
                 }
-                layout.Controls.Add(acciones, 0, 3);
+                layout.Controls.Add(acciones, 0, 2);
                 Load += (_, _) => Ejecutar(this, () =>
                 {
                     RecargarReferencias();
