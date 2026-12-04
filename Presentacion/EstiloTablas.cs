@@ -12,9 +12,13 @@ internal static class EstiloTablas
         preparadas.GetValue(tabla, control => new Preparacion(control)).Aplicar();
     }
 
+    internal static void ResaltarColumnaModificable(DataGridView tabla, string columna, Func<bool> modificable, string ayuda)
+        => preparadas.GetValue(tabla, control => new Preparacion(control)).Resaltar(columna, modificable, ayuda);
+
     private sealed class Preparacion
     {
         private readonly DataGridView tabla;
+        private readonly Dictionary<string, (Func<bool> Modificable, string Ayuda)> resaltadas = new();
         private bool aplicando;
 
         internal Preparacion(DataGridView tabla)
@@ -33,6 +37,25 @@ internal static class EstiloTablas
             tabla.ColumnAdded += Actualizar;
             tabla.DataBindingComplete += Actualizar;
             tabla.EditingControlShowing += (_, e) => TemaAplicacion.Aplicar(e.Control);
+            tabla.CellFormatting += (_, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex < 0 || !tabla.Enabled
+                    || !resaltadas.TryGetValue(tabla.Columns[e.ColumnIndex].Name, out var resaltado)
+                    || !resaltado.Modificable()) return;
+                Colores(e.CellStyle, ProductoEstilo.NaranjaSuave, ProductoEstilo.TextoNaranja,
+                    ProductoEstilo.Naranja, ProductoEstilo.Oscuro ? ProductoEstilo.Fondo : ProductoEstilo.Texto);
+            };
+            tabla.CellToolTipTextNeeded += (_, e) =>
+            {
+                if (e.ColumnIndex >= 0 && resaltadas.TryGetValue(tabla.Columns[e.ColumnIndex].Name, out var resaltado))
+                    e.ToolTipText = tabla.Enabled && resaltado.Modificable() ? resaltado.Ayuda : "Este dato es de solo lectura.";
+            };
+        }
+
+        internal void Resaltar(string columna, Func<bool> modificable, string ayuda)
+        {
+            resaltadas[columna] = (modificable, ayuda);
+            tabla.Invalidate();
         }
 
         private void Actualizar(object? sender, EventArgs e) => Aplicar();

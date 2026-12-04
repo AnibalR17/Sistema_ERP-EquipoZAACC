@@ -50,6 +50,7 @@ public sealed class PuntoVenta : PantallaMaqueta
             gestionarVenta = Enabled && procesar.Visible;
             codigoEscaneado.ReadOnly = !gestionarVenta;
             carrito.Columns["Cantidad"]!.ReadOnly = !gestionarVenta;
+            carrito.InvalidateColumn(carrito.Columns["Cantidad"]!.Index);
             if (gestionarVenta) codigoEscaneado.Focus();
         };
         cantidad.Width = 70; tasaIsv.Items.AddRange(["Exento (0%)", "ISV 15%", "ISV 18%"]); tasaIsv.SelectedIndex = 1;
@@ -78,6 +79,10 @@ public sealed class PuntoVenta : PantallaMaqueta
         carrito.EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2;
         foreach (DataGridViewColumn columna in carrito.Columns) columna.ReadOnly = true;
         carrito.Columns["Cantidad"]!.ToolTipText = "Edita las unidades del producto y pulsa Enter para aplicar el cambio.";
+        EstiloTablas.ResaltarColumnaModificable(carrito, "Cantidad",
+            () => gestionarVenta && procesar.Enabled && !carrito.Columns["Cantidad"]!.ReadOnly,
+            "Cantidad modificable: edita las unidades en esta celda y pulsa Enter para aplicar el cambio.");
+        procesar.EnabledChanged += (_, _) => carrito.InvalidateColumn(carrito.Columns["Cantidad"]!.Index);
         carrito.CellBeginEdit += Carrito_CellBeginEdit;
         carrito.CellValidating += Carrito_CellValidating;
         carrito.CellEndEdit += Carrito_CellEndEdit;

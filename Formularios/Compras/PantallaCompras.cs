@@ -24,6 +24,9 @@ namespace Sistema_ERP.Vistas
                 if (dgvDetalleCompra.Columns["id_producto"] is DataGridViewColumn columna) columna.Visible = false;
             };
             dgvDetalleCompra.DataSource = dtCarrito;
+            EstiloTablas.ResaltarColumnaModificable(dgvDetalleCompra, "Cantidad",
+                () => txtCantidad.Enabled && btnActualizarLinea.Visible,
+                "Cantidad modificable: selecciona la línea, cambia la cantidad en el editor superior y pulsa Actualizar línea.");
             btnAgregarCarrito.Click += (_, _) => EditarLinea(false);
             btnActualizarLinea.Click += (_, _) => EditarLinea(true);
             btnQuitarLinea.Click += (_, _) => QuitarLinea();
@@ -460,6 +463,7 @@ namespace Sistema_ERP.Vistas
             txtBuscar.Enabled = cmbEstadoFiltro.Enabled = dtpDesde.Enabled = dtpHasta.Enabled = !ocupado;
             btnAbrirCompra.Enabled = !ocupado && historialListo && dgvCompras.CurrentRow != null;
             dgvDetalleCompra.Enabled = dgvCompras.Enabled = !ocupado;
+            dgvDetalleCompra.InvalidateColumn(columnaCantidad.Index);
             lblEstadoCompra.Text = compraId is int id ? $"Compra #{id} · {estadoCompra}{(TieneCambios ? " · Cambios sin guardar" : "")}" : "Nueva compra · Sin guardar";
         }
 
