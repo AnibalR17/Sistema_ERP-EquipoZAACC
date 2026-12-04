@@ -122,7 +122,7 @@
             this.lblPie.Name = "lblPie";
             this.lblPie.Size = new System.Drawing.Size(161, 17);
             this.lblPie.TabIndex = 3;
-            this.lblPie.Text = "© 2026 Albor · v1.3.0.0";
+            this.lblPie.Text = "© 2026 Albor · v1.3.1.0";
             // 
             // pnlTarjeta1
             // 
