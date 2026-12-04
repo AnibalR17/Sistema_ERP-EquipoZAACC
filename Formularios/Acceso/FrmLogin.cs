@@ -1,3 +1,4 @@
+using System.Reflection;
 using Sistema_ERP;
 
 namespace LoginERP
@@ -20,7 +21,10 @@ namespace LoginERP
             lblMarca.Size = new Size(300, 44);
             lblSubtitulo.Text = IdentidadVisual.Lema;
             lblSubtitulo.ForeColor = ProductoEstilo.TextoNaranja;
-            lblPie.Text = $"© 2026 {IdentidadVisual.Nombre} · v{typeof(FrmLogin).Assembly.GetName().Version}";
+            var ensamblado = typeof(FrmLogin).Assembly;
+            string? version = ensamblado.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
+                ?? ensamblado.GetName().Version?.ToString();
+            lblPie.Text = $"© 2026 {IdentidadVisual.Nombre} · v{version}";
         }
         private void FrmLogin_Load(object sender, EventArgs e) { if (!ModoDiseno.Activo(this)) txtUsuario.Focus(); }
         private void pnlLogin_Paint(object sender, PaintEventArgs e) { }

@@ -36,9 +36,12 @@ namespace Sistema_ERP
                 productos.Columns.Add("precio_unitario", typeof(decimal));
                 productos.Columns.Add("disponible", typeof(int));
                 lineas.Columns.Add(new DataGridViewComboBoxColumn { HeaderText = "Producto", DataPropertyName = "id_producto", DataSource = productos, ValueMember = "id_producto", DisplayMember = "nombre" });
-                lineas.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Cantidad", DataPropertyName = "cantidad" });
+                lineas.Columns.Add(new DataGridViewTextBoxColumn { Name = "cantidad", HeaderText = "Cantidad", DataPropertyName = "cantidad" });
                 lineas.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Precio de referencia", DataPropertyName = "precio_referencia" });
                 lineas.Columns.Add(new DataGridViewTextBoxColumn { Name = "disponible", HeaderText = "Disponible en origen", ReadOnly = true });
+                EstiloTablas.ResaltarColumnaModificable(lineas, "cantidad",
+                    () => !lineas.ReadOnly && !lineas.Columns["cantidad"]!.ReadOnly,
+                    "Cantidad modificable: edita las unidades en esta celda. Debe ser un entero mayor que cero y no superar las existencias disponibles en origen.");
 
                 void ActualizarProducto(DataGridViewRow renglon, bool actualizarPrecio)
                 {

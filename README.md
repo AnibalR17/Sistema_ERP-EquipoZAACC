@@ -2,6 +2,13 @@
 
 Gestión de ventas, compras e inventario.
 
+## Versión 1.3.2a
+
+- Resalta en naranja la cantidad modificable del DGV de traspasos al crear o editar solicitudes pendientes, también al seleccionar la fila y en los temas claro y oscuro.
+- La ayuda de la celda indica que la cantidad debe ser un entero positivo y no superar las existencias disponibles en origen.
+- Conserva los mensajes de error de traspasos en el MessageBox de Windows y el resaltado de cantidades de Punto de venta y Compras.
+- El instalador **Albor_Setup_1.3.2a.exe** incluye .NET 10 para Windows x64 y actualiza las instalaciones anteriores. El nombre visible es **1.3.2a** y la versión binaria de Windows es **1.3.2.0**. Descarga en [GitHub Releases](https://github.com/AnibalR17/Sistema_ERP-EquipoZAACC/releases/tag/v1.3.2a).
+
 ## Versión 1.3.1
 
 - Resalta en naranja las cantidades modificables de Punto de venta y Compras, incluso al seleccionar la fila, con colores adaptados a ambos temas. Compras conserva la edición desde el editor superior y Actualizar línea.
