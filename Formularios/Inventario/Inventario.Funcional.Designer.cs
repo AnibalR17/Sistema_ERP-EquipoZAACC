@@ -31,7 +31,8 @@ namespace Sistema_ERP
             {
                 var columna = new DataGridViewTextBoxColumn
                 {
-                    Name = campo, DataPropertyName = campo, HeaderText = campo, ValueType = tipo
+                    Name = campo, DataPropertyName = campo,
+                    HeaderText = campo switch { "Codigo" => "Código", "Minimo" => "Mínimo", _ => campo }, ValueType = tipo
                 };
                 if (tipo == typeof(int))
                 {

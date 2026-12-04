@@ -44,16 +44,16 @@ internal sealed class PantallaBusquedaGlobal : PantallaMaqueta
         if (resultado.Id == 0) AbrirModulo?.Invoke(resultado); else VerDetalle?.Invoke(resultado);
     }
 
-    internal void MostrarEstado(string texto)
+    internal void MostrarEstado(string texto, bool error = false)
     {
-        resultados.DataSource = null; estado.Text = texto; ActualizarAcciones();
+        resultados.DataSource = null; MensajesInterfaz.Actualizar(estado, texto, error); ActualizarAcciones();
     }
 
     internal void MostrarResultados(string texto, string tienda, IReadOnlyList<ResultadoBusqueda> encontrados)
     {
         resultados.DataSource = encontrados.ToArray();
-        estado.Text = encontrados.Count == 0 ? $"Sin coincidencias para «{texto}» en el contenido permitido. {tienda}."
-            : $"{encontrados.Count} resultados para «{texto}» · {tienda} · Hasta {BusquedaGlobalDatos.limitePorTipo} por tipo; afina la búsqueda para ver otros.";
+        MensajesInterfaz.Actualizar(estado, encontrados.Count == 0 ? $"Sin coincidencias para «{texto}» en el contenido permitido. {tienda}."
+            : $"{encontrados.Count} resultados para «{texto}» · {tienda} · Hasta {BusquedaGlobalDatos.limitePorTipo} por tipo; afina la búsqueda para ver otros.");
         ActualizarAcciones();
     }
 

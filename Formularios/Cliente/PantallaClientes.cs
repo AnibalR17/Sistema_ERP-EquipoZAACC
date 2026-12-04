@@ -15,7 +15,7 @@ namespace Sistema_ERP.Vistas
             ConfigurarGrid();
             EnlazarEventos();
             RecargaManual.Agregar(panelAcciones, CargarClientes);
-            CargarClientes();
+            Load += (_, _) => { if (!ModoDiseno.Activo(this)) CargarClientes(); };
             ActualizarBotones();
             PermisosInterfaz.Configurar(this, Modulos.directorio, btnNuevo, btnEditar, btnGuardarCliente, btnDesactivarCliente, btnReactivarCliente);
         }
@@ -198,7 +198,7 @@ namespace Sistema_ERP.Vistas
             if (fila["activo"] is bool activo && activo) { MostrarAviso("El cliente ya está activo."); return; }
 
             string nombre = Convert.ToString(fila["nombre"]) ?? "";
-            var confirmar = MessageBox.Show(this, $"¿Reactivar al cliente \"{nombre}\"?", "Confirmar",
+            var confirmar = MensajesInterfaz.Mostrar(this, $"¿Reactivar al cliente \"{nombre}\"?", "Confirmar",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (confirmar != DialogResult.Yes) return;
 
@@ -235,9 +235,9 @@ namespace Sistema_ERP.Vistas
         }
 
         private void MostrarError(string mensaje) =>
-            MessageBox.Show(this, mensaje, "Clientes", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MensajesInterfaz.Mostrar(this, mensaje, "Clientes", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
         private void MostrarAviso(string mensaje) =>
-            MessageBox.Show(this, mensaje, "Clientes", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MensajesInterfaz.Mostrar(this, mensaje, "Clientes", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 }

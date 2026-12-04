@@ -17,11 +17,11 @@ internal static class DialogosExportacion
             });
             generado = true;
             await Task.Run(() => AuditoriaDatos.RegistrarExportacion("VENTAS", "Venta", venta.ToString(), "Recibo de la factura " + numero + " exportado a PDF."));
-            if (!propietario.IsDisposed) MessageBox.Show(propietario, "Recibo guardado en PDF.", "Exportación", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (!propietario.IsDisposed) MensajesInterfaz.Mostrar(propietario, "Recibo guardado en PDF.", "Exportación", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
-            if (!propietario.IsDisposed) MessageBox.Show(propietario,
+            if (!propietario.IsDisposed) MensajesInterfaz.Mostrar(propietario,
                 generado ? "El PDF se guardó, pero no se pudo registrar la exportación en la bitácora. " + ex.Message : "No se pudo exportar el recibo a PDF. " + ex.Message,
                 "Exportación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }

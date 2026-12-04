@@ -11,6 +11,7 @@ internal static partial class Program
         try
         {
             ProbarLecturaPrecios();
+            ProbarCatalogoPdf();
             ProbarValidacionesAcciones();
             ProbarCodigoBarras();
             ProbarEscaneoCatalogo();
@@ -21,6 +22,7 @@ internal static partial class Program
             ProbarFiltrosFechas();
             ProbarValidacionCeros();
             ProbarValidacionContactos();
+            ProbarValidacionFormularios();
             ProbarLoginFusionado();
             ProbarDesplegableRoles();
             ProbarTemasVisuales();

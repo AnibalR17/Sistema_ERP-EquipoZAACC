@@ -32,7 +32,7 @@ namespace Sistema_ERP
             btnEditar.Click += BtnEditar_Click;
             btnDesactivar.Click += BtnDesactivar_Click;
             btnReactivarProducto.Click += (_, _) => CambiarEstadoProducto(true);
-            btnExportarExcel.Click += async (_, _) => await ExportarCatalogoExcel();
+            btnExportarPdf.Click += async (_, _) => await ExportarCatalogoPdf();
             btnEtiquetas.Click += (_, _) => ImprimirEtiquetas();
             txtEscanearCodigo.KeyDown += (_, e) =>
             {
@@ -71,9 +71,9 @@ namespace Sistema_ERP
             dgvProductos.RowHeadersVisible = false;
 
             dgvProductos.Columns.Clear();
-            dgvProductos.Columns.Add(Columna("codigo_barras", "Codigo", 18));
+            dgvProductos.Columns.Add(Columna("codigo_barras", "Código", 18));
             dgvProductos.Columns.Add(Columna("nombre", "Nombre", 34));
-            dgvProductos.Columns.Add(Columna("categoria", "Categoria", 20));
+            dgvProductos.Columns.Add(Columna("categoria", "Categoría", 20));
             var stock = Columna("stock_actual", "Stock", 10);
             stock.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             dgvProductos.Columns.Add(stock);
@@ -120,7 +120,7 @@ namespace Sistema_ERP
             catch (Exception ex)
             {
                 vistaProductos = null; dgvProductos.DataSource = null; ActualizarAccionesProducto();
-                MessageBox.Show(this, "No se pudo cargar el catalogo de productos.\n" + ex.Message,
+                MensajesInterfaz.Mostrar(this, "No se pudo cargar el catálogo de productos.\n" + ex.Message,
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -132,7 +132,7 @@ namespace Sistema_ERP
             if (vistaProductos is null) return;
 
             BusquedaDatos.Filtrar(vistaProductos, txtBuscar.Text, dgvProductos);
-            btnExportarExcel.Enabled = vistaProductos.Count > 0 && !exportandoCatalogo;
+            btnExportarPdf.Enabled = vistaProductos.Count > 0 && !exportandoCatalogo;
         }
 
         private void BtnNuevoProducto_Click(object? sender, EventArgs e)
@@ -146,8 +146,8 @@ namespace Sistema_ERP
             Producto? producto = ProductoSeleccionado();
             if (producto is null || !producto.Activo)
             {
-                MessageBox.Show(this, "Seleccione un producto activo de la tabla.", "Editar",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MensajesInterfaz.Mostrar(this, "Seleccione un producto activo de la tabla.", "Editar",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -160,7 +160,7 @@ namespace Sistema_ERP
 
         private void ActualizarAccionesProducto()
         {
-            btnExportarExcel.Enabled = vistaProductos?.Count > 0 && !exportandoCatalogo;
+            btnExportarPdf.Enabled = vistaProductos?.Count > 0 && !exportandoCatalogo;
             Producto? producto = ProductoSeleccionado();
             btnEtiquetas.Enabled = producto?.Activo == true;
             btnEditar.Enabled = btnDesactivar.Enabled = producto?.Activo == true;
@@ -177,7 +177,7 @@ namespace Sistema_ERP
                 {
                     dgvProductos.ClearSelection();
                     ActualizarAccionesProducto();
-                    estadoEscaner.Text = "Código no encontrado en el catálogo cargado. Revisa el código o incluye los productos inactivos.";
+                    MensajesInterfaz.Actualizar(estadoEscaner, "Código no encontrado en el catálogo cargado. Revisa el código o incluye los productos inactivos.", error: true);
                     txtEscanearCodigo.SelectAll();
                     return;
                 }
@@ -191,14 +191,14 @@ namespace Sistema_ERP
                     dgvProductos.Rows[0].Selected = true;
                 }
                 ActualizarAccionesProducto();
-                estadoEscaner.Text = $"Producto encontrado: {producto["nombre"]}";
+                MensajesInterfaz.Actualizar(estadoEscaner, $"Producto encontrado: {producto["nombre"]}", exito: true);
                 txtEscanearCodigo.Clear();
             }
             catch (ArgumentException ex)
             {
                 dgvProductos.ClearSelection();
                 ActualizarAccionesProducto();
-                estadoEscaner.Text = ex.Message;
+                MensajesInterfaz.Actualizar(estadoEscaner, ex.Message, error: true);
                 txtEscanearCodigo.SelectAll();
             }
             finally { txtEscanearCodigo.Focus(); }
@@ -215,15 +215,15 @@ namespace Sistema_ERP
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "Etiquetas del producto", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MensajesInterfaz.Mostrar(this, ex.Message, "Etiquetas del producto", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
-        private async Task ExportarCatalogoExcel()
+        private async Task ExportarCatalogoPdf()
         {
             if (exportandoCatalogo || vistaProductos is null || vistaProductos.Count == 0) return;
-            using var guardar = new SaveFileDialog { Filter = "Libro de Excel (*.xlsx)|*.xlsx", DefaultExt = "xlsx", AddExtension = true,
-                FileName = $"Catalogo_productos_{InicioDatos.AhoraHonduras:yyyyMMdd}.xlsx" };
+            using var guardar = new SaveFileDialog { Filter = "Documento PDF (*.pdf)|*.pdf", DefaultExt = "pdf", AddExtension = true,
+                FileName = $"Catalogo_productos_{InicioDatos.AhoraHonduras:yyyyMMdd}.pdf" };
             if (guardar.ShowDialog(FindForm()) != DialogResult.OK) return;
             using var datos = vistaProductos.ToTable(false, "codigo_barras", "nombre", "categoria", "stock_actual", "precio_unitario", "activo", "motivo_desactivacion");
             string alcance = alcanceCatalogo, filtro = txtBuscar.Text.Trim(); bool inactivos = chkProductosInactivos.Checked;
@@ -231,15 +231,15 @@ namespace Sistema_ERP
             bool generado = false; exportandoCatalogo = true; ActualizarAccionesProducto();
             try
             {
-                await Task.Run(() => ExportacionArchivos.CatalogoExcel(datos, guardar.FileName, alcance, filtro, inactivos)); generado = true;
+                await Task.Run(() => ExportacionArchivos.CatalogoPdf(datos, guardar.FileName, alcance, filtro, inactivos)); generado = true;
                 await Task.Run(() => AuditoriaDatos.RegistrarExportacion("PRODUCTOS", "Catalogo", registro,
-                    $"Catálogo exportado a Excel: {datos.Rows.Count} productos. {alcance}. Búsqueda: {filtro}"));
-                if (!IsDisposed) MessageBox.Show(FindForm(), $"Catálogo exportado: {datos.Rows.Count} productos.", "Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    $"Catálogo exportado a PDF: {datos.Rows.Count} productos. {alcance}. Búsqueda: {filtro}"));
+                if (!IsDisposed) MensajesInterfaz.Mostrar(FindForm(), $"Catálogo exportado: {datos.Rows.Count} productos.", "PDF", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                if (!IsDisposed) MessageBox.Show(FindForm(), generado ? "El Excel se guardó, pero no se pudo registrar la exportación en la bitácora. " + ex.Message
-                    : "No se pudo exportar el catálogo. " + ex.Message, "Excel", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (!IsDisposed) MensajesInterfaz.Mostrar(FindForm(), generado ? "El PDF se guardó, pero no se pudo registrar la exportación en la bitácora. " + ex.Message
+                    : "No se pudo exportar el catálogo. " + ex.Message, "PDF", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally { exportandoCatalogo = false; if (!IsDisposed) ActualizarAccionesProducto(); }
         }
@@ -251,7 +251,7 @@ namespace Sistema_ERP
             string motivo = "";
             if (reactivar)
             {
-                if (MessageBox.Show(this, $"¿Reactivar el producto «{producto.Nombre}»?", "Reactivar producto",
+                if (MensajesInterfaz.Mostrar(this, $"¿Reactivar el producto «{producto.Nombre}»?", "Reactivar producto",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2)
                     != DialogResult.Yes) return;
             }
@@ -267,18 +267,18 @@ namespace Sistema_ERP
                 bool cambiado = reactivar ? ProductoDatos.Reactivar(producto.IdProducto)
                     : ProductoDatos.Desactivar(producto.IdProducto, motivo);
                 CargarProductos();
-                MessageBox.Show(this, cambiado
+                MensajesInterfaz.Mostrar(this, cambiado
                     ? (reactivar ? "Producto reactivado correctamente." : "Producto desactivado correctamente.")
                     : "El producto ya cambió de estado o no está disponible.",
                     "Productos", MessageBoxButtons.OK, cambiado ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
             }
             catch (InvalidOperationException ex)
             {
-                MessageBox.Show(this, ex.Message, "Productos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MensajesInterfaz.Mostrar(this, ex.Message, "Productos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception)
             {
-                MessageBox.Show(this, "No se pudo cambiar el estado del producto.", "Error",
+                MensajesInterfaz.Mostrar(this, "No se pudo cambiar el estado del producto.", "Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally

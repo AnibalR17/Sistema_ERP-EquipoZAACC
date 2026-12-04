@@ -128,7 +128,8 @@ internal static partial class Program
                 Bombear(Task.WhenAll(anterior, ultima));
                 Comprobar(tabla.Rows.Count == 0, "Una respuesta anterior no sobrescribe la última consulta");
                 typeof(Pagina_Central).GetMethod("AbrirModuloBusqueda", instancia)!.Invoke(principal, [todos.First(r => Tipo(r) == "Producto")]);
-                Comprobar(principal.ActiveMdiChild?.Text == "Catalogo", "Se puede abrir el módulo del resultado");
+                Comprobar(principal.ActiveMdiChild?.Text == "Catálogo"
+                    && principal.ActiveMdiChild.Controls.OfType<Catalogo_Productos>().Any(), "Se puede abrir el módulo del resultado");
                 Comprobar(principal.Controls.Find("searchBox", true).Single().Visible, "La barra permanece disponible al navegar por MDI");
                 var tecla = typeof(Pagina_Central).GetMethod("ProcessCmdKey", instancia)!;
                 Comprobar((bool)tecla.Invoke(principal, [new Message(), Keys.Control | Keys.K])!, "Ctrl+K activa el buscador");

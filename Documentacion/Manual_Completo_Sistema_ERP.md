@@ -407,7 +407,7 @@ CargaMasivaPlantilla incorpora un Excel como recurso y genera otro con hojas Pro
 
 Datos/Plantillas contiene la plantilla general y el ejemplo de papelería. Precios y cantidades son de ejemplo; categoría y RTN deben corresponder a la base elegida. No debe suponerse que los catálogos de otra instalación coinciden.
 
-Exportar a Excel desde Catálogo conserva búsqueda, tienda e inclusión de inactivos. Incluye código, nombre, categoría, stock físico, precio base, estado y motivo. Una segunda hoja describe filtros y fecha de Honduras. No exporta toda la base automáticamente.
+Exportar PDF desde Catálogo conserva búsqueda, tienda e inclusión de inactivos. El reporte presenta el logo y los datos generales al principio, seguidos de código, nombre, categoría, stock físico, precio base, estado y motivo. Los listados extensos repiten los encabezados y numeran las páginas. Para importar productos nuevos se utiliza la plantilla Excel de Carga masiva.
 
 Excel y PDF se escriben en un temporal junto al destino y se mueven cuando terminan. Si falla generar, se intenta conservar el archivo previo. La bitácora se registra aparte: si el archivo existe pero falla SQL, la interfaz informa ambas circunstancias.
 
@@ -8473,11 +8473,11 @@ Las compras exigen COMPRAS.CONSULTAR para leer y COMPRAS.GESTIONAR para modifica
 
 ### Exportar catálogo y recibos
 
-#### Catálogo en Excel
+#### Catálogo en PDF
 
-En **Catálogo → Productos → Exportar a Excel**, elegir dónde guardar el `.xlsx`. Se exportan las filas del catálogo cargado, respetando la búsqueda, la tienda de la cabecera y Mostrar también productos inactivos. La exportación usa una copia de esa vista, de modo que cambiar el filtro mientras se escribe el archivo no cambia sus datos.
+En **Catálogo → Productos → Exportar PDF**, elegir dónde guardar el `.pdf`. Se exportan las filas del catálogo cargado, respetando la búsqueda, la tienda de la cabecera y Mostrar también productos inactivos. La exportación usa una copia de esa vista, de modo que cambiar el filtro mientras se escribe el archivo no cambia sus datos.
 
-La hoja Catalogo contiene Código, Nombre, Categoría, Stock, Precio base (L), Estado y Motivo de desactivación. Los códigos se guardan como texto para conservar ceros iniciales; el stock y precio son números. Incluye filtros de Excel y encabezados inmovilizados. La hoja Información indica el alcance, búsqueda, inclusión de inactivos, cantidad de productos y fecha de generación en Honduras. El precio exportado es el precio base antes del ISV, igual que en el catálogo.
+El reporte PDF contiene el logo de Albor y, al principio, el alcance, búsqueda, inclusión de inactivos, cantidad de productos y fecha de generación en Honduras. Debajo presenta código, descripción, categoría, stock, precio base en lempiras, estado y motivo de desactivación. Conserva los ceros iniciales y los acentos. Los catálogos extensos repiten encabezados y muestran Página N de M. El precio es el precio base antes del ISV.
 
 El botón se habilita cuando hay filas para exportar. Si falla la carga del catálogo se retiran los datos anteriores para no exportar otra tienda con un encabezado incorrecto. La plantilla de carga masiva conserva su opción de descarga y vista de ejemplo.
 
@@ -8502,8 +8502,8 @@ Después de guardar, la aplicación registra EXPORTAR en la bitácora con el usu
 
 Se amplió la prueba `Pruebas/FlujoVentas.Integracion` usando una base temporal aislada. Se verificó:
 
-- El Excel contiene únicamente la vista filtrada y mantiene código textual, precio y stock numéricos y metadatos de tienda.
-- Un archivo Excel bloqueado no se reemplaza parcialmente.
+- El catálogo PDF contiene únicamente la vista filtrada y conserva códigos, precios, stock y metadatos de tienda, con la información general al principio.
+- Un archivo PDF bloqueado no se reemplaza parcialmente.
 - Una venta real se exporta a PDF y se lee de nuevo con PdfPig, comprobando RTN, CAI, ISV, identificador, subtotal, total, cambio y texto acentuado.
 - Un recibo extenso se reparte en varias páginas, conserva el final y los caracteres de palabras muy largas y mantiene el texto dentro del ancho de página.
 - Se registran ambas exportaciones con el usuario responsable.

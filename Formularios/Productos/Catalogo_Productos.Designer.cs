@@ -151,7 +151,7 @@
             salesButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             salesButton.Size = new System.Drawing.Size(236, 40);
             salesButton.TabIndex = 3;
-            salesButton.Text = "Punto de Venta";
+            salesButton.Text = "Punto de venta";
             salesButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             salesButton.UseVisualStyleBackColor = false;
             // 
@@ -163,7 +163,7 @@
             adminLabel.Name = "adminLabel";
             adminLabel.Size = new System.Drawing.Size(220, 28);
             adminLabel.TabIndex = 4;
-            adminLabel.Text = "Administracion";
+            adminLabel.Text = "Administración";
             adminLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // inventoryButton
@@ -194,7 +194,7 @@
             transferButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             transferButton.Size = new System.Drawing.Size(236, 40);
             transferButton.TabIndex = 6;
-            transferButton.Text = "Traspaso entre Tiendas";
+            transferButton.Text = "Traspaso entre tiendas";
             transferButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             transferButton.UseVisualStyleBackColor = false;
             // 
@@ -210,7 +210,7 @@
             validationButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             validationButton.Size = new System.Drawing.Size(236, 40);
             validationButton.TabIndex = 7;
-            validationButton.Text = "Validacion traspaso";
+            validationButton.Text = "Validación de traspasos";
             validationButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             validationButton.UseVisualStyleBackColor = false;
             // 
@@ -242,7 +242,7 @@
             catalogButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             catalogButton.Size = new System.Drawing.Size(236, 40);
             catalogButton.TabIndex = 9;
-            catalogButton.Text = "Catalogo de productos";
+            catalogButton.Text = "Catálogo de productos";
             catalogButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             catalogButton.UseVisualStyleBackColor = false;
             // 
@@ -290,7 +290,7 @@
             settingsButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             settingsButton.Size = new System.Drawing.Size(236, 40);
             settingsButton.TabIndex = 12;
-            settingsButton.Text = "Configuracion y auditoria";
+            settingsButton.Text = "Configuración y auditoría";
             settingsButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             settingsButton.UseVisualStyleBackColor = false;
             // 
@@ -332,7 +332,7 @@
             logoutButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             logoutButton.Size = new System.Drawing.Size(216, 38);
             logoutButton.TabIndex = 16;
-            logoutButton.Text = "Cerrar sesion";
+            logoutButton.Text = "Cerrar sesión";
             logoutButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             logoutButton.UseVisualStyleBackColor = false;
             // 
@@ -421,7 +421,7 @@
             titleLabel.Name = "titleLabel";
             titleLabel.Size = new System.Drawing.Size(516, 72);
             titleLabel.TabIndex = 1;
-            titleLabel.Text = "Catalogo de productos";
+            titleLabel.Text = "Catálogo de productos";
             titleLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // subtitleLabel
@@ -433,7 +433,7 @@
             subtitleLabel.Name = "subtitleLabel";
             subtitleLabel.Size = new System.Drawing.Size(331, 28);
             subtitleLabel.TabIndex = 2;
-            subtitleLabel.Text = "Producto, Categorias y Proveedores.";
+            subtitleLabel.Text = "Productos, categorías y proveedores.";
             subtitleLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // label1
@@ -445,7 +445,7 @@
             label1.Name = "label1";
             label1.Size = new System.Drawing.Size(776, 28);
             label1.TabIndex = 3;
-            label1.Text = "ℹ El stock actual es solo lectura: Cambia unicamente con moviminentos de inventario.";
+            label1.Text = "ℹ El stock actual es de solo lectura: cambia únicamente con movimientos de inventario.";
             label1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // btnNuevoProducto
@@ -456,7 +456,7 @@
             btnNuevoProducto.Name = "btnNuevoProducto";
             btnNuevoProducto.Size = new System.Drawing.Size(153, 56);
             btnNuevoProducto.TabIndex = 4;
-            btnNuevoProducto.Text = "+ Nuevo Producto";
+            btnNuevoProducto.Text = "+ Nuevo producto";
             btnNuevoProducto.UseVisualStyleBackColor = false;
             // 
             // txtBuscar
@@ -481,7 +481,7 @@
             // 
             // Column1
             // 
-            column1.HeaderText = "Codigo";
+            column1.HeaderText = "Código";
             column1.MinimumWidth = 6;
             column1.Name = "Column1";
             column1.Width = 125;
@@ -545,7 +545,7 @@
             button2.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             button2.Size = new System.Drawing.Size(216, 38);
             button2.TabIndex = 19;
-            button2.Text = "Cerrar sesion";
+            button2.Text = "Cerrar sesión";
             button2.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             button2.UseVisualStyleBackColor = false;
             // 

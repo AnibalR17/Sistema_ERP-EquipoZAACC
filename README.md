@@ -2,6 +2,14 @@
 
 Gestión de ventas, compras e inventario.
 
+## Versión 1.3.0.0
+
+- Corrige la ortografía de formularios, etiquetas y mensajes.
+- Rechaza traspasos con cantidades cero, negativas o superiores al saldo disponible en la tienda de origen, considerando las reservas y comprobando el inventario al guardar y editar.
+- Valida celdas vacías antes de convertirlas a números y presenta los errores en rojo con señal sonora y recuperación del aviso al corregir el dato.
+- Exporta el catálogo a PDF con logo, información general al principio, tabla de productos y páginas numeradas.
+- El instalador **Albor_Setup_1.3.0.0.exe** incluye los cambios actuales y .NET 10 para Windows x64; conserva la identidad para actualizar versiones anteriores. Descarga en [GitHub Releases](https://github.com/AnibalR17/Sistema_ERP-EquipoZAACC/releases/tag/v1.3.0.0). La construcción local se guarda en `Instalador/salida/`.
+
 ## Versión 1.2.2
 
 - Integra la rama `procedimientos` y agrupa las validaciones en nueve archivos por dominio funcional.
@@ -161,6 +169,8 @@ Al iniciar, el programa prepara el esquema y los triggers faltantes en una base 
 Aplicacion de escritorio desarrollada con C# y Windows Forms sobre .NET 10 para Windows.
 
 ## Pruebas
+
+`dotnet run --project Pruebas/FlujoVentas.Integracion -c Release -- --validaciones-formularios` comprueba campos obligatorios, ceros, contactos, celdas vacías, cantidades y avisos de error en rojo con señal sonora. `--validacion-traspasos-bd` prueba disponibilidad, reservas, edición, rollback y flujo de traspasos en una base temporal de SQL Server. Ambas comprobaciones también se incluyen en las suites generales. Consultar [matriz, comandos y resultados de validación](Datos/ValidacionFormularios-verificacion.md).
 
 `dotnet run --project Pruebas/FlujoVentas.Integracion -- --graficos-r` comprueba el login integrado sin SQL, ejecuta R con los CSV incluidos y verifica ambos PNG en el perfil del usuario, además de la cancelación sin sobrescribir resultados. Requiere R y sus paquetes instalados.
 
@@ -406,7 +416,7 @@ Ventas incluye **RTN del cliente (opcional)**, guardado por factura para imprimi
 
 El ISV se suma al precio base: 15 % por defecto, con opciones de 18 % y exento por producto en ventas. Pantalla, recibo, historial, apartados y devoluciones usan los importes con impuesto. El CAI se guarda por tienda en **Configuración y auditoría → Facturación / CAI** y se conserva en cada nueva factura. Para bases existentes, aplicar [Datos/Migraciones/004_isv_cai.sql](Datos/Migraciones/004_isv_cai.sql). [Detalle y verificaciones de ISV y CAI](Datos/ISV-CAI-verificacion.md).
 
-**Catalogo → Exportar a Excel** guarda los productos de la vista actual, con sus filtros y tienda. Los recibos de venta incluyen **Guardar PDF**, disponible tambien desde la ultima venta, el historial y las entregas de apartados. Las exportaciones se registran en bitacora. [Uso y pruebas de exportaciones](Datos/Exportaciones-verificacion.md).
+**Catálogo → Exportar PDF** guarda un reporte con logo, información general al principio y el listado de productos de la vista actual, respetando sus filtros y tienda. Si el catálogo es extenso, repite encabezados y numera las páginas. Para importar productos nuevos se utiliza la plantilla de Excel de Carga masiva. Los recibos de venta incluyen **Guardar PDF**, disponible también desde la última venta, el historial y las entregas de apartados. Las exportaciones se registran en bitácora. [Uso y pruebas de exportaciones](Datos/Exportaciones-verificacion.md).
 
 ## Apartados, devoluciones y carga masiva
 

@@ -54,7 +54,7 @@ public partial class Pagina_Central
                 repetirConsultaInicio = false;
                 int? tienda = IdTiendaSeleccionada;
                 DateTime hoy = InicioDatos.AhoraHonduras.Date;
-                infoLabel.Text = "Actualizando ventas y compras…";
+                MensajesInterfaz.Actualizar(infoLabel, "Actualizando ventas y compras…");
                 try
                 {
                     var resumen = await Task.Run(() => InicioDatos.Obtener(tienda, hoy));
@@ -69,14 +69,14 @@ public partial class Pagina_Central
                     cardValue2.Text = resumen.TraspasosPendientes.ToString("N0");
                     cardValue3.Text = resumen.AlertasStock.ToString("N0");
                     string alcance = tienda.HasValue ? selectorTienda.Text : "Todas las tiendas";
-                    infoLabel.ForeColor = ProductoEstilo.TextoSecundario;
-                    infoLabel.Text = $"{alcance} · Confirmadas · {hoy:dd/MM/yyyy} (Honduras) · Actualizado {InicioDatos.AhoraHonduras:HH:mm:ss}";
+                    MensajesInterfaz.Actualizar(infoLabel, $"{alcance} · Confirmadas · {hoy:dd/MM/yyyy} (Honduras) · Actualizado {InicioDatos.AhoraHonduras:HH:mm:ss}");
                     chartPanel.Invalidate();
                 }
                 catch (Exception ex)
                 {
                     if (IsDisposed || Disposing) return;
                     MostrarInicioSinDatos("No se pudo cargar el resumen. Usa Reiniciar para reintentar. " + ex.Message);
+                    MensajesInterfaz.Actualizar(infoLabel, infoLabel.Text, error: true);
                 }
             } while (repetirConsultaInicio && ActiveMdiChild == inicio);
         }
@@ -92,7 +92,7 @@ public partial class Pagina_Central
         foreach (var etiqueta in new[] { cardValue0, cardValue1, cardValue2, cardValue3 }) etiqueta.Text = "—";
         cardDetail0.Text = cardDetail1.Text = "Sin datos cargados";
         diasInicio = [];
-        infoLabel.Text = mensaje;
+        MensajesInterfaz.Actualizar(infoLabel, mensaje);
         chartPanel.Invalidate();
     }
 

@@ -41,9 +41,9 @@ public sealed partial class ConfiguracionAuditoria
             {
                 int tienda = GuardarCaiValidacion.Tienda(tiendaCai.SelectedValue as int?);
                 ConfiguracionFacturacionDatos.Guardar(tienda, valorCai.Text, versionCai);
-                CargarCai(); mensajeCai.ForeColor = ProductoEstilo.Exito; mensajeCai.Text = "CAI guardado para las nuevas facturas de esta tienda."; ReiniciarAuditoria();
+                CargarCai(); MensajesInterfaz.Actualizar(mensajeCai, "CAI guardado para las nuevas facturas de esta tienda.", exito: true); ReiniciarAuditoria();
             }
-            catch (Exception ex) { mensajeCai.ForeColor = ProductoEstilo.Error; mensajeCai.Text = ex.Message; }
+            catch (Exception ex) { MensajesInterfaz.Actualizar(mensajeCai, ex.Message, error: true); }
             finally { guardarCai.Enabled = true; }
         };
         tabs.SelectedIndexChanged += (_, _) => { if (tabs.SelectedTab == tabFiscal) CargarTiendasCai(); else if (tabs.SelectedTab == tabAuditoria) ReiniciarAuditoria(); };
@@ -61,19 +61,19 @@ public sealed partial class ConfiguracionAuditoria
             if (seleccion is int id && tiendas.AsEnumerable().Any(t => t.Field<int>("id_tienda") == id)) tiendaCai.SelectedValue = id;
             CargarCai();
         }
-        catch (Exception ex) { tiendaCai.DataSource = null; valorCai.Clear(); mensajeCai.ForeColor = ProductoEstilo.Error; mensajeCai.Text = ex.Message; }
+        catch (Exception ex) { tiendaCai.DataSource = null; valorCai.Clear(); MensajesInterfaz.Actualizar(mensajeCai, ex.Message, error: true); }
     }
 
     private void CargarCai()
     {
-        versionCai = null; valorCai.Clear(); mensajeCai.Text = "";
+        versionCai = null; valorCai.Clear(); MensajesInterfaz.Actualizar(mensajeCai, "");
         if (tiendaCai.SelectedValue is not int id || ModoDiseno.Activo(this)) return;
         try
         {
             var datos = ConfiguracionFacturacionDatos.Obtener(id);
             if (datos.Rows.Count == 1) { valorCai.Text = Convert.ToString(datos.Rows[0]["cai"]); versionCai = (byte[])datos.Rows[0]["version_fila"]; }
-            mensajeCai.Text = valorCai.Text.Length == 0 ? "No hay CAI configurado para esta tienda." : "CAI actual cargado.";
+            MensajesInterfaz.Actualizar(mensajeCai, valorCai.Text.Length == 0 ? "No hay CAI configurado para esta tienda." : "CAI actual cargado.");
         }
-        catch (Exception ex) { mensajeCai.ForeColor = ProductoEstilo.Error; mensajeCai.Text = ex.Message; }
+        catch (Exception ex) { MensajesInterfaz.Actualizar(mensajeCai, ex.Message, error: true); }
     }
 }

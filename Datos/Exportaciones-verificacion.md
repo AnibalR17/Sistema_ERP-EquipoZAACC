@@ -1,12 +1,14 @@
 # Exportar catálogo y recibos
 
-## Catálogo en Excel
+## Catálogo en PDF
 
-En **Catálogo → Productos → Exportar a Excel**, elegir dónde guardar el `.xlsx`. Se exportan las filas del catálogo cargado, respetando la búsqueda, la tienda de la cabecera y Mostrar también productos inactivos. La exportación usa una copia de esa vista, de modo que cambiar el filtro mientras se escribe el archivo no cambia sus datos.
+En **Catálogo → Productos → Exportar PDF**, elegir dónde guardar el `.pdf`. Se exportan las filas del catálogo cargado, respetando la búsqueda, la tienda de la cabecera y Mostrar también productos inactivos. La exportación usa una copia de esa vista, de modo que cambiar el filtro mientras se escribe el archivo no cambia sus datos.
 
-La hoja Catalogo contiene Código, Nombre, Categoría, Stock, Precio base (L), Estado y Motivo de desactivación. Los códigos se guardan como texto para conservar ceros iniciales; el stock y precio son números. Incluye filtros de Excel y encabezados inmovilizados. La hoja Información indica el alcance, búsqueda, inclusión de inactivos, cantidad de productos y fecha de generación en Honduras. El precio exportado es el precio base antes del ISV, igual que en el catálogo.
+El reporte A4 tiene el símbolo de Albor, título centrado y separadores horizontales, siguiendo el formato de catálogo de referencia. La información general aparece al principio: tienda, búsqueda, inclusión de inactivos, cantidad de productos, fecha de Honduras y significado del precio y del stock. Debajo se muestran Producto (código), Descripción (nombre), Categoría, Stock, Precio base (L), Estado y Motivo de desactivación.
 
-El botón se habilita cuando hay filas para exportar. Si falla la carga del catálogo se retiran los datos anteriores para no exportar otra tienda con un encabezado incorrecto. La plantilla de carga masiva conserva su opción de descarga y vista de ejemplo.
+Los códigos conservan sus ceros iniciales y los importes muestran dos decimales. Los textos largos se ajustan dentro de sus columnas; el precio es el precio base antes del ISV. La información y los productos comparten un mismo reporte, sin una hoja informativa separada. Cuando el listado necesita varias páginas, repite los encabezados y muestra «Página N de M».
+
+El botón se habilita cuando hay filas para exportar. Si falla la carga del catálogo se retiran los datos anteriores para no exportar otra tienda con un encabezado incorrecto. Para registrar productos nuevos se utiliza **Carga masiva → Descargar plantilla** en Excel; el PDF es un reporte de consulta y la importación sigue rechazando productos ya existentes.
 
 ## Recibo de venta en PDF
 
@@ -29,11 +31,13 @@ Después de guardar, la aplicación registra EXPORTAR en la bitácora con el usu
 
 Se amplió la prueba `Pruebas/FlujoVentas.Integracion` usando una base temporal aislada. Se verificó:
 
-- El Excel contiene únicamente la vista filtrada y mantiene código textual, precio y stock numéricos y metadatos de tienda.
-- Un archivo Excel bloqueado no se reemplaza parcialmente.
+- El catálogo PDF contiene únicamente la vista filtrada y conserva los ceros iniciales, precio, stock y metadatos de tienda, con la información general antes del listado.
+- Un catálogo PDF bloqueado no se reemplaza parcialmente y conserva el archivo anterior.
 - Una venta real se exporta a PDF y se lee de nuevo con PdfPig, comprobando RTN, CAI, ISV, identificador, subtotal, total, cambio y texto acentuado.
 - Un recibo extenso se reparte en varias páginas, conserva el final y los caracteres de palabras muy largas y mantiene el texto dentro del ancho de página.
 - Se registran ambas exportaciones con el usuario responsable.
 - Continúan pasando los flujos de facturación, apartados, devoluciones, RTN, ISV, CAI y carga masiva.
 
 La base temporal y archivos de prueba se eliminan al terminar. Compilación sin errores ni advertencias. No se guardaron ventas de prueba en la base de uso.
+
+`dotnet run --project Pruebas/FlujoVentas.Integracion -c Release -- --catalogo-pdf` comprueba el diseño y contenido sin SQL, incluidos 100 productos con acentos, motivos extensos, encabezados repetidos, numeración y márgenes. `--muestra` conserva un ejemplo con datos ficticios en `output/pdf/Catalogo_productos_ejemplo.pdf` para inspeccionar el formato. El reporte corto se revisó visualmente tras renderizarlo; también se revisaron el inicio y el final del catálogo extenso.

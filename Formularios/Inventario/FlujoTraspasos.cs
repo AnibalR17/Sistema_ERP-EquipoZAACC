@@ -117,7 +117,7 @@ namespace Sistema_ERP
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Traspasos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MensajesInterfaz.Mostrar(ex.Message, "Traspasos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 

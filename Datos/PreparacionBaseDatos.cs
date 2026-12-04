@@ -12,7 +12,7 @@ internal static class PreparacionBaseDatos
     private const string recursoPasskeys = "Sistema_ERP.Setup.Passkeys.sql";
     private const string recursoCatalogos = "Sistema_ERP.Setup.Catalogos.sql";
     private const string recursoOperaciones = "Sistema_ERP.Setup.Operaciones.sql";
-    private const string versionProcedimientos = "20261130.1";
+    private const string versionProcedimientos = "20261203.1";
 
     internal static bool Asegurar(Action<string> informar)
     {

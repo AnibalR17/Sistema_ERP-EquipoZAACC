@@ -171,7 +171,7 @@ namespace Sistema_ERP.Vistas
                 {
                     if (!ProveedorDatos.Editar(proveedor))
                     {
-                        MessageBox.Show(this, "El proveedor ya no está disponible para actualizar.", "Proveedores",
+                        MensajesInterfaz.Mostrar(this, "El proveedor ya no está disponible para actualizar.", "Proveedores",
                             MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         CargarDatos();
                         return;
@@ -181,7 +181,7 @@ namespace Sistema_ERP.Vistas
                 {
                     ProveedorDatos.Agregar(proveedor);
                 }
-                MessageBox.Show(this, actualizar ? "Proveedor actualizado correctamente." : "Proveedor guardado correctamente.",
+                MensajesInterfaz.Mostrar(this, actualizar ? "Proveedor actualizado correctamente." : "Proveedor guardado correctamente.",
                     "Proveedores", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtBuscar.Clear();
                 CargarDatos();
@@ -192,12 +192,12 @@ namespace Sistema_ERP.Vistas
             }
             catch (ErrorCampoValidacion ex)
             {
-                MessageBox.Show(this, ex.Message, "Proveedores", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MensajesInterfaz.Mostrar(this, ex.Message, "Proveedores", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtRtnProveedor.Focus();
             }
             catch (ArgumentException ex)
             {
-                MessageBox.Show(this, ex.Message, "Proveedores", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MensajesInterfaz.Mostrar(this, ex.Message, "Proveedores", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
@@ -226,7 +226,7 @@ namespace Sistema_ERP.Vistas
             string motivo = "";
             if (reactivar)
             {
-                if (MessageBox.Show(this, $"¿Reactivar el proveedor «{nombre}»?", "Reactivar proveedor",
+                if (MensajesInterfaz.Mostrar(this, $"¿Reactivar el proveedor «{nombre}»?", "Reactivar proveedor",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2)
                     != DialogResult.Yes) return;
             }
@@ -241,7 +241,7 @@ namespace Sistema_ERP.Vistas
             {
                 bool cambiado = reactivar ? ProveedorDatos.Reactivar(id) : ProveedorDatos.Desactivar(id, motivo);
                 CargarDatos();
-                MessageBox.Show(this, cambiado
+                MensajesInterfaz.Mostrar(this, cambiado
                     ? (reactivar ? "Proveedor reactivado correctamente." : "Proveedor desactivado correctamente.")
                     : "El proveedor ya cambió de estado o no está disponible.",
                     "Proveedores", MessageBoxButtons.OK, cambiado ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
@@ -258,7 +258,7 @@ namespace Sistema_ERP.Vistas
 
         private void MostrarRtnDuplicado()
         {
-            MessageBox.Show(this, "Ya existe un proveedor con ese RTN.", "Proveedores",
+            MensajesInterfaz.Mostrar(this, "Ya existe un proveedor con ese RTN.", "Proveedores",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtRtnProveedor.Focus();
         }
@@ -266,7 +266,7 @@ namespace Sistema_ERP.Vistas
         private void MostrarErrorProveedor(string accion, Exception ex)
         {
             string detalle = ex is SqlException sql ? $"Código SQL: {sql.Number}." : ex.Message;
-            MessageBox.Show(this, $"No se pudo {accion}. {detalle}", "Proveedores",
+            MensajesInterfaz.Mostrar(this, $"No se pudo {accion}. {detalle}", "Proveedores",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 

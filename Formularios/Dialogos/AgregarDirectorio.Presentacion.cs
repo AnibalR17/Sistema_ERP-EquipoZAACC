@@ -6,7 +6,7 @@ namespace Sistema_ERP
         {
             Text = tipo switch { TipoDirectorio.Clientes => "Agregar cliente", TipoDirectorio.Proveedores => "Agregar proveedor", _ => "Agregar empleado" };
             lblNombre.Text = tipo == TipoDirectorio.Proveedores ? "Empresa *" : "Nombre *";
-            lblIdentificador.Text = tipo switch { TipoDirectorio.Clientes => "Documento fiscal", TipoDirectorio.Proveedores => "RTN", _ => "Codigo *" };
+            lblIdentificador.Text = tipo switch { TipoDirectorio.Clientes => "Documento fiscal", TipoDirectorio.Proveedores => "RTN", _ => "Código *" };
             if (tipo == TipoDirectorio.Empleados)
             {
                 campos.Controls.Remove(direccion); lblDireccion.Text = "Tienda *";

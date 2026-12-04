@@ -1719,8 +1719,20 @@ AS
 BEGIN
     SET NOCOUNT ON;
     IF NOT EXISTS(SELECT 1 FROM dbo.Producto WITH(HOLDLOCK) WHERE id_producto=@producto AND activo=1)
-                    THROW 50002, 'El producto ya no está activo.', 1;
-                    INSERT dbo.DetalleTraspaso(id_traspaso,id_producto,cantidad,precio_referencia) VALUES(@id,@producto,@cantidad,@precio)
+        THROW 50002, 'El producto ya no está activo.', 1;
+    IF @cantidad IS NULL OR @cantidad <= 0
+        THROW 50003, 'La cantidad del traspaso debe ser un entero mayor que cero.', 1;
+    DECLARE @disponible int;
+    SELECT @disponible = ISNULL(i.existencia - i.reservado, 0)
+    FROM dbo.Traspaso t WITH(UPDLOCK,HOLDLOCK)
+    LEFT JOIN dbo.InventarioTienda i WITH(UPDLOCK,HOLDLOCK)
+        ON i.id_tienda=t.id_tienda_origen AND i.id_producto=@producto
+    WHERE t.id_traspaso=@id AND t.estado='PENDIENTE';
+    IF @disponible IS NULL
+        THROW 50003, 'La solicitud ya no está pendiente. Actualiza la lista.', 1;
+    IF @cantidad > @disponible
+        THROW 50003, 'No hay existencias disponibles suficientes en la tienda de origen. Actualiza el inventario y revisa la cantidad.', 1;
+    INSERT dbo.DetalleTraspaso(id_traspaso,id_producto,cantidad,precio_referencia) VALUES(@id,@producto,@cantidad,@precio)
 END;
 GO
 
@@ -2758,7 +2770,7 @@ CREATE OR ALTER PROCEDURE dbo.usp_Sistema_VersionProcedimientos
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT N'20261130.1';
+    SELECT N'20261203.1';
 END;
 GO
 CREATE OR ALTER PROCEDURE dbo.usp_Venta_ClientesActivos AS

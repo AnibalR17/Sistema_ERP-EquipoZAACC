@@ -79,7 +79,7 @@ namespace Sistema_ERP
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo abrir Notificaciones. " + ex.Message,
+                MensajesInterfaz.Mostrar(this, "No se pudo abrir Notificaciones. " + ex.Message,
                     "Notificaciones", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { notificacionesAbiertas = false; }

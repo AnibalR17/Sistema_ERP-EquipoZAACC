@@ -41,6 +41,36 @@ internal static class GuardarTraspasoValidacion
         if (!activo) throw new ArgumentException("Seleccione un usuario activo.");
     }
     internal static bool FilaVacia(DataRow fila) => fila.Table.Columns.Cast<DataColumn>().All(c => fila.IsNull(c) || fila[c] is string texto && string.IsNullOrWhiteSpace(texto));
+    internal static LineaTraspaso[] Captura(DataTable datos, DataTable productos)
+    {
+        var lineas = new List<LineaTraspaso>();
+        int numero = 0;
+        foreach (DataRow fila in datos.Rows)
+        {
+            if (fila.RowState == DataRowState.Deleted || FilaVacia(fila)) continue;
+            numero++;
+            if (fila["id_producto"] is not int producto || producto <= 0)
+                throw new ArgumentException($"Fila {numero}: selecciona un producto.");
+            if (fila["cantidad"] is not int cantidad || cantidad <= 0)
+                throw new ArgumentException($"Fila {numero}: la cantidad debe ser un número entero mayor que cero.");
+            if (fila["precio_referencia"] is not decimal precio)
+                throw new ArgumentException($"Fila {numero}: indica un precio de referencia numérico, igual o mayor que cero.");
+            ValidacionDatos.Importe(precio, $"El precio de referencia de la fila {numero}", permitirCero: true);
+            var disponible = productos.AsEnumerable().FirstOrDefault(p => p.Field<int>("id_producto") == producto);
+            Disponibilidad(cantidad, disponible?.Field<int?>("disponible") ?? 0,
+                Convert.ToString(disponible?["nombre"]) ?? $"producto de la fila {numero}");
+            lineas.Add(new(producto, cantidad, precio));
+        }
+        return lineas.ToArray();
+    }
+
+    internal static void Disponibilidad(int cantidad, int disponible, string producto)
+    {
+        if (disponible <= 0)
+            throw new ArgumentException($"No hay existencias disponibles de «{producto}» en la tienda de origen.");
+        if (cantidad > disponible)
+            throw new ArgumentException($"La cantidad de «{producto}» supera las existencias disponibles en origen ({disponible} unidades).");
+    }
     internal static void Validar(int origen, int destino, string observaciones, IReadOnlyCollection<LineaTraspaso> lineas)
     {
         if (!ValidacionDatos.IdValido(origen) || !ValidacionDatos.IdValido(destino) || origen == destino)

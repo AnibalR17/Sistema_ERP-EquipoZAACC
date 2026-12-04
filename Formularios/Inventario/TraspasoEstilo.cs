@@ -100,6 +100,8 @@ namespace Sistema_ERP
                         "cantidad" => "Cantidad",
                         "precio_referencia" => "Precio de referencia",
                         "fecha" => "Fecha",
+                        "FechaUTC" => "Fecha UTC",
+                        "ReversoDe" => "Reverso de",
                         "estado_anterior" => "Estado anterior",
                         "estado_nuevo" => "Nuevo estado",
                         "motivo" => "Motivo",

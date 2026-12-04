@@ -432,7 +432,7 @@ namespace Sistema_ERP
             tabla.Columns.Add(tablaColumna1);
             tablaColumna2.Name = "Telefono";
             tablaColumna2.DataPropertyName = "Telefono";
-            tablaColumna2.HeaderText = "Tel\u00c3\u00a9fono";
+            tablaColumna2.HeaderText = "Tel\u00e9fono";
             tablaColumna2.MinimumWidth = 90;
             tablaColumna2.FillWeight = 100F;
             tablaColumna2.Visible = true;
@@ -446,7 +446,7 @@ namespace Sistema_ERP
             tabla.Columns.Add(tablaColumna3);
             tablaColumna4.Name = "Direccion";
             tablaColumna4.DataPropertyName = "Direccion";
-            tablaColumna4.HeaderText = "Direcci\u00c3\u00b3n";
+            tablaColumna4.HeaderText = "Direcci\u00f3n";
             tablaColumna4.MinimumWidth = 90;
             tablaColumna4.FillWeight = 100F;
             tablaColumna4.Visible = true;
@@ -460,7 +460,7 @@ namespace Sistema_ERP
             tabla.Columns.Add(tablaColumna5);
             tablaColumna6.Name = "motivo_desactivacion";
             tablaColumna6.DataPropertyName = "motivo_desactivacion";
-            tablaColumna6.HeaderText = "Motivo de desactivaci\u00c3\u00b3n";
+            tablaColumna6.HeaderText = "Motivo de desactivaci\u00f3n";
             tablaColumna6.MinimumWidth = 90;
             tablaColumna6.FillWeight = 100F;
             tablaColumna6.Visible = true;
@@ -542,7 +542,7 @@ namespace Sistema_ERP
             inactivos.FlatStyle = System.Windows.Forms.FlatStyle.Standard;
             inactivos.UseVisualStyleBackColor = false;
             inactivos.Name = "mostrarDirectorioInactivos";
-            inactivos.Text = "Mostrar tambi\u00C3\u00A9n clientes inactivos";
+            inactivos.Text = "Mostrar tambi\u00E9n clientes inactivos";
             inactivos.Location = new System.Drawing.Point(2, 399);
             inactivos.Size = new System.Drawing.Size(267, 26);
             inactivos.Dock = System.Windows.Forms.DockStyle.None;
@@ -804,7 +804,7 @@ namespace Sistema_ERP
             // lblTelefono
             lblTelefono.FlatStyle = System.Windows.Forms.FlatStyle.Standard;
             lblTelefono.Name = "lblTelefono";
-            lblTelefono.Text = "Tel\u00C3\u00A9fono";
+            lblTelefono.Text = "Tel\u00E9fono";
             lblTelefono.Location = new System.Drawing.Point(0, 0);
             lblTelefono.Size = new System.Drawing.Size(473, 30);
             lblTelefono.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -904,7 +904,7 @@ namespace Sistema_ERP
             // lblDireccion
             lblDireccion.FlatStyle = System.Windows.Forms.FlatStyle.Standard;
             lblDireccion.Name = "lblDireccion";
-            lblDireccion.Text = "Direcci\u00C3\u00B3n";
+            lblDireccion.Text = "Direcci\u00F3n";
             lblDireccion.Location = new System.Drawing.Point(0, 0);
             lblDireccion.Size = new System.Drawing.Size(946, 30);
             lblDireccion.Dock = System.Windows.Forms.DockStyle.Fill;

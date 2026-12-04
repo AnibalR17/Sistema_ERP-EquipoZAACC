@@ -48,7 +48,7 @@ namespace Sistema_ERP
             try { ImportarProductosValidacion.TipoArchivo(ruta); }
             catch (InvalidDataException ex)
             {
-                MessageBox.Show(this, ex.Message, "Carga masiva", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MensajesInterfaz.Mostrar(this, ex.Message, "Carga masiva", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             try
@@ -70,10 +70,11 @@ namespace Sistema_ERP
                 rutaOriginal = ruta;
                 using (var original = File.OpenRead(ruta)) hashOriginal = System.Security.Cryptography.SHA256.HashData(original);
                 dgvPrevia.DataSource = tabla;
+                dgvPrevia.Columns[colObservacion]!.HeaderText = "Observación";
                 dgvPrevia.Columns[colObservacion]!.FillWeight = 200;
 
                 int conError = tabla.Rows.Count - validas;
-                lblResumen.Text = $"{tabla.Rows.Count} filas: {validas} válidas, {conError} con error.";
+                MensajesInterfaz.Actualizar(lblResumen, $"{tabla.Rows.Count} filas: {validas} válidas, {conError} con error.", error: conError > 0);
                 btnImportar.Enabled = validas > 0;
                 archivo.Text = Path.GetFileName(ruta);
                 btnCancelarCarga.Enabled = true;
@@ -82,12 +83,12 @@ namespace Sistema_ERP
             catch (InvalidDataException ex)
             {
                 ReiniciarPrevisualizacion();
-                MessageBox.Show(this, ex.Message, "Archivo no válido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MensajesInterfaz.Mostrar(this, ex.Message, "Archivo no válido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
                 ReiniciarPrevisualizacion();
-                MessageBox.Show(this, "No se pudo leer el archivo.\n" + ex.Message, "Error",
+                MensajesInterfaz.Mostrar(this, "No se pudo leer el archivo.\n" + ex.Message, "Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -111,13 +112,13 @@ namespace Sistema_ERP
             int omitidas = tablaPrevia.Rows.Count - validos.Count;
             if (validos.Count == 0)
             {
-                MessageBox.Show(this, "No hay filas válidas para importar.", "Carga masiva",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MensajesInterfaz.Mostrar(this, "No hay filas válidas para importar.", "Carga masiva",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             string aviso = omitidas > 0 ? $"\nSe omitirán {omitidas} filas con error." : "";
-            var confirmar = MessageBox.Show(this, $"Se importarán {validos.Count} productos.{aviso}\n¿Continuar?",
+            var confirmar = MensajesInterfaz.Mostrar(this, $"Se importarán {validos.Count} productos.{aviso}\n¿Continuar?",
                 "Confirmar importación", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (confirmar != DialogResult.Yes) return;
 
@@ -126,17 +127,17 @@ namespace Sistema_ERP
                 ImportarProductosValidacion.AntesDeImportar(validos, cmbTiendaImportacion.SelectedValue as int?, rutaOriginal!, hashOriginal);
                 int insertados = CargaMasivaDatos.ImportarProductos(validos,
                     cmbTiendaImportacion.SelectedValue is int tienda ? tienda : null, Path.GetFileName(rutaOriginal), hashOriginal);
-                MessageBox.Show(this, $"Importación completada: {insertados} productos registrados.", "Carga masiva",
+                MensajesInterfaz.Mostrar(this, $"Importación completada: {insertados} productos registrados.", "Carga masiva",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 ReiniciarPrevisualizacion();
             }
             catch (InvalidOperationException ex)
             {
-                MessageBox.Show(this, ex.Message, "Importación cancelada", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MensajesInterfaz.Mostrar(this, ex.Message, "Importación cancelada", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception)
             {
-                MessageBox.Show(this, "No se pudo importar. No se guardó ningún producto.", "Error",
+                MensajesInterfaz.Mostrar(this, "No se pudo importar. No se guardó ningún producto.", "Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -151,7 +152,7 @@ namespace Sistema_ERP
             rutaOriginal = null;
             hashOriginal = null;
             dgvPrevia.DataSource = null;
-            lblResumen.Text = "";
+            MensajesInterfaz.Actualizar(lblResumen, "");
             btnImportar.Enabled = false;
             btnCancelarCarga.Enabled = false;
             archivo.Text = textoSeleccionArchivo;

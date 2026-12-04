@@ -4,6 +4,7 @@ namespace Sistema_ERP;
 
 internal sealed class GraficosR : FormularioTematico
 {
+    private readonly Func<CancellationToken, Task<string[]>> generarGraficos;
     private CancellationTokenSource? cancelacion;
     private readonly TabControl pestanas = new() { Dock = DockStyle.Fill };
     private readonly Label estado = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
@@ -11,8 +12,11 @@ internal sealed class GraficosR : FormularioTematico
     private readonly Button generar = new() { Text = "Generar de nuevo", AutoSize = true, Enabled = false };
     private readonly List<Image> imagenes = new();
 
-    internal GraficosR()
+    internal GraficosR() : this(ProyectoR.GenerarAsync) { }
+
+    internal GraficosR(Func<CancellationToken, Task<string[]>> generarGraficos)
     {
+        this.generarGraficos = generarGraficos ?? throw new ArgumentNullException(nameof(generarGraficos));
         Text = "Gráficos de ventas y compras en R";
         StartPosition = FormStartPosition.CenterParent;
         ClientSize = new Size(1080, 760);
@@ -39,12 +43,12 @@ internal sealed class GraficosR : FormularioTematico
         abrirProyecto.Click += (_, _) =>
         {
             try { ProyectoR.Abrir(); }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, "RStudio", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            catch (Exception ex) { MensajesInterfaz.Mostrar(this, ex.Message, "RStudio", MessageBoxButtons.OK, MessageBoxIcon.Error); }
         };
         abrirCarpeta.Click += (_, _) =>
         {
             try { ProyectoR.AbrirCarpetaGraficos(); }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Carpeta de gráficos", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            catch (Exception ex) { MensajesInterfaz.Mostrar(this, ex.Message, "Carpeta de gráficos", MessageBoxButtons.OK, MessageBoxIcon.Error); }
         };
         generar.Click += async (_, _) => await GenerarAsync();
         Shown += async (_, _) => await GenerarAsync();
@@ -58,11 +62,11 @@ internal sealed class GraficosR : FormularioTematico
         cancelacion = ejecucion;
         generar.Enabled = false;
         progreso.Visible = true;
-        estado.Text = "Generando gráficos con R…";
+        MensajesInterfaz.Actualizar(estado, "Generando gráficos con R…");
         LimpiarGraficos();
         try
         {
-            string[] rutas = await ProyectoR.GenerarAsync(ejecucion.Token);
+            string[] rutas = await generarGraficos(ejecucion.Token);
             if (IsDisposed || Disposing) return;
             string[] titulos = ["Comparación de exactitud", "Comité frente al modelo individual"];
             for (int i = 0; i < rutas.Length; i++)
@@ -75,15 +79,15 @@ internal sealed class GraficosR : FormularioTematico
                 pagina.Controls.Add(new PictureBox { Dock = DockStyle.Fill, Image = imagen, SizeMode = PictureBoxSizeMode.Zoom });
                 pestanas.TabPages.Add(pagina);
             }
-            estado.Text = "Gráficos guardados en " + ProyectoR.CarpetaGraficos;
+            MensajesInterfaz.Actualizar(estado, "Gráficos guardados en " + ProyectoR.CarpetaGraficos);
         }
         catch (OperationCanceledException) when (ejecucion.IsCancellationRequested) { }
         catch (Exception ex)
         {
             if (IsDisposed || Disposing) return;
             LimpiarGraficos();
-            estado.Text = "No se pudieron generar los gráficos. Puedes volver a intentarlo.";
-            MessageBox.Show(this, ex.Message, "Gráficos en R", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MensajesInterfaz.Actualizar(estado, "No se pudieron generar los gráficos. Puedes volver a intentarlo.", error: true, notificar: false);
+            MensajesInterfaz.Mostrar(this, ex.Message, "Gráficos en R", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
         {

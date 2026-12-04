@@ -30,8 +30,14 @@ internal static class BusquedaCombos
             {
                 SeleccionarOpcionValidacion.Validar(combo.Text, combo.Items.Cast<object>().Select(o => combo.GetItemText(o) ?? "").ToArray(), combo.SelectedIndex);
                 celda.ErrorText = "";
+                if (preparados.TryGetValue(combo, out var estado) && estado is Busqueda busqueda) busqueda.LimpiarError();
             }
-            catch (ArgumentException ex) { e.Cancel = true; celda.ErrorText = ex.Message; }
+            catch (ArgumentException ex)
+            {
+                e.Cancel = true; celda.ErrorText = ex.Message;
+                if (preparados.TryGetValue(combo, out var estado) && estado is Busqueda busqueda) busqueda.MostrarError(ex.Message);
+                else MensajesInterfaz.ErrorCampo(combo, ex.Message);
+            }
         };
     }
 
@@ -40,6 +46,8 @@ internal static class BusquedaCombos
         private readonly ComboBox combo;
         private bool soloOpciones, configurando;
         private ErrorProvider? errores;
+        private ToolTip? ayudaError;
+        private readonly string descripcion;
 
         internal Busqueda(ComboBox combo)
         {
@@ -48,16 +56,17 @@ internal static class BusquedaCombos
             combo.Validating += Validar;
             combo.TextUpdate += (_, _) =>
             {
-                errores?.SetError(combo, "");
+                LimpiarError();
                 if (combo is DataGridViewComboBoxEditingControl editor && editor.EditingControlDataGridView is { } tabla)
                 {
                     editor.EditingControlValueChanged = true;
                     tabla.NotifyCurrentCellDirty(true);
                 }
             };
-            combo.SelectionChangeCommitted += (_, _) => errores?.SetError(combo, "");
-            combo.Disposed += (_, _) => errores?.Dispose();
-            combo.AccessibleDescription = (combo.AccessibleDescription + " Escribe para buscar o abre la lista para elegir una opción.").Trim();
+            combo.SelectionChangeCommitted += (_, _) => LimpiarError();
+            combo.Disposed += (_, _) => { errores?.Dispose(); ayudaError?.Dispose(); };
+            descripcion = (combo.AccessibleDescription + " Escribe para buscar o abre la lista para elegir una opción.").Trim();
+            combo.AccessibleDescription = descripcion;
             Configurar();
         }
 
@@ -78,22 +87,59 @@ internal static class BusquedaCombos
 
         private void Validar(object? sender, CancelEventArgs e)
         {
-            if (!soloOpciones || !combo.Enabled) return;
+            // La tabla valida su editor desde CellValidating para no notificar dos veces.
+            if (!soloOpciones || !combo.Enabled || combo is DataGridViewComboBoxEditingControl) return;
             try
             {
                 int indice = SeleccionarOpcionValidacion.Validar(combo.Text, combo.Items.Cast<object>().Select(o => combo.GetItemText(o) ?? "").ToArray(), combo.SelectedIndex);
                 if (combo.SelectedIndex != indice) combo.SelectedIndex = indice;
-                errores?.SetError(combo, "");
+                LimpiarError();
             }
             catch (ArgumentException ex)
             {
                 e.Cancel = true;
-                if (combo.FindForm() is { } formulario)
-                {
-                    errores ??= new ErrorProvider(formulario) { BlinkStyle = ErrorBlinkStyle.NeverBlink };
-                    errores.SetError(combo, ex.Message);
-                }
+                MostrarError(ex.Message);
             }
+        }
+
+        internal void LimpiarError()
+        {
+            errores?.SetError(combo, "");
+            ayudaError?.Hide(combo);
+            ayudaError?.SetToolTip(combo, "");
+            combo.ForeColor = ProductoEstilo.Texto;
+            combo.AccessibleDescription = descripcion;
+        }
+
+        internal void MostrarError(string mensaje)
+        {
+            if (combo.FindForm() is { } formulario)
+            {
+                errores ??= new ErrorProvider(formulario) { BlinkStyle = ErrorBlinkStyle.NeverBlink };
+                errores.SetError(combo, mensaje);
+            }
+            if (ayudaError is null)
+            {
+                ayudaError = new ToolTip { OwnerDraw = true };
+                ayudaError.Popup += (_, e) =>
+                {
+                    string texto = ayudaError.GetToolTip(e.AssociatedControl) ?? "";
+                    var medida = TextRenderer.MeasureText(texto, combo.Font, new Size(360, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+                    e.ToolTipSize = new Size(medida.Width + 16, medida.Height + 16);
+                };
+                ayudaError.Draw += (_, e) =>
+                {
+                    using var fondo = new SolidBrush(ProductoEstilo.FondoError);
+                    e.Graphics.FillRectangle(fondo, e.Bounds);
+                    using var borde = new Pen(ProductoEstilo.Error);
+                    e.Graphics.DrawRectangle(borde, 0, 0, e.Bounds.Width - 1, e.Bounds.Height - 1);
+                    TextRenderer.DrawText(e.Graphics, e.ToolTipText, combo.Font, Rectangle.Inflate(e.Bounds, -8, -8),
+                        ProductoEstilo.Error, TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+                };
+            }
+            ayudaError.SetToolTip(combo, mensaje);
+            if (combo.IsHandleCreated && combo.Visible) ayudaError.Show(mensaje, combo, 0, combo.Height, 5000);
+            MensajesInterfaz.ErrorCampo(combo, mensaje);
         }
     }
 }

@@ -69,7 +69,7 @@ internal sealed class EtiquetasProducto : FormularioTematico
                 if (!avisoPapel && IsHandleCreated && !IsDisposed)
                 {
                     avisoPapel = true;
-                    BeginInvoke(() => MessageBox.Show(this, "El código no cabe en el papel seleccionado a un tamaño legible. Seleccione un papel más ancho o márgenes menores.",
+                    BeginInvoke(() => MensajesInterfaz.Mostrar(this, "El código no cabe en el papel seleccionado a un tamaño legible. Seleccione un papel más ancho o márgenes menores.",
                         "Tamaño de las etiquetas", MessageBoxButtons.OK, MessageBoxIcon.Warning));
                 }
                 return;
@@ -116,7 +116,7 @@ internal sealed class EtiquetasProducto : FormularioTematico
             using var documento = CrearDocumento();
             ImprimirDocumento(propietario, documento);
         }
-        catch (Exception ex) { MessageBox.Show(propietario, "No se pudieron imprimir las etiquetas. " + ex.Message, "Etiquetas", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        catch (Exception ex) { MensajesInterfaz.Mostrar(propietario, "No se pudieron imprimir las etiquetas. " + ex.Message, "Etiquetas", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
     }
 
     private static void ImprimirDocumento(IWin32Window propietario, PrintDocument documento)
@@ -138,7 +138,7 @@ internal sealed class EtiquetasProducto : FormularioTematico
             imprimir.Click += (_, _) =>
             {
                 try { ImprimirDocumento(ventana, documento); vista.InvalidatePreview(); }
-                catch (Exception ex) { MessageBox.Show(ventana, "No se pudieron imprimir las etiquetas. " + ex.Message, "Etiquetas"); }
+                catch (Exception ex) { MensajesInterfaz.Mostrar(ventana, "No se pudieron imprimir las etiquetas. " + ex.Message, "Etiquetas"); }
             };
             var papel = PantallaMaqueta.Boton("Configurar papel…");
             papel.Click += (_, _) =>
@@ -148,7 +148,7 @@ internal sealed class EtiquetasProducto : FormularioTematico
                     using var configuracion = new PageSetupDialog { Document = documento, EnableMetric = true };
                     if (configuracion.ShowDialog(ventana) == DialogResult.OK) { vista.StartPage = 0; vista.InvalidatePreview(); }
                 }
-                catch (Exception ex) { MessageBox.Show(ventana, ex.Message, "Configurar papel"); }
+                catch (Exception ex) { MensajesInterfaz.Mostrar(ventana, ex.Message, "Configurar papel"); }
             };
             // La vista no incluye una barra que imprima directamente sin seleccionar impresora.
             var anterior = PantallaMaqueta.Boton("Anterior"); var siguiente = PantallaMaqueta.Boton("Siguiente");
@@ -157,7 +157,7 @@ internal sealed class EtiquetasProducto : FormularioTematico
             siguiente.Click += (_, _) => { vista.StartPage = Math.Min(paginas - 1, vista.StartPage + 1); numeroPagina.Text = $"Página {vista.StartPage + 1} de {paginas}"; };
             acciones.Controls.AddRange([imprimir, papel, anterior, siguiente, numeroPagina]); ventana.Controls.Add(vista); ventana.Controls.Add(acciones); ventana.ShowDialog(this);
         }
-        catch (Exception ex) { MessageBox.Show(this, "No se pudo mostrar la impresión. " + ex.Message, "Etiquetas", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        catch (Exception ex) { MensajesInterfaz.Mostrar(this, "No se pudo mostrar la impresión. " + ex.Message, "Etiquetas", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
     }
 
     protected override void Dispose(bool disposing)

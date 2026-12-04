@@ -168,10 +168,18 @@ internal static class GuardarDevolucionValidacion
         var seleccionadas = new List<LineaDevolucion>();
         foreach (DataRow linea in lineas.Rows)
         {
-            int cantidad = Convert.ToInt32(linea["Devolver"]);
-            if (cantidad < 0 || cantidad > (int)linea["Disponible"])
+            if (linea.RowState == DataRowState.Deleted) continue;
+            if (linea["Devolver"] is not int cantidad) throw ErrorCantidad();
+            if (linea["Disponible"] is not int disponible)
+                throw new ArgumentException("No se pudo comprobar la cantidad disponible. Actualiza la factura antes de continuar.");
+            if (cantidad < 0 || cantidad > disponible)
                 throw new ArgumentException("La cantidad a devolver debe estar entre cero y la cantidad disponible.");
-            if (cantidad > 0) seleccionadas.Add(new((int)linea["Id"], cantidad, (bool)linea["Reintegrar"]));
+            if (cantidad > 0)
+            {
+                if (linea["Id"] is not int id || id <= 0 || linea["Reintegrar"] is not bool reintegrar)
+                    throw new ArgumentException("Revisa el producto y si se debe reintegrar al inventario antes de guardar.");
+                seleccionadas.Add(new(id, cantidad, reintegrar));
+            }
         }
         return (venta!.Value, seleccionadas.ToArray());
     }

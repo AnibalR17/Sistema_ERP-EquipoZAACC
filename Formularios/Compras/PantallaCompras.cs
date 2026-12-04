@@ -216,7 +216,7 @@ namespace Sistema_ERP.Vistas
         private void SeleccionarLinea()
         {
             if (cargandoCampos || ocupado) return;
-            if (lineaPendiente && MessageBox.Show(this,
+            if (lineaPendiente && MensajesInterfaz.Mostrar(this,
                 "La línea en edición tiene cambios pendientes. ¿Descartarlos para seleccionar otra línea?",
                 "Detalle de compra", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             {
@@ -405,7 +405,7 @@ namespace Sistema_ERP.Vistas
         private async Task ConfirmarCompra()
         {
             if (ocupado || estadoCompra != "BORRADOR" || compraId is not int id || versionCompra == null || TieneCambios) return;
-            if (MessageBox.Show(this, $"¿Confirmar la compra #{id}? Se ingresarán las unidades del detalle a {cmbTienda.Text}. El documento quedará de solo lectura.", "Confirmar compra", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (MensajesInterfaz.Mostrar(this, $"¿Confirmar la compra #{id}? Se ingresarán las unidades del detalle a {cmbTienda.Text}. El documento quedará de solo lectura.", "Confirmar compra", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             await CambiarEstado(() => CompraDatos.Confirmar(id, versionCompra), "CONFIRMADA", "Compra confirmada. El inventario fue actualizado.");
         }
 
@@ -463,7 +463,7 @@ namespace Sistema_ERP.Vistas
             lblEstadoCompra.Text = compraId is int id ? $"Compra #{id} · {estadoCompra}{(TieneCambios ? " · Cambios sin guardar" : "")}" : "Nueva compra · Sin guardar";
         }
 
-        private bool PuedeDescartar() => !TieneCambios || MessageBox.Show(this,
+        private bool PuedeDescartar() => !TieneCambios || MensajesInterfaz.Mostrar(this,
             "Hay cambios sin guardar. ¿Descartarlos y continuar?", "Compras", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -478,14 +478,13 @@ namespace Sistema_ERP.Vistas
             base.OnFormClosing(e);
         }
 
-        protected virtual void MostrarCierrePendiente() => MessageBox.Show(MdiParent ?? this,
+        protected virtual void MostrarCierrePendiente() => MensajesInterfaz.Mostrar(MdiParent ?? this,
             "Se está guardando una operación de Compras. Espera a que termine y vuelve a intentar cerrar la sesión o la aplicación.",
             "Operación en curso", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
         private void Mensaje(string texto, bool error = false)
         {
-            lblMensaje.Text = texto;
-            lblMensaje.ForeColor = error ? ProductoEstilo.Error : ProductoEstilo.TextoSecundario;
+            MensajesInterfaz.Actualizar(lblMensaje, texto, error);
         }
 
         private static string ErrorOperacion(Exception ex) => ex is SqlException sql && sql.Number is 2601 or 2627

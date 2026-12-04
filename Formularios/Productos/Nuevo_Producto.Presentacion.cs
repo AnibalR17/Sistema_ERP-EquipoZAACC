@@ -22,7 +22,7 @@
 
             Label[] etiquetas = { subtitleLabel, label1, label2, label3, label4, label5 };
             Control[] campos = { txtCodigo, txtNombre, nudPrecio, txtStock, cmbCategoria, cmbProveedor };
-            string[] textos = { "Código de barras * · lector USB o código interno", "Nombre *", "Precio unitario (L.) *", "Stock actual · solo lectura", "Categoria *", "Proveedor *" };
+            string[] textos = { "Código de barras * · lector USB o código interno", "Nombre *", "Precio unitario (L.) *", "Stock actual · solo lectura", "Categoría *", "Proveedor *" };
             for (int i = 0; i < campos.Length; i++)
             {
                 int y = 100 + i * 76;

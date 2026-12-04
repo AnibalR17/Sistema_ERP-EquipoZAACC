@@ -34,7 +34,7 @@ internal static class RecargaManual
             catch (Exception ex)
             {
                 if (!boton.IsDisposed)
-                    MessageBox.Show(boton.FindForm(), "No se pudieron recargar los datos. " + ex.Message,
+                    MensajesInterfaz.Mostrar(boton.FindForm(), "No se pudieron recargar los datos. " + ex.Message,
                         "Reiniciar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally { if (!boton.IsDisposed) boton.Enabled = true; }

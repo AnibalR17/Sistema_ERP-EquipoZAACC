@@ -93,7 +93,7 @@
             lblInfo.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
             lblInfo.Size = new System.Drawing.Size(1436, 45);
             lblInfo.TabIndex = 0;
-            lblInfo.Text = "ℹ Gestion centralizada del directorio de proveedores y contactos activos.";
+            lblInfo.Text = "ℹ Gestión centralizada del directorio de proveedores y contactos activos.";
             lblInfo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
             // pnlAcciones

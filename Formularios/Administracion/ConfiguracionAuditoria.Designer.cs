@@ -1099,14 +1099,14 @@ namespace Sistema_ERP
             tablaAuditoria.Columns.Add(tablaAuditoriaColumna1);
             tablaAuditoriaColumna2.Name = "Modulo";
             tablaAuditoriaColumna2.DataPropertyName = "";
-            tablaAuditoriaColumna2.HeaderText = "Modulo";
+            tablaAuditoriaColumna2.HeaderText = "Módulo";
             tablaAuditoriaColumna2.MinimumWidth = 5;
             tablaAuditoriaColumna2.FillWeight = 100F;
             tablaAuditoriaColumna2.Visible = true;
             tablaAuditoria.Columns.Add(tablaAuditoriaColumna2);
             tablaAuditoriaColumna3.Name = "Descripcion";
             tablaAuditoriaColumna3.DataPropertyName = "";
-            tablaAuditoriaColumna3.HeaderText = "Descripcion";
+            tablaAuditoriaColumna3.HeaderText = "Descripción";
             tablaAuditoriaColumna3.MinimumWidth = 5;
             tablaAuditoriaColumna3.FillWeight = 100F;
             tablaAuditoriaColumna3.Visible = true;
@@ -1177,7 +1177,7 @@ namespace Sistema_ERP
             this.Font = new System.Drawing.Font("Segoe UI", 11F);
             this.BackColor = System.Drawing.Color.White;
             this.Name = "ConfiguracionAuditoria";
-            this.Text = "Configuracion y auditoria";
+            this.Text = "Configuración y auditoría";
             ((System.ComponentModel.ISupportInitialize)tablaAuditoria).EndInit();
             tablaAuditoria.ResumeLayout(false);
             layoutAuditoria.ResumeLayout(false);

@@ -44,7 +44,7 @@ namespace Sistema_ERP
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo cargar la lista de tiendas.\n" + ex.Message,
+                MensajesInterfaz.Mostrar(this, "No se pudo cargar la lista de tiendas.\n" + ex.Message,
                     "Tiendas", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             selectorTienda.DisplayMember = "Nombre";

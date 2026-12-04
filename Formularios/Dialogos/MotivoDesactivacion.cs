@@ -16,7 +16,7 @@ namespace Sistema_ERP
         private void Confirmar()
         {
             try { Motivo = DesactivarRegistroValidacion.MotivoCapturado(txtMotivo.Text); DialogResult = DialogResult.OK; }
-            catch (ArgumentException ex) { error.Text = ex.Message; txtMotivo.Focus(); }
+            catch (ArgumentException ex) { MensajesInterfaz.Actualizar(error, ex.Message, error: true); txtMotivo.Focus(); }
         }
     }
 }

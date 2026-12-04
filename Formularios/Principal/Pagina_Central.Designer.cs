@@ -523,7 +523,7 @@ namespace Sistema_ERP
             logoutButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             logoutButton.Size = new System.Drawing.Size(216, 38);
             logoutButton.TabIndex = 16;
-            logoutButton.Text = "Cerrar sesion";
+            logoutButton.Text = "Cerrar sesión";
             logoutButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             logoutButton.UseVisualStyleBackColor = false;
             logoutButton.Click += logoutButton_Click;
@@ -583,7 +583,7 @@ namespace Sistema_ERP
             settingsButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             settingsButton.Size = new System.Drawing.Size(236, 40);
             settingsButton.TabIndex = 13;
-            settingsButton.Text = "Configuracion y auditoria";
+            settingsButton.Text = "Configuración y auditoría";
             settingsButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             settingsButton.UseVisualStyleBackColor = false;
             settingsButton.Click += settingsButton_Click;
@@ -648,7 +648,7 @@ namespace Sistema_ERP
             catalogButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             catalogButton.Size = new System.Drawing.Size(236, 40);
             catalogButton.TabIndex = 9;
-            catalogButton.Text = "Catalogo de productos";
+            catalogButton.Text = "Catálogo de productos";
             catalogButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             catalogButton.UseVisualStyleBackColor = false;
             catalogButton.Click += catalogButton_Click;
@@ -681,7 +681,7 @@ namespace Sistema_ERP
             validationButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             validationButton.Size = new System.Drawing.Size(236, 40);
             validationButton.TabIndex = 7;
-            validationButton.Text = "Validacion traspaso";
+            validationButton.Text = "Validación de traspasos";
             validationButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             validationButton.UseVisualStyleBackColor = false;
             // 
@@ -697,7 +697,7 @@ namespace Sistema_ERP
             transferButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             transferButton.Size = new System.Drawing.Size(236, 40);
             transferButton.TabIndex = 6;
-            transferButton.Text = "Traspaso entre Tiendas";
+            transferButton.Text = "Traspaso entre tiendas";
             transferButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             transferButton.UseVisualStyleBackColor = false;
             // 
@@ -737,7 +737,7 @@ namespace Sistema_ERP
             adminLabel.Name = "adminLabel";
             adminLabel.Size = new System.Drawing.Size(220, 28);
             adminLabel.TabIndex = 4;
-            adminLabel.Text = "Administracion";
+            adminLabel.Text = "Administración";
             adminLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // salesButton
@@ -752,7 +752,7 @@ namespace Sistema_ERP
             salesButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             salesButton.Size = new System.Drawing.Size(236, 40);
             salesButton.TabIndex = 3;
-            salesButton.Text = "Punto de Venta";
+            salesButton.Text = "Punto de venta";
             salesButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             salesButton.UseVisualStyleBackColor = false;
             salesButton.Click += salesButton_Click;

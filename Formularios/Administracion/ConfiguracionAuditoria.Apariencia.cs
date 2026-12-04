@@ -36,14 +36,12 @@ public sealed partial class ConfiguracionAuditoria
             try
             {
                 TemaAplicacion.Cambiar(selector.SelectedIndex == 1 ? TemaVisual.Oscuro : TemaVisual.Claro);
-                mensaje.ForeColor = ProductoEstilo.Exito;
-                mensaje.Text = "Tema aplicado. Se conservará al volver a abrir el programa.";
+                MensajesInterfaz.Actualizar(mensaje, "Tema aplicado. Se conservará al volver a abrir el programa.", exito: true);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 selector.SelectedIndex = TemaAplicacion.Actual == TemaVisual.Oscuro ? 1 : 0;
-                mensaje.ForeColor = ProductoEstilo.Error;
-                mensaje.Text = "No se pudo guardar el tema. Inténtalo nuevamente.";
+                MensajesInterfaz.Actualizar(mensaje, "No se pudo guardar el tema. Inténtalo nuevamente.", error: true);
             }
             finally { aplicar.Enabled = true; }
         };

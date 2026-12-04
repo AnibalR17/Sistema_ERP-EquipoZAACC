@@ -102,10 +102,13 @@ namespace Sistema_ERP
                 eventos = AuditoriaDatos.Listar(buscarAuditoria.Text, antes, fechasAuditoria.Desde, fechasAuditoria.Hasta);
                 tablaAuditoria.DataSource = eventos;
                 tablaAuditoria.Columns["Id"]!.Visible = false;
+                tablaAuditoria.Columns["Modulo"]!.HeaderText = "Módulo";
+                tablaAuditoria.Columns["Accion"]!.HeaderText = "Acción";
+                tablaAuditoria.Columns["Descripcion"]!.HeaderText = "Descripción";
                 tablaAuditoria.Columns["Fecha UTC"]!.DefaultCellStyle.Format = "dd/MM/yyyy HH:mm:ss";
-                contadorAuditoria.Text = $"Página {paginas.Count + 1}: {eventos.Rows.Count} eventos (máximo 200)";
+                MensajesInterfaz.Actualizar(contadorAuditoria, $"Página {paginas.Count + 1}: {eventos.Rows.Count} eventos (máximo 200)");
             }
-            catch (Exception ex) { eventos = null; tablaAuditoria.DataSource = null; contadorAuditoria.Text = "No se pudo cargar la bitácora: " + ex.Message; }
+            catch (Exception ex) { eventos = null; tablaAuditoria.DataSource = null; MensajesInterfaz.Actualizar(contadorAuditoria, "No se pudo cargar la bitácora: " + ex.Message, error: true); }
         }
 
         private void ActualizarBotones()
@@ -119,7 +122,7 @@ namespace Sistema_ERP
         private void Limpiar(bool enfocar = true)
         {
             tiendas.ClearSelection(); idSeleccionado = null; seleccionActiva = false;
-            codigo.Clear(); nombre.Clear(); direccion.Clear(); telefono.Clear(); estado.Text = "";
+            codigo.Clear(); nombre.Clear(); direccion.Clear(); telefono.Clear(); MensajesInterfaz.Actualizar(estado, "");
             ActualizarBotones(); if (enfocar) codigo.Focus();
         }
 
@@ -129,7 +132,7 @@ namespace Sistema_ERP
             idSeleccionado = Convert.ToInt32(fila["id_tienda"]); seleccionActiva = Convert.ToBoolean(fila["activo"]);
             codigo.Text = Convert.ToString(fila["Codigo"]); nombre.Text = Convert.ToString(fila["Nombre"]);
             direccion.Text = Convert.ToString(fila["Direccion"]); telefono.Text = Convert.ToString(fila["Telefono"]);
-            estado.Text = ""; ActualizarBotones();
+            MensajesInterfaz.Actualizar(estado, ""); ActualizarBotones();
         }
 
         private void Guardar(bool editar)
@@ -141,12 +144,12 @@ namespace Sistema_ERP
                 if (editar)
                 {
                     if (!TiendaDatos.Editar(idSeleccionado!.Value, codigo.Text, nombre.Text, direccion.Text, telefono.Text))
-                    { CargarTiendas(); Mensaje("La tienda ya no esta disponible para actualizar.", true); return; }
+                    { CargarTiendas(); Mensaje("La tienda ya no está disponible para actualizar.", true); return; }
                 }
                 else TiendaDatos.Agregar(codigo.Text, nombre.Text, direccion.Text, telefono.Text);
                 CargarTiendas(); ReiniciarAuditoria(); Mensaje(editar ? "Tienda actualizada correctamente." : "Tienda guardada correctamente.");
             }
-            catch (SqlException ex) when (ex.Number is 2601 or 2627) { Mensaje("Ya existe una tienda con ese codigo, incluso si esta inactiva.", true); codigo.Focus(); }
+            catch (SqlException ex) when (ex.Number is 2601 or 2627) { Mensaje("Ya existe una tienda con ese código, incluso si está inactiva.", true); codigo.Focus(); }
             catch (ArgumentException ex) { Mensaje(ex.Message, true); }
             catch (Exception ex) { Mensaje("No se pudo guardar la tienda. " + ex.Message, true); }
             finally { ActualizarBotones(); }
@@ -158,7 +161,7 @@ namespace Sistema_ERP
             string motivo = "";
             if (activar)
             {
-                if (MessageBox.Show(this, $"Reactivar la tienda {nombre.Text}?", "Reactivar tienda", MessageBoxButtons.YesNo,
+                if (MensajesInterfaz.Mostrar(this, $"¿Reactivar la tienda {nombre.Text}?", "Reactivar tienda", MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             }
             else
@@ -171,14 +174,14 @@ namespace Sistema_ERP
             try
             {
                 bool cambiado = activar ? TiendaDatos.Reactivar(id) : TiendaDatos.Desactivar(id, motivo);
-                CargarTiendas(); ReiniciarAuditoria(); Mensaje(cambiado ? (activar ? "Tienda reactivada correctamente." : "Tienda desactivada correctamente.") : "La tienda ya cambio de estado.");
+                CargarTiendas(); ReiniciarAuditoria(); Mensaje(cambiado ? (activar ? "Tienda reactivada correctamente." : "Tienda desactivada correctamente.") : "La tienda ya cambió de estado.", error: !cambiado);
             }
             catch (Exception ex) { Mensaje("No se pudo cambiar el estado. " + ex.Message, true); }
             finally { ActualizarBotones(); }
         }
 
         private void Mensaje(string mensaje, bool error = false)
-        { estado.ForeColor = error ? ProductoEstilo.Error : ProductoEstilo.Exito; estado.Text = mensaje; }
+        { MensajesInterfaz.Actualizar(estado, mensaje, error, exito: !error); }
 
         private void CargarTiendas()
         {
@@ -191,7 +194,7 @@ namespace Sistema_ERP
             catch (Exception ex)
             {
                 vista = null; tiendas.DataSource = null; Limpiar(false);
-                estadoLista.Text = "No se pudieron cargar los registros";
+                MensajesInterfaz.Actualizar(estadoLista, "No se pudieron cargar los registros", error: true, notificar: false);
                 Mensaje("No se pudieron cargar las tiendas. " + ex.Message, true);
             }
         }
@@ -200,7 +203,7 @@ namespace Sistema_ERP
         {
             if (vista is null) return;
             BusquedaDatos.Filtrar(vista, buscar.Text, tiendas);
-            Limpiar(false); estadoLista.Text = $"Mostrando {vista.Count} registros";
+            Limpiar(false); MensajesInterfaz.Actualizar(estadoLista, $"Mostrando {vista.Count} registros");
         }
     }
 }

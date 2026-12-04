@@ -16,7 +16,7 @@ Iniciar sesion con una cuenta activa ligada a un empleado activo. Preparar dos t
 - Inventario no permite ingresar, retirar ni revertir unidades manualmente. Las compras y ventas registran sus movimientos desde los documentos correspondientes; los traspasos mantienen su flujo documental entre tiendas.
 - Guardar minimo cambia solo el umbral, con comprobacion de version. No registra entradas o salidas de unidades.
 - Los movimientos historicos, incluidos los ajustes anteriores, permanecen consultables. No se editan, eliminan ni revierten desde Inventario.
-- Solicitar crea PENDIENTE sin reservar. Aprobar reserva en origen sin cambiar existencia. Enviar pasa APROBADO a EN_TRANSITO, libera reserva y genera TRASPASO_SALIDA. Recibir pasa EN_TRANSITO a RECIBIDO y genera TRASPASO_ENTRADA en destino.
+- Solicitar y editar una pendiente exigen cantidades enteras positivas y saldo disponible suficiente en origen (existencia menos reservas). Guardar crea PENDIENTE sin reservar. Aprobar vuelve a comprobar el saldo y reserva en origen sin cambiar existencia. Enviar pasa APROBADO a EN_TRANSITO, libera reserva y genera TRASPASO_SALIDA. Recibir pasa EN_TRANSITO a RECIBIDO y genera TRASPASO_ENTRADA en destino.
 - Rechazar una pendiente requiere motivo. Cancelar una pendiente no toca existencias; cancelar una aprobada libera reservas. No se cancela un envio ni se recibe dos veces.
 - Los triggers registran historial, movimientos y notificaciones dentro de la misma transaccion. No se insertan eventos ni movimientos de traspaso desde C#.
 - El operador es el usuario autenticado. Cada escritura verifica la sesion en SQL Server dentro de su transaccion; una sesion vencida, revocada, con otra version o con usuario/empleado inactivo no puede escribir. Ya no hay selector manual de usuarios.
@@ -40,6 +40,8 @@ Iniciar sesion con una cuenta activa ligada a un empleado activo. Preparar dos t
 14. Deshabilitar un trigger requerido en la base de pruebas: las escrituras deben mostrar que falta Triggers2.sql. Perder conexion no debe cerrar el programa ni confirmar una operacion fallida. Revisar tambien el desplazamiento y las acciones al reducir la ventana.
 
 ## Verificacion realizada
+
+El 3 de diciembre de 2026 se aprobaron 20 comprobaciones automatizadas nuevas en una base temporal: cero y negativos, producto sin saldo, saldo en otra tienda, exceso de cantidad, reservas, edición, datos desactualizados, rechazo directo desde el procedimiento, rollback de una segunda línea inválida y envío/recepción de exactamente todas las existencias. La base temporal se eliminó al terminar. La suite completa también verificó los flujos existentes. Comandos y alcance en [ValidacionFormularios-verificacion.md](ValidacionFormularios-verificacion.md).
 
 El 2026-11-03 se verifico en SQL Server local el flujo de compra y traspaso dentro de una transaccion revertida al finalizar: guardar el borrador no cambia existencias; confirmar ingresa 20 unidades; aprobar un traspaso reserva 6; enviar deja 14 unidades en origen y libera la reserva; recibir ingresa 6 en destino. Repetir el estado confirmado o recibido no duplica movimientos: se comprobaron exactamente un movimiento COMPRA, una salida y una entrada. No quedaron registros de prueba (los contadores IDENTITY pueden avanzar).
 

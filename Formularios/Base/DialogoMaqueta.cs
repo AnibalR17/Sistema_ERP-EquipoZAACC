@@ -3,7 +3,7 @@ namespace Sistema_ERP
     public class DialogoMaqueta : FormularioTematico
     {
         protected readonly TableLayoutPanel contenido;
-        public DialogoMaqueta() : this("Dialogo", 300) { }
+        public DialogoMaqueta() : this("Diálogo", 300) { }
 
         protected DialogoMaqueta(string titulo, int alto)
         {

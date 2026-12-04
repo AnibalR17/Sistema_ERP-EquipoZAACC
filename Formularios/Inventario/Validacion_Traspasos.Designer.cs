@@ -106,7 +106,7 @@ namespace Sistema_ERP
             adminLabel.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             adminLabel.ForeColor = System.Drawing.Color.FromArgb(18, 18, 18);
             adminLabel.BackColor = System.Drawing.Color.Transparent;
-            adminLabel.Text = "Administracion";
+            adminLabel.Text = "Administración";
             adminLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             sidebar.Controls.Add(adminLabel);
             // homeButton
@@ -128,7 +128,7 @@ namespace Sistema_ERP
             salesButton.Size = new System.Drawing.Size(236, 40);
             salesButton.BackColor = System.Drawing.Color.White;
             salesButton.Font = new System.Drawing.Font("Segoe UI", 11F);
-            salesButton.Text = "Punto de Venta";
+            salesButton.Text = "Punto de venta";
             salesButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             salesButton.UseVisualStyleBackColor = false;
             salesButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
@@ -154,7 +154,7 @@ namespace Sistema_ERP
             transferButton.Size = new System.Drawing.Size(236, 40);
             transferButton.BackColor = System.Drawing.Color.White;
             transferButton.Font = new System.Drawing.Font("Segoe UI", 11F);
-            transferButton.Text = "Traspaso entre Tiendas";
+            transferButton.Text = "Traspaso entre tiendas";
             transferButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             transferButton.UseVisualStyleBackColor = false;
             transferButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
@@ -167,7 +167,7 @@ namespace Sistema_ERP
             validationButton.Size = new System.Drawing.Size(236, 40);
             validationButton.BackColor = System.Drawing.Color.FromArgb(243, 243, 243);
             validationButton.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
-            validationButton.Text = "Validacion traspaso";
+            validationButton.Text = "Validación de traspasos";
             validationButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             validationButton.UseVisualStyleBackColor = false;
             validationButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
@@ -193,7 +193,7 @@ namespace Sistema_ERP
             catalogButton.Size = new System.Drawing.Size(236, 40);
             catalogButton.BackColor = System.Drawing.Color.White;
             catalogButton.Font = new System.Drawing.Font("Segoe UI", 11F);
-            catalogButton.Text = "Catalogo de productos";
+            catalogButton.Text = "Catálogo de productos";
             catalogButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             catalogButton.UseVisualStyleBackColor = false;
             catalogButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
@@ -232,7 +232,7 @@ namespace Sistema_ERP
             settingsButton.Size = new System.Drawing.Size(236, 40);
             settingsButton.BackColor = System.Drawing.Color.White;
             settingsButton.Font = new System.Drawing.Font("Segoe UI", 11F);
-            settingsButton.Text = "Configuracion y auditoria";
+            settingsButton.Text = "Configuración y auditoría";
             settingsButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             settingsButton.UseVisualStyleBackColor = false;
             settingsButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
@@ -270,7 +270,7 @@ namespace Sistema_ERP
             logoutButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             logoutButton.UseVisualStyleBackColor = false;
             logoutButton.BackColor = System.Drawing.Color.FromArgb(242, 242, 242);
-            logoutButton.Text = "Cerrar sesion";
+            logoutButton.Text = "Cerrar sesión";
             sidebar.Controls.Add(logoutButton);
             logoutButton.FlatAppearance.BorderSize = 0;
             // main
@@ -352,7 +352,7 @@ namespace Sistema_ERP
             titulo.Font = new System.Drawing.Font("Segoe UI", 27F, System.Drawing.FontStyle.Bold);
             titulo.ForeColor = System.Drawing.Color.FromArgb(18, 18, 18);
             titulo.BackColor = System.Drawing.Color.Transparent;
-            titulo.Text = "Validacion de traspasos";
+            titulo.Text = "Validación de traspasos";
             titulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             content.Controls.Add(titulo);
             // subtitulo
@@ -363,7 +363,7 @@ namespace Sistema_ERP
             subtitulo.Font = new System.Drawing.Font("Segoe UI", 11F);
             subtitulo.ForeColor = System.Drawing.Color.FromArgb(125, 125, 125);
             subtitulo.BackColor = System.Drawing.Color.Transparent;
-            subtitulo.Text = "Flujo: Pendiente → Aprobado → En transito → Recibido";
+            subtitulo.Text = "Flujo: Pendiente → Aprobado → En tránsito → Recibido";
             subtitulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             content.Controls.Add(subtitulo);
             // avisoPanel
@@ -383,7 +383,7 @@ namespace Sistema_ERP
             aviso.Font = new System.Drawing.Font("Segoe UI", 10F);
             aviso.ForeColor = System.Drawing.Color.FromArgb(125, 125, 125);
             aviso.BackColor = System.Drawing.Color.Transparent;
-            aviso.Text = "ℹ Solo el Gerente o Admin puede autorizar. Cada accion se guarda en la auditoria.";
+            aviso.Text = "ℹ Solo el gerente o administrador puede autorizar. Cada acción se guarda en la auditoría.";
             aviso.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             avisoPanel.Controls.Add(aviso);
             // validacionPanel
@@ -431,7 +431,7 @@ namespace Sistema_ERP
             traspasosColumna4.Name = "traspasosColumna4";
             traspasosColumna4.HeaderText = "Estado";
             traspasosColumna5.Name = "traspasosColumna5";
-            traspasosColumna5.HeaderText = "Accion";
+            traspasosColumna5.HeaderText = "Acción";
             traspasos.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { traspasosColumna0, traspasosColumna1, traspasosColumna2, traspasosColumna3, traspasosColumna4, traspasosColumna5 });
             main.Controls.Add(content);
             main.Controls.Add(header);
@@ -443,7 +443,7 @@ namespace Sistema_ERP
             this.Font = new System.Drawing.Font("Segoe UI", 11F);
             this.MinimumSize = new System.Drawing.Size(1050, 720);
             this.Name = "Validacion_Traspasos";
-            this.Text = "Albor — Validacion de traspasos";
+            this.Text = "Albor — Validación de traspasos";
             sidebar.ResumeLayout(false);
             sidebar.PerformLayout();
             sidebarDivider.ResumeLayout(false);

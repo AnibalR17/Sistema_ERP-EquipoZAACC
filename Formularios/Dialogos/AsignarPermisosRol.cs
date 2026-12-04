@@ -102,8 +102,8 @@ namespace Sistema_ERP
             seleccionados.UnionWith(elegidos.Select(p => p.Id));
             PlantillaAplicada = plantilla;
             MostrarModulo();
-            mensaje.Text = $"Preset {plantilla.Nombre} aplicado. Puedes ajustar sus pantallas antes de aceptar." +
-                (faltantes > 0 ? $" Faltan {faltantes} permisos activos requeridos; revísalos en Roles → Crear / editar permisos." : "");
+            MensajesInterfaz.Actualizar(mensaje, $"Preset {plantilla.Nombre} aplicado. Puedes ajustar sus pantallas antes de aceptar." +
+                (faltantes > 0 ? $" Faltan {faltantes} permisos activos requeridos; revísalos en Roles → Crear / editar permisos." : ""), error: faltantes > 0);
         }
 
         private IEnumerable<Permiso> PermisosDelModulo() => permisos.Where(p =>
@@ -126,9 +126,9 @@ namespace Sistema_ERP
                 seleccionarModulo.Enabled = PermisosDelModulo().Any(p => p.Activo);
                 quitarModulo.Enabled = PermisosDelModulo().Any(p => seleccionados.Contains(p.Id));
                 listaPermisos.Enabled = listaPermisos.Items.Count > 0;
-                mensaje.Text = listaModulos.Items.Count == 0
+                MensajesInterfaz.Actualizar(mensaje, listaModulos.Items.Count == 0
                     ? buscarPermisos.Text.Trim().Length > 0 ? "No hay coincidencias. Cambia o borra la búsqueda." : "No hay permisos disponibles. Revisa los inactivos en Roles → Crear / editar permisos."
-                    : "Sin consulta no hay acceso; los permisos inactivos no conceden acceso.";
+                    : "Sin consulta no hay acceso; los permisos inactivos no conceden acceso.");
                 ActualizarResumen();
             }
             finally { listaPermisos.EndUpdate(); cargando = false; }
@@ -142,7 +142,7 @@ namespace Sistema_ERP
             {
                 AsignarPermisoRolValidacion.Cambiar(permiso, e.NewValue == CheckState.Checked, PermisosDelModulo().ToArray(), seleccionados, seleccionInicial);
             }
-            catch (InvalidOperationException ex) { e.NewValue = e.CurrentValue; mensaje.Text = ex.Message; return; }
+            catch (InvalidOperationException ex) { e.NewValue = e.CurrentValue; MensajesInterfaz.Actualizar(mensaje, ex.Message, error: true); return; }
             SincronizarSeleccion(e.Index);
             quitarModulo.Enabled = PermisosDelModulo().Any(p => seleccionados.Contains(p.Id));
             ActualizarResumen();
@@ -152,7 +152,7 @@ namespace Sistema_ERP
         {
             string? advertencia = AsignarPermisoRolValidacion.SeleccionarModulo(PermisosDelModulo(), seleccionados);
             MostrarModulo();
-            if (advertencia is not null) mensaje.Text = advertencia;
+            if (advertencia is not null) MensajesInterfaz.Actualizar(mensaje, advertencia, error: true);
         }
 
         private void SincronizarSeleccion(int indiceActual)

@@ -120,7 +120,7 @@ namespace Sistema_ERP
             adminLabel.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             adminLabel.ForeColor = System.Drawing.Color.FromArgb(18, 18, 18);
             adminLabel.BackColor = System.Drawing.Color.Transparent;
-            adminLabel.Text = "Administracion";
+            adminLabel.Text = "Administración";
             adminLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             sidebar.Controls.Add(adminLabel);
             // homeButton
@@ -142,7 +142,7 @@ namespace Sistema_ERP
             salesButton.Size = new System.Drawing.Size(236, 40);
             salesButton.BackColor = System.Drawing.Color.White;
             salesButton.Font = new System.Drawing.Font("Segoe UI", 11F);
-            salesButton.Text = "Punto de Venta";
+            salesButton.Text = "Punto de venta";
             salesButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             salesButton.UseVisualStyleBackColor = false;
             salesButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
@@ -168,7 +168,7 @@ namespace Sistema_ERP
             transferButton.Size = new System.Drawing.Size(236, 40);
             transferButton.BackColor = System.Drawing.Color.FromArgb(243, 243, 243);
             transferButton.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
-            transferButton.Text = "Traspaso entre Tiendas";
+            transferButton.Text = "Traspaso entre tiendas";
             transferButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             transferButton.UseVisualStyleBackColor = false;
             transferButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
@@ -181,7 +181,7 @@ namespace Sistema_ERP
             validationButton.Size = new System.Drawing.Size(236, 40);
             validationButton.BackColor = System.Drawing.Color.White;
             validationButton.Font = new System.Drawing.Font("Segoe UI", 11F);
-            validationButton.Text = "Validacion traspaso";
+            validationButton.Text = "Validación de traspasos";
             validationButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             validationButton.UseVisualStyleBackColor = false;
             validationButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
@@ -207,7 +207,7 @@ namespace Sistema_ERP
             catalogButton.Size = new System.Drawing.Size(236, 40);
             catalogButton.BackColor = System.Drawing.Color.White;
             catalogButton.Font = new System.Drawing.Font("Segoe UI", 11F);
-            catalogButton.Text = "Catalogo de productos";
+            catalogButton.Text = "Catálogo de productos";
             catalogButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             catalogButton.UseVisualStyleBackColor = false;
             catalogButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
@@ -246,7 +246,7 @@ namespace Sistema_ERP
             settingsButton.Size = new System.Drawing.Size(236, 40);
             settingsButton.BackColor = System.Drawing.Color.White;
             settingsButton.Font = new System.Drawing.Font("Segoe UI", 11F);
-            settingsButton.Text = "Configuracion y auditoria";
+            settingsButton.Text = "Configuración y auditoría";
             settingsButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             settingsButton.UseVisualStyleBackColor = false;
             settingsButton.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
@@ -284,7 +284,7 @@ namespace Sistema_ERP
             logoutButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             logoutButton.UseVisualStyleBackColor = false;
             logoutButton.BackColor = System.Drawing.Color.FromArgb(242, 242, 242);
-            logoutButton.Text = "Cerrar sesion";
+            logoutButton.Text = "Cerrar sesión";
             sidebar.Controls.Add(logoutButton);
             logoutButton.FlatAppearance.BorderSize = 0;
             // main
@@ -366,7 +366,7 @@ namespace Sistema_ERP
             titulo.Font = new System.Drawing.Font("Segoe UI", 27F, System.Drawing.FontStyle.Bold);
             titulo.ForeColor = System.Drawing.Color.FromArgb(18, 18, 18);
             titulo.BackColor = System.Drawing.Color.Transparent;
-            titulo.Text = "Traspaso de Tiendas";
+            titulo.Text = "Traspaso de tiendas";
             titulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             content.Controls.Add(titulo);
             // subtitulo
@@ -377,7 +377,7 @@ namespace Sistema_ERP
             subtitulo.Font = new System.Drawing.Font("Segoe UI", 11F);
             subtitulo.ForeColor = System.Drawing.Color.FromArgb(125, 125, 125);
             subtitulo.BackColor = System.Drawing.Color.Transparent;
-            subtitulo.Text = "Registro traspaso entre tiendas...";
+            subtitulo.Text = "Registro de traspasos entre tiendas...";
             subtitulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             content.Controls.Add(subtitulo);
             // avisoPanel
@@ -397,7 +397,7 @@ namespace Sistema_ERP
             aviso.Font = new System.Drawing.Font("Segoe UI", 10F);
             aviso.ForeColor = System.Drawing.Color.FromArgb(125, 125, 125);
             aviso.BackColor = System.Drawing.Color.Transparent;
-            aviso.Text = "ℹ Sigue los 3 pasos. El traspaso quedara Pendiente hasta que un Gerente lo apruebe en \"Validacion traspaso\".";
+            aviso.Text = "ℹ Sigue los 3 pasos. El traspaso quedará pendiente hasta que un gerente lo apruebe en \"Validación de traspasos\".";
             aviso.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             avisoPanel.Controls.Add(aviso);
             // tiendasPanel
@@ -436,7 +436,7 @@ namespace Sistema_ERP
             origenLabel.Font = new System.Drawing.Font("Segoe UI", 9F);
             origenLabel.ForeColor = System.Drawing.Color.FromArgb(125, 125, 125);
             origenLabel.BackColor = System.Drawing.Color.Transparent;
-            origenLabel.Text = "Tienda Origen";
+            origenLabel.Text = "Tienda de origen";
             origenLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             tiendasLayout.Controls.Add(origenLabel);
             tiendasLayout.SetCellPosition(origenLabel, new System.Windows.Forms.TableLayoutPanelCellPosition(0, 0));
@@ -447,7 +447,7 @@ namespace Sistema_ERP
             origen.BackColor = System.Drawing.Color.White;
             origen.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             origen.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            origen.AccessibleName = "Tienda Origen";
+            origen.AccessibleName = "Tienda de origen";
             origen.Dock = System.Windows.Forms.DockStyle.Fill;
             tiendasLayout.Controls.Add(origen);
             tiendasLayout.SetCellPosition(origen, new System.Windows.Forms.TableLayoutPanelCellPosition(0, 1));
@@ -460,7 +460,7 @@ namespace Sistema_ERP
             destinoLabel.Font = new System.Drawing.Font("Segoe UI", 9F);
             destinoLabel.ForeColor = System.Drawing.Color.FromArgb(125, 125, 125);
             destinoLabel.BackColor = System.Drawing.Color.Transparent;
-            destinoLabel.Text = "Tienda Destino";
+            destinoLabel.Text = "Tienda de destino";
             destinoLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             tiendasLayout.Controls.Add(destinoLabel);
             tiendasLayout.SetCellPosition(destinoLabel, new System.Windows.Forms.TableLayoutPanelCellPosition(1, 0));
@@ -471,7 +471,7 @@ namespace Sistema_ERP
             destino.BackColor = System.Drawing.Color.White;
             destino.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             destino.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            destino.AccessibleName = "Tienda Destino";
+            destino.AccessibleName = "Tienda de destino";
             destino.Dock = System.Windows.Forms.DockStyle.Fill;
             tiendasLayout.Controls.Add(destino);
             tiendasLayout.SetCellPosition(destino, new System.Windows.Forms.TableLayoutPanelCellPosition(1, 1));
@@ -491,7 +491,7 @@ namespace Sistema_ERP
             pasoProductos.Font = new System.Drawing.Font("Segoe UI", 11F);
             pasoProductos.ForeColor = System.Drawing.Color.FromArgb(18, 18, 18);
             pasoProductos.BackColor = System.Drawing.Color.Transparent;
-            pasoProductos.Text = "Paso 2 — Ingresa Productos";
+            pasoProductos.Text = "Paso 2 — Ingresa productos";
             pasoProductos.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             productosPanel.Controls.Add(pasoProductos);
             // productos
@@ -554,7 +554,7 @@ namespace Sistema_ERP
             resumen.Font = new System.Drawing.Font("Segoe UI", 9F);
             resumen.ForeColor = System.Drawing.Color.FromArgb(125, 125, 125);
             resumen.BackColor = System.Drawing.Color.Transparent;
-            resumen.Text = "Inventario origen despues del traspaso";
+            resumen.Text = "Inventario de origen después del traspaso";
             resumen.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             resumenPanel.Controls.Add(resumen);
             // cancelar
@@ -573,7 +573,7 @@ namespace Sistema_ERP
             registrar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             registrar.ForeColor = System.Drawing.Color.White;
             registrar.BackColor = System.Drawing.Color.Gray;
-            registrar.Text = "Registrar Traspaso";
+            registrar.Text = "Registrar traspaso";
             registrar.UseVisualStyleBackColor = false;
             content.Controls.Add(registrar);
             registrar.FlatAppearance.BorderSize = 0;
@@ -587,7 +587,7 @@ namespace Sistema_ERP
             this.Font = new System.Drawing.Font("Segoe UI", 11F);
             this.MinimumSize = new System.Drawing.Size(1050, 720);
             this.Name = "Traspaso_Tiendas";
-            this.Text = "Albor — Traspaso de Tiendas";
+            this.Text = "Albor — Traspaso de tiendas";
             sidebar.ResumeLayout(false);
             sidebar.PerformLayout();
             sidebarDivider.ResumeLayout(false);

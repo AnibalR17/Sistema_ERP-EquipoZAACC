@@ -55,11 +55,20 @@ namespace Sistema_ERP.Vistas
             try
             {
                 dgvProductos.DataSource = ProductoDatos.Listar();
+                foreach (DataGridViewColumn columna in dgvProductos.Columns)
+                    columna.HeaderText = columna.DataPropertyName switch
+                    {
+                        "id_producto" => "ID de producto", "codigo_barras" => "Código de barras",
+                        "nombre" => "Nombre", "categoria" => "Categoría", "stock_actual" => "Stock actual",
+                        "precio_unitario" => "Precio unitario", "id_categoria" => "ID de categoría",
+                        "id_proveedor" => "ID de proveedor", "activo" => "Activo",
+                        "motivo_desactivacion" => "Motivo de desactivación", _ => columna.HeaderText
+                    };
                 FiltrarProductos();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error al cargar productos: " + ex.Message);
+                MensajesInterfaz.Mostrar("Error al cargar productos: " + ex.Message);
             }
         }
 
@@ -72,7 +81,7 @@ namespace Sistema_ERP.Vistas
         {
             if (dgvProductos.CurrentRow?.DataBoundItem is not DataRowView fila)
             {
-                MessageBox.Show(this, "Seleccione un registro de la tabla.", "Desactivar");
+                MensajesInterfaz.Mostrar(this, "Seleccione un registro de la tabla.", "Desactivar");
                 return;
             }
             using var dialogo = new MotivoDesactivacion(Convert.ToString(fila["nombre"]) ?? "", "producto");
@@ -80,12 +89,12 @@ namespace Sistema_ERP.Vistas
             try
             {
                 if (!ProductoDatos.Desactivar(Convert.ToInt32(fila["id_producto"]), dialogo.Motivo))
-                    MessageBox.Show(this, "El registro ya esta inactivo o no esta disponible.", "Desactivar");
+                    MensajesInterfaz.Mostrar(this, "El registro ya está inactivo o no está disponible.", "Desactivar");
                 CargarDatos();
             }
             catch (Exception)
             {
-                MessageBox.Show(this, "No se pudo desactivar el registro.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MensajesInterfaz.Mostrar(this, "No se pudo desactivar el registro.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

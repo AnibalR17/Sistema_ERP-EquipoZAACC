@@ -24,7 +24,7 @@ internal static class PermisosInterfaz
             catch (Exception ex)
             {
                 vista.Enabled = false;
-                MessageBox.Show(vista, "No se pudo autorizar el acceso. " + ex.Message, "Acceso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MensajesInterfaz.Mostrar(vista, "No se pudo autorizar el acceso. " + ex.Message, "Acceso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 if (vista is Form formulario) formulario.Close(); else vista.Hide();
             }
         }

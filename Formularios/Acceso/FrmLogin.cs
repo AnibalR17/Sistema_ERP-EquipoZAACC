@@ -20,7 +20,7 @@ namespace LoginERP
             lblMarca.Size = new Size(300, 44);
             lblSubtitulo.Text = IdentidadVisual.Lema;
             lblSubtitulo.ForeColor = ProductoEstilo.TextoNaranja;
-            lblPie.Text = $"© 2026 {IdentidadVisual.Nombre} · v1.0";
+            lblPie.Text = $"© 2026 {IdentidadVisual.Nombre} · v{typeof(FrmLogin).Assembly.GetName().Version}";
         }
         private void FrmLogin_Load(object sender, EventArgs e) { if (!ModoDiseno.Activo(this)) txtUsuario.Focus(); }
         private void pnlLogin_Paint(object sender, PaintEventArgs e) { }
@@ -41,7 +41,7 @@ namespace LoginERP
 
             trabajando = true;
             btnIngresar.Enabled = txtUsuario.Enabled = txtClave.Enabled = txtConfirmacion.Enabled = false;
-            lblEstado.Text = "Validando acceso...";
+            MensajesInterfaz.Actualizar(lblEstado, "Validando acceso...");
             try
             {
                 if (pendiente != null)
@@ -71,7 +71,7 @@ namespace LoginERP
                     lblRol.Text = "Confirmar nueva contraseña";
                     lblClave.Text = "Nueva contraseña (12–128 caracteres)";
                     btnIngresar.Text = "Cambiar contraseña e ingresar";
-                    lblEstado.Text = "Debes cambiar tu contraseña antes de entrar.";
+                    MensajesInterfaz.Actualizar(lblEstado, "Debes cambiar tu contraseña antes de entrar.");
                 }
                 else
                 {
@@ -103,8 +103,7 @@ namespace LoginERP
 
             trabajando = true;
             btnIngresar.Enabled = btnUsarPasskey.Enabled = txtUsuario.Enabled = txtClave.Enabled = false;
-            lblEstado.ForeColor = Color.FromArgb(110, 110, 110);
-            lblEstado.Text = "Confirma el acceso en Windows Hello, el teléfono o la llave de seguridad…";
+            MensajesInterfaz.Actualizar(lblEstado, "Confirma el acceso en Windows Hello, el teléfono o la llave de seguridad…");
             try
             {
                 var respuesta = AccesoDatos.IngresarConPasskey(usuario, Handle);
@@ -133,8 +132,7 @@ namespace LoginERP
 
         private void MostrarError(string mensaje)
         {
-            lblEstado.ForeColor = ProductoEstilo.Error;
-            lblEstado.Text = mensaje;
+            MensajesInterfaz.Actualizar(lblEstado, mensaje, error: true);
             txtClave.Clear();
             txtConfirmacion.Clear();
         }

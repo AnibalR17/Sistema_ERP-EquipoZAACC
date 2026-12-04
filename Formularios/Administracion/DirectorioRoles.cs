@@ -63,11 +63,12 @@ namespace Sistema_ERP
                 vista = DirectorioDatos.Listar(tipoActual, inactivos.Checked).DefaultView;
                 tabla.DataSource = vista; Filtrar();
                 if (tipoActual == TipoDirectorio.Empleados && tienda.Items.Count == 0)
-                    Mensaje("Registra una tienda activa en Configuracion antes de agregar empleados.", true);
+                    Mensaje("Registra una tienda activa en Configuración antes de agregar empleados.", true);
             }
             catch (Exception ex)
             {
-                vista = null; tabla.DataSource = null; Limpiar(false); contador.Text = "No se pudieron cargar los registros";
+                vista = null; tabla.DataSource = null; Limpiar(false);
+                MensajesInterfaz.Actualizar(contador, "No se pudieron cargar los registros", error: true, notificar: false);
                 Mensaje("No se pudo cargar el directorio. " + ex.Message, true);
             }
         }
@@ -85,7 +86,7 @@ namespace Sistema_ERP
         {
             tabla.ClearSelection(); idSeleccionado = null; seleccionActiva = false;
             foreach (TextBox campo in new[] { nombre, identificador, telefono, correo, direccion, contacto }) campo.Clear();
-            tienda.SelectedIndex = -1; estado.Text = ""; ActualizarBotones(); if (enfocar) nombre.Focus();
+            tienda.SelectedIndex = -1; MensajesInterfaz.Actualizar(estado, ""); ActualizarBotones(); if (enfocar) nombre.Focus();
         }
 
         private void Seleccionar()
@@ -101,7 +102,7 @@ namespace Sistema_ERP
                     tiendas.Rows.Add(idTienda, Convert.ToString(fila["Tienda"]) + " (inactiva)");
                 tienda.SelectedValue = idTienda;
             }
-            estado.Text = ""; ActualizarBotones();
+            MensajesInterfaz.Actualizar(estado, ""); ActualizarBotones();
         }
 
         private void Guardar(bool editar)
@@ -114,12 +115,12 @@ namespace Sistema_ERP
                 if (editar)
                 {
                     if (!DirectorioDatos.Editar(tipoActual, idSeleccionado!.Value, nombre.Text, telefono.Text, correo.Text, identificador.Text, direccion.Text, contacto.Text, idTienda))
-                    { Cargar(); Mensaje("El registro ya no esta disponible para actualizar.", true); return; }
+                    { Cargar(); Mensaje("El registro ya no está disponible para actualizar.", true); return; }
                 }
                 else DirectorioDatos.Agregar(tipoActual, nombre.Text, telefono.Text, correo.Text, identificador.Text, direccion.Text, contacto.Text, idTienda);
                 Cargar(); Mensaje(editar ? "Registro actualizado correctamente." : "Registro guardado correctamente.");
             }
-            catch (SqlException ex) when (ex.Number is 2601 or 2627) { Mensaje("Ya existe un registro con ese documento, RTN o codigo, incluso si esta inactivo.", true); identificador.Focus(); }
+            catch (SqlException ex) when (ex.Number is 2601 or 2627) { Mensaje("Ya existe un registro con ese documento, RTN o código, incluso si está inactivo.", true); identificador.Focus(); }
             catch (ArgumentException ex) { Mensaje(ex.Message, true); }
             catch (Exception ex) { Mensaje("No se pudo guardar. " + ex.Message, true); }
             finally { ActualizarBotones(); }
@@ -131,7 +132,7 @@ namespace Sistema_ERP
             string motivo = "";
             if (activar)
             {
-                if (MessageBox.Show(this, $"Reactivar a {nombre.Text}?", "Reactivar registro", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                if (MensajesInterfaz.Mostrar(this, $"¿Reactivar a {nombre.Text}?", "Reactivar registro", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
                     MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             }
             else
@@ -145,7 +146,7 @@ namespace Sistema_ERP
             try
             {
                 bool cambiado = activar ? DirectorioDatos.Reactivar(tipoActual, id) : DirectorioDatos.Desactivar(tipoActual, id, motivo);
-                Cargar(); Mensaje(cambiado ? (activar ? "Registro reactivado correctamente." : "Registro desactivado correctamente.") : "El registro ya cambio de estado.");
+                Cargar(); Mensaje(cambiado ? (activar ? "Registro reactivado correctamente." : "Registro desactivado correctamente.") : "El registro ya cambió de estado.", error: !cambiado);
             }
             catch (Exception ex) { Mensaje("No se pudo cambiar el estado. " + ex.Message, true); }
             finally { ActualizarBotones(); }
@@ -155,10 +156,10 @@ namespace Sistema_ERP
         {
             if (vista is null) return;
             BusquedaDatos.Filtrar(vista, buscar.Text, tabla);
-            Limpiar(false); contador.Text = $"Mostrando {vista.Count} registros";
+            Limpiar(false); MensajesInterfaz.Actualizar(contador, $"Mostrando {vista.Count} registros");
         }
 
-        private void Mensaje(string texto, bool error = false) { estado.Text = texto; estado.ForeColor = error ? ProductoEstilo.Error : ProductoEstilo.Exito; }
+        private void Mensaje(string texto, bool error = false) => MensajesInterfaz.Actualizar(estado, texto, error, exito: !error);
 
     }
 }

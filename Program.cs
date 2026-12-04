@@ -27,7 +27,7 @@
                 try { AccesoDatos.Cerrar(acceso); }
                 catch (Exception)
                 {
-                    MessageBox.Show("No se pudo confirmar el cierre de la sesión en la base de datos. La sesión caducará automáticamente.", "Sesión", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MensajesInterfaz.Mostrar("No se pudo confirmar el cierre de la sesión en la base de datos. La sesión caducará automáticamente.", "Sesión", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 if (!principal.VolverAlAcceso) break;
             }
@@ -104,12 +104,12 @@
 
             if (ventana.ShowDialog() != DialogResult.OK)
             {
-                MessageBox.Show(error?.Message ?? "No se pudo verificar la base de datos.",
+                MensajesInterfaz.Mostrar(error?.Message ?? "No se pudo verificar la base de datos.",
                     "Preparación de la base ERP", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
             if (cambios)
-                MessageBox.Show("La base ERP quedó preparada. Se aplicaron el esquema o los scripts que hacían falta.",
+                MensajesInterfaz.Mostrar("La base ERP quedó preparada. Se aplicaron el esquema o los scripts que hacían falta.",
                     "Preparación completada", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return true;
         }

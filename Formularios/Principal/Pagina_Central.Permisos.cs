@@ -64,7 +64,7 @@ public partial class Pagina_Central
         catch (Exception ex)
         {
             RetirarPantalla(clave, pantalla);
-            MessageBox.Show(this, "No se pudo autorizar el acceso. " + ex.Message, "Acceso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MensajesInterfaz.Mostrar(this, "No se pudo autorizar el acceso. " + ex.Message, "Acceso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally { validandoPantalla = false; }
     }

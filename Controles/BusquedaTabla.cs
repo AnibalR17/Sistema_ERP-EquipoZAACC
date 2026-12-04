@@ -85,7 +85,7 @@ internal sealed class BusquedaTabla : UserControl
 
     private void Aplicar()
     {
-        if (actualizando || vista is null) { if (vista is null) resultado.Text = ""; return; }
+        if (actualizando || vista is null) { if (vista is null) MensajesInterfaz.Actualizar(resultado, ""); return; }
         if (!tabla.EndEdit()) return;
         actualizando = true;
         try
@@ -100,17 +100,17 @@ internal sealed class BusquedaTabla : UserControl
                     string rango = fechas.Rango.Expresion(fecha);
                     if (rango.Length > 0) filtro = filtro.Length == 0 ? rango : $"({filtro}) AND ({rango})";
                 }
-                catch (ArgumentException ex) { vista.RowFilter = "1 = 0"; resultado.Text = ex.Message; return; }
+                catch (ArgumentException ex) { vista.RowFilter = "1 = 0"; MensajesInterfaz.Actualizar(resultado, ex.Message, error: true); return; }
             }
             vista.RowFilter = filtroBase.Length == 0 ? filtro : filtro.Length == 0 ? filtroBase : $"({filtroBase}) AND ({filtro})";
-            resultado.Text = $"{vista.Count} filas";
+            MensajesInterfaz.Actualizar(resultado, $"{vista.Count} filas");
         }
         finally { actualizando = false; }
     }
 
     private void VistaCambiada(object? sender, System.ComponentModel.ListChangedEventArgs e)
     {
-        if (!actualizando && vista is not null) resultado.Text = $"{vista.Count} filas";
+        if (!actualizando && vista is not null) MensajesInterfaz.Actualizar(resultado, $"{vista.Count} filas");
     }
 
     protected override void Dispose(bool disposing)

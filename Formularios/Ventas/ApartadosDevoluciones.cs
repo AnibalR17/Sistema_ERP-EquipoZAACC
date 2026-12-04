@@ -89,7 +89,13 @@ public sealed partial class ApartadosDevoluciones : PantallaMaqueta
             if (dato.ColumnName is "version_fila" or "id_tienda" or "id_cliente" or "id_venta") continue;
             var columna = new DataGridViewTextBoxColumn
             {
-                Name = dato.ColumnName, HeaderText = dato.ColumnName, DataPropertyName = dato.ColumnName,
+                Name = dato.ColumnName, DataPropertyName = dato.ColumnName,
+                HeaderText = dato.ColumnName switch
+                {
+                    "FechaUTC" => "Fecha UTC", "VenceUTC" => "Vence UTC",
+                    "Metodo" => "Método", "PagoVenta" => "Pago de venta", "TasaISV" => "Tasa ISV",
+                    _ => dato.ColumnName
+                },
                 ValueType = dato.DataType, MinimumWidth = dato.DataType == typeof(DateTime) ? 140 : 80
             };
             if (dato.DataType == typeof(decimal)) columna.DefaultCellStyle.Format = "'L '#,##0.00";
@@ -101,8 +107,12 @@ public sealed partial class ApartadosDevoluciones : PantallaMaqueta
     {
         if (ocupado) return;
         ocupado = true; UseWaitCursor = true;
-        try { accion(); mensaje.ForeColor = ProductoEstilo.Exito; }
-        catch (Exception ex) { mensaje.ForeColor = ProductoEstilo.Error; mensaje.Text = ex.Message; MessageBox.Show(this, ex.Message, "Apartados y devoluciones", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        try { accion(); MensajesInterfaz.Actualizar(mensaje, mensaje.Text, exito: true); }
+        catch (Exception ex)
+        {
+            MensajesInterfaz.Actualizar(mensaje, ex.Message, error: true, notificar: false);
+            MensajesInterfaz.Mostrar(this, ex.Message, "Apartados y devoluciones", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
         finally { ocupado = false; UseWaitCursor = false; ActualizarAcciones(); }
     }
     private void ActualizarAcciones()
@@ -178,7 +188,7 @@ public sealed partial class ApartadosDevoluciones : PantallaMaqueta
     private void ConfirmarDevolucion()
     {
         var d = Seleccion(devoluciones); if (d is null) return;
-        if (MessageBox.Show(this, "¿Confirmar la devolución y reintegrar las unidades marcadas al inventario?", "Confirmar devolución", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        if (MensajesInterfaz.Mostrar(this, "¿Confirmar la devolución y reintegrar las unidades marcadas al inventario?", "Confirmar devolución", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
         DevolucionDatos.Confirmar(Numero(d), Version(d)); CargarListas(); mensaje.Text = "Devolución confirmada. Puedes registrar el reembolso.";
     }
     private void AnularDevolucion()
@@ -210,7 +220,11 @@ public sealed partial class ApartadosDevoluciones : PantallaMaqueta
     {
         using var ventana = new FormularioTematico { Text = titulo, Size = new Size(570, 290), StartPosition = FormStartPosition.CenterParent, Padding = new Padding(16) };
         var texto = new TextBox { Multiline = true, MaxLength = 500, Dock = DockStyle.Fill, PlaceholderText = "Escribe el motivo de la operación" };
-        var aceptar = Accion("Confirmar", () => { if (RegistrarMotivoValidacion.CapturaValida(texto.Text)) ventana.DialogResult = DialogResult.OK; else texto.Focus(); }); aceptar.Dock = DockStyle.Bottom;
+        var aceptar = Accion("Confirmar", () =>
+        {
+            try { RegistrarMotivoValidacion.Validar(texto.Text); ventana.DialogResult = DialogResult.OK; }
+            catch (ArgumentException ex) { MensajesInterfaz.Mostrar(ventana, ex.Message, "Revisa el motivo"); texto.Focus(); }
+        }); aceptar.Dock = DockStyle.Bottom;
         ventana.Controls.Add(texto); ventana.Controls.Add(aceptar); return ventana.ShowDialog(this) == DialogResult.OK ? texto.Text.Trim() : null;
     }
 }

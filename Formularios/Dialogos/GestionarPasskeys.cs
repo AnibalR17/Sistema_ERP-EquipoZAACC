@@ -89,7 +89,7 @@ internal sealed class GestionarPasskeys : FormularioTematico
         catch (Exception ex)
         {
             MostrarEstado("No se pudo completar el registro del passkey.", true);
-            MessageBox.Show(this,
+            MensajesInterfaz.Mostrar(this,
                 $"No se pudo completar el registro del passkey.\n\n{ex.Message}\n\nSi el error menciona PasskeyUsuario, aplica Datos/Migraciones/006_passkeys.sql.",
                 "Error al registrar passkey", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
@@ -104,7 +104,7 @@ internal sealed class GestionarPasskeys : FormularioTematico
             return;
         }
         if (!ValidarClave()) return;
-        if (MessageBox.Show(this, $"¿Revocar «{seleccionado.Nombre}»? Ya no podrá usarse para iniciar sesión.",
+        if (MensajesInterfaz.Mostrar(this, $"¿Revocar «{seleccionado.Nombre}»? Ya no podrá usarse para iniciar sesión.",
             "Revocar passkey", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
         {
             clave.Clear();
@@ -171,7 +171,6 @@ internal sealed class GestionarPasskeys : FormularioTematico
 
     private void MostrarEstado(string mensaje, bool error)
     {
-        estado.Text = mensaje;
-        estado.ForeColor = error ? ProductoEstilo.Error : SystemColors.GrayText;
+        MensajesInterfaz.Actualizar(estado, mensaje, error);
     }
 }

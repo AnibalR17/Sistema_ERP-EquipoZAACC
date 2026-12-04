@@ -346,7 +346,7 @@ internal sealed class ConfiguracionConexionInicial : FormularioTematico
             string resultado = await Task.Run(() => ValidadorConexion.Verificar(cadena));
             bool sigueVigente = string.Equals(cadena, CrearCadenaConexion(), StringComparison.Ordinal);
             cadenaProbada = sigueVigente ? cadena : null;
-            MostrarEstado(sigueVigente ? resultado : "Los datos cambiaron durante la prueba. Vuelve a probar.", exito: sigueVigente);
+            MostrarEstado(sigueVigente ? resultado : "Los datos cambiaron durante la prueba. Vuelve a probar.", error: !sigueVigente, exito: sigueVigente);
             return sigueVigente;
         }
         catch (Exception ex)
@@ -393,7 +393,6 @@ internal sealed class ConfiguracionConexionInicial : FormularioTematico
 
     private void MostrarEstado(string mensaje, bool error = false, bool exito = false)
     {
-        estado.Text = mensaje;
-        estado.ForeColor = error ? ProductoEstilo.Error : exito ? ProductoEstilo.Exito : ProductoEstilo.TextoSecundario;
+        MensajesInterfaz.Actualizar(estado, mensaje, error, exito);
     }
 }

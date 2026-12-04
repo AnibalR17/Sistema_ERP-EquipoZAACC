@@ -84,7 +84,7 @@ namespace Sistema_ERP
                 {
                     disponible = false; vista = null; tabla.DataSource = null;
                     idSeleccionado = null; version = null; contrasena.Clear(); confirmar.Clear();
-                    contador.Text = "No se pudieron cargar los registros";
+                    MensajesInterfaz.Actualizar(contador, "No se pudieron cargar los registros", error: true, notificar: false);
                     throw;
                 }
                 finally { cargando = false; Botones(); }
@@ -96,7 +96,7 @@ namespace Sistema_ERP
             disponible = false;
             tabla.ClearSelection(); idSeleccionado = null; version = null; activo = false;
             primero.Clear(); segundo.Clear(); descripcion.Clear(); contrasena.Clear(); confirmar.Clear();
-            empleado.SelectedIndex = -1; estado.Text = "";
+            empleado.SelectedIndex = -1; MensajesInterfaz.Actualizar(estado, "");
             CargarAsignaciones(); disponible = true; Botones();
         }
 
@@ -122,7 +122,7 @@ namespace Sistema_ERP
             Botones();
             CargarAsignaciones();
             disponible = true;
-            estado.Text = ""; Botones();
+            MensajesInterfaz.Actualizar(estado, ""); Botones();
         }
 
         private void CargarAsignaciones()
@@ -261,7 +261,7 @@ namespace Sistema_ERP
         {
             if (vista is null) return;
             BusquedaDatos.Filtrar(vista, buscar.Text, tabla);
-            contador.Text = $"{vista.Count} registros";
+            MensajesInterfaz.Actualizar(contador, $"{vista.Count} registros");
         }
 
         private void Botones()
@@ -287,8 +287,7 @@ namespace Sistema_ERP
 
         private void Mensaje(string texto, bool error = false)
         {
-            estado.Text = texto;
-            estado.ForeColor = error ? ProductoEstilo.Error : ProductoEstilo.Exito;
+            MensajesInterfaz.Actualizar(estado, texto, error, exito: !error);
         }
     }
 }

@@ -37,7 +37,7 @@ namespace Sistema_ERP
         {
             if (cargandoInventario || ModoDiseno.Activo(this)) return;
             cargandoInventario = true; ActualizarAccionesInventario();
-            estadoInventario.Text = "Consultando inventario...";
+            MensajesInterfaz.Actualizar(estadoInventario, "Consultando inventario...");
             existenciasInventario.DataSource = historialInventario.DataSource = null;
             try
             {
@@ -58,10 +58,10 @@ namespace Sistema_ERP
                 if (IsDisposed) return;
                 existenciasInventario.DataSource = resultado.Item1;
                 historialInventario.DataSource = resultado.Item2;
-                resumenInventario.Text = $"{resultado.Item1.Rows.Count} productos · {resultado.Item2.Rows.Count} movimientos en el intervalo. Las existencias son actuales.";
+                MensajesInterfaz.Actualizar(resumenInventario, $"{resultado.Item1.Rows.Count} productos · {resultado.Item2.Rows.Count} movimientos en el intervalo. Las existencias son actuales.");
                 MensajeInventario("Datos actualizados. Las existencias son de solo lectura. Puedes cambiar el umbral de stock mínimo para avisos.");
             }
-            catch (Exception ex) { if (!IsDisposed) { resumenInventario.Text = "Sin datos cargados"; MensajeInventario(ex.Message, true); } }
+            catch (Exception ex) { if (!IsDisposed) { MensajesInterfaz.Actualizar(resumenInventario, "Sin datos cargados", error: true, notificar: false); MensajeInventario(ex.Message, true); } }
             finally { if (!IsDisposed) { cargandoInventario = false; SeleccionarExistencia(); ActualizarAccionesInventario(); } }
         }
 
@@ -94,8 +94,7 @@ namespace Sistema_ERP
 
         private void MensajeInventario(string mensaje, bool error = false)
         {
-            estadoInventario.Text = mensaje;
-            estadoInventario.ForeColor = error ? ProductoEstilo.Error : ProductoEstilo.Exito;
+            MensajesInterfaz.Actualizar(estadoInventario, mensaje, error, exito: !error);
         }
     }
 }

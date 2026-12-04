@@ -26,7 +26,7 @@ namespace Sistema_ERP
             {
                 acceso = null;
                 VolverAlAcceso = true;
-                MessageBox.Show(this, "No se pudieron verificar los permisos. " + ex.Message, "Acceso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MensajesInterfaz.Mostrar(this, "No se pudieron verificar los permisos. " + ex.Message, "Acceso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             comprobarSesion.Tick += async (_, _) =>
@@ -44,7 +44,7 @@ namespace Sistema_ERP
                 if (IsDisposed) return;
                 if (!vigente)
                 {
-                    MessageBox.Show(this, "La sesión terminó o no pudo verificarse. Inicia sesión nuevamente.", "Sesión", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MensajesInterfaz.Mostrar(this, "La sesión terminó o no pudo verificarse. Inicia sesión nuevamente.", "Sesión", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     VolverAlAcceso = true;
                     Close();
                 }
@@ -171,7 +171,7 @@ namespace Sistema_ERP
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this,
+                MensajesInterfaz.Mostrar(this,
                     "No se pudo abrir la ventana de gráficos. " + ex.Message,
                     "Gráficos en R", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
@@ -274,12 +274,12 @@ namespace Sistema_ERP
             try { AuditoriaDatos.RegistrarNavegacion(clave); }
             catch (UnauthorizedAccessException ex)
             {
-                MessageBox.Show(this, ex.Message, "Acceso denegado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MensajesInterfaz.Mostrar(this, ex.Message, "Acceso denegado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo registrar el acceso en la bitácora. " + ex.Message,
+                MensajesInterfaz.Mostrar(this, "No se pudo registrar el acceso en la bitácora. " + ex.Message,
                     "Auditoría", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -326,7 +326,7 @@ namespace Sistema_ERP
         }
 
         private void catalogButton_Click(object? sender, EventArgs e) =>
-            MostrarPantalla("Catalogo", catalogButton, () => CrearPantalla(new Catalogo_Productos(), "Catalogo"));
+            MostrarPantalla("Catalogo", catalogButton, () => CrearPantalla(new Catalogo_Productos(), "Catálogo"));
 
         private void MostrarInicio() =>
             MostrarPantalla("Inicio", homeButton, () => inicio!);
@@ -341,7 +341,7 @@ namespace Sistema_ERP
             MostrarPantalla("Traspasos", transferButton, () => CrearPantalla(new Traspaso_Tiendas(), "Traspasos"));
 
         private void MostrarValidacion() =>
-            MostrarPantalla("Validacion", validationButton, () => CrearPantalla(new Validacion_Traspasos(), "Validacion"));
+            MostrarPantalla("Validacion", validationButton, () => CrearPantalla(new Validacion_Traspasos(), "Validación"));
 
         private void returnsButton_Click(object? sender, EventArgs e) =>
             MostrarPantalla("Apartados y devoluciones", returnsButton, () => new ApartadosDevoluciones());

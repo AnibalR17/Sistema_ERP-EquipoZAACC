@@ -75,7 +75,7 @@
             for (int i = 0; i < 3; i++) formulario.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
 
             formulario.Controls.Add(Etiqueta("Nombre *"), 0, 0);
-            formulario.Controls.Add(Etiqueta("Telefono"), 1, 0);
+            formulario.Controls.Add(Etiqueta("Teléfono"), 1, 0);
             formulario.Controls.Add(Etiqueta("Correo"), 2, 0);
 
             foreach (TextBox t in new[] { txtNombreCliente, txtTelefonoCliente, txtCorreoCliente })

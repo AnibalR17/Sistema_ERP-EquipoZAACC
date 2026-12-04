@@ -94,7 +94,7 @@ internal static class GuardarDirectorioValidacion
         ValidacionDatos.Texto(direccion.Trim(), 300, "Dirección", false);
         ValidacionDatos.Texto(contacto.Trim(), 150, "Contacto", false);
         if (tipo == TipoDirectorio.Empleados && !ValidacionDatos.IdValido(tienda))
-            throw new ArgumentException("Introduce el codigo y selecciona la tienda del empleado.");
+            throw new ArgumentException("Introduce el código y selecciona la tienda del empleado.");
         if (tipo == TipoDirectorio.Clientes) ValidacionDatos.Ascii(identificador, "El documento fiscal");
     }
 }
@@ -112,14 +112,14 @@ internal static class GuardarProductoValidacion
         ErrorCampoValidacion.Comprobar("CodigoBarras", () => Codigo(codigo));
         ErrorCampoValidacion.Comprobar("Nombre", () => Nombre(nombre));
         ErrorCampoValidacion.Comprobar("PrecioUnitario", () => Precio(precio));
-        if (!ValidacionDatos.IdValido(categoria)) throw new ErrorCampoValidacion("IdCategoria", "Seleccione una categoria.");
+        if (!ValidacionDatos.IdValido(categoria)) throw new ErrorCampoValidacion("IdCategoria", "Seleccione una categoría.");
         if (!ValidacionDatos.IdValido(proveedor)) throw new ErrorCampoValidacion("IdProveedor", "Seleccione un proveedor.");
         return (categoria!.Value, proveedor!.Value);
     }
 
     internal static void CodigoDisponible(bool existe)
     {
-        if (existe) throw new ErrorCampoValidacion("CodigoBarras", "Ya existe un producto con ese codigo de barras.");
+        if (existe) throw new ErrorCampoValidacion("CodigoBarras", "Ya existe un producto con ese código de barras.");
     }
 
     internal static void Validar(Producto producto)

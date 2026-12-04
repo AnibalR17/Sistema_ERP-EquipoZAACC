@@ -53,7 +53,7 @@ namespace Sistema_ERP
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudieron cargar las categorias y proveedores.\n" + ex.Message,
+                MensajesInterfaz.Mostrar(this, "No se pudieron cargar las categorías y los proveedores.\n" + ex.Message,
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 DialogResult = DialogResult.Cancel;
                 return;
@@ -138,7 +138,7 @@ namespace Sistema_ERP
             }
             catch (SqlException)
             {
-                MessageBox.Show(this, "No se pudo guardar el producto. Verifique la conexion a la base de datos.",
+                MensajesInterfaz.Mostrar(this, "No se pudo guardar el producto. Verifique la conexión a la base de datos.",
                     "Error de base de datos", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -163,7 +163,7 @@ namespace Sistema_ERP
 
         private void Error(string mensaje, Control foco)
         {
-            MessageBox.Show(this, mensaje, "Validacion", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MensajesInterfaz.Mostrar(this, mensaje, "Validación", MessageBoxButtons.OK, MessageBoxIcon.Error);
             foco.Focus();
         }
     }

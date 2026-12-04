@@ -32,28 +32,26 @@ namespace Sistema_ERP
             if (cargando || ModoDiseno.Activo(this)) return;
             cargando = true;
             actualizar.Enabled = false;
-            estado.ForeColor = ProductoEstilo.TextoSecundario;
-            estado.Text = "Consultando existencias por tienda...";
-            resumen.Text = "Consultando alertas...";
+            MensajesInterfaz.Actualizar(estado, "Consultando existencias por tienda...");
+            MensajesInterfaz.Actualizar(resumen, "Consultando alertas...");
             tablaAlertas.DataSource = null;
             try
             {
                 DataTable datos = await cargar();
                 if (IsDisposed || Disposing) return;
                 tablaAlertas.DataSource = datos;
-                resumen.Text = datos.Rows.Count == 0
+                MensajesInterfaz.Actualizar(resumen, datos.Rows.Count == 0
                     ? "No hay alertas de stock con el criterio indicado."
-                    : $"{datos.Rows.Count} {(datos.Rows.Count == 1 ? "producto por tienda requiere" : "productos por tienda requieren")} revisión.";
-                estado.Text = $"Datos consultados: {DateTime.Now:dd/MM/yyyy HH:mm:ss}. Reiniciar vuelve a consultar las existencias actuales.";
+                    : $"{datos.Rows.Count} {(datos.Rows.Count == 1 ? "producto por tienda requiere" : "productos por tienda requieren")} revisión.");
+                MensajesInterfaz.Actualizar(estado, $"Datos consultados: {DateTime.Now:dd/MM/yyyy HH:mm:ss}. Reiniciar vuelve a consultar las existencias actuales.");
                 Actualizadas?.Invoke(datos);
             }
             catch (Exception ex)
             {
                 if (IsDisposed || Disposing) return;
                 tablaAlertas.DataSource = null;
-                resumen.Text = "No se pudieron consultar las alertas.";
-                estado.ForeColor = ProductoEstilo.Error;
-                estado.Text = ex.Message;
+                MensajesInterfaz.Actualizar(resumen, "No se pudieron consultar las alertas.", error: true, notificar: false);
+                MensajesInterfaz.Actualizar(estado, ex.Message, error: true);
                 ErrorCarga?.Invoke();
             }
             finally

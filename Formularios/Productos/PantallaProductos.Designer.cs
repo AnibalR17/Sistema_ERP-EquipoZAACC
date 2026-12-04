@@ -73,7 +73,7 @@
             lblTitulo.Name = "lblTitulo";
             lblTitulo.Size = new System.Drawing.Size(1436, 60);
             lblTitulo.TabIndex = 0;
-            lblTitulo.Text = "Catalogo de Productos";
+            lblTitulo.Text = "Catálogo de productos";
             lblTitulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
             // pnlInfo
@@ -98,7 +98,7 @@
             lblInfo.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
             lblInfo.Size = new System.Drawing.Size(1436, 45);
             lblInfo.TabIndex = 0;
-            lblInfo.Text = "Gestion de articulos, precios de venta, costos y control de stock actual.";
+            lblInfo.Text = "Gestión de artículos, precios de venta, costos y control de stock actual.";
             lblInfo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
             // pnlAcciones
@@ -171,7 +171,7 @@
             txtBuscar.Location = new System.Drawing.Point(400, 4);
             txtBuscar.Margin = new System.Windows.Forms.Padding(0, 4, 0, 0);
             txtBuscar.Name = "txtBuscar";
-            txtBuscar.PlaceholderText = "Buscar producto por codigo o nombre...";
+            txtBuscar.PlaceholderText = "Buscar producto por código o nombre...";
             txtBuscar.Size = new System.Drawing.Size(400, 34);
             txtBuscar.TabIndex = 3;
             //
@@ -210,7 +210,7 @@
             Font = new System.Drawing.Font("Segoe UI", 11F);
             Name = "PantallaProductos";
             Padding = new System.Windows.Forms.Padding(32, 34, 32, 36);
-            Text = "Catalogo de Productos";
+            Text = "Catálogo de productos";
             WindowState = FormWindowState.Maximized;
             Load += PantallaProductos_Load;
             mainLayout.ResumeLayout(false);

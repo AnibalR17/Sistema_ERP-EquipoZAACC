@@ -5,7 +5,7 @@ namespace Sistema_ERP;
 
 public sealed partial class CargaMasiva : PantallaMaqueta
 {
-    private const string textoSeleccionArchivo = "Arrastra tu archivo .xlsx aqui o haz clic para seleccionar";
+    private const string textoSeleccionArchivo = "Arrastra tu archivo .xlsx aquí o haz clic para seleccionar";
     private DataGridView dgvPrevia = new();
     private Button btnImportar = new();
     private readonly Button btnCancelarCarga = new() { Name = "cancelarCarga", Text = "Cancelar carga", Enabled = false };
@@ -26,7 +26,7 @@ public sealed partial class CargaMasiva : PantallaMaqueta
     private readonly TabPage tabPrevisualizacion = new("Vista previa del archivo") { BackColor = Color.White };
     private readonly ComboBox cmbTiendaImportacion = new() { Name = "tiendaStockInicial", DropDownStyle = ComboBoxStyle.DropDownList, Width = 300 };
 
-    public CargaMasiva() : base("Carga masiva", "Importacion desde Excel", "Sube un .xlsx, revisa la previsualizacion (rojo = error) y resuelve duplicados antes de importar.")
+    public CargaMasiva() : base("Carga masiva", "Importación desde Excel", "Sube un .xlsx, revisa la previsualización (rojo = error) y resuelve duplicados antes de importar.")
     {
         var filas = Filas(120, 90, -100);
 
@@ -68,8 +68,8 @@ public sealed partial class CargaMasiva : PantallaMaqueta
         {
             using var guardar = new SaveFileDialog { Filter = "Libro de Excel (*.xlsx)|*.xlsx", FileName = "Plantilla_carga_masiva.xlsx" };
             if (guardar.ShowDialog(this) != DialogResult.OK) return;
-            try { CargaMasivaPlantilla.Crear(guardar.FileName); MessageBox.Show(this, "Plantilla creada. Completa la primera hoja y conserva sus encabezados."); }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Plantilla", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            try { CargaMasivaPlantilla.Crear(guardar.FileName); MensajesInterfaz.Mostrar(this, "Plantilla creada. Completa la primera hoja y conserva sus encabezados.", "Plantilla", MessageBoxButtons.OK, MessageBoxIcon.Information); }
+            catch (Exception ex) { MensajesInterfaz.Mostrar(this, ex.Message, "Plantilla", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         };
         barra.Controls.Add(plantilla); opciones.Controls.Add(barra, 0, 0);
         RecargaManual.Agregar(barra, () =>
@@ -84,7 +84,7 @@ public sealed partial class CargaMasiva : PantallaMaqueta
         dgvPrevia.Dock = DockStyle.Fill;
         layoutTabla.Controls.Add(BusquedaTabla.Crear(dgvPrevia), 0, 0);
 
-        lblResumen.Text = "";
+        MensajesInterfaz.Actualizar(lblResumen, "");
         lblResumen.Dock = DockStyle.Fill;
         lblResumen.TextAlign = ContentAlignment.MiddleLeft;
         layoutTabla.Controls.Add(lblResumen, 0, 1);
@@ -96,7 +96,7 @@ public sealed partial class CargaMasiva : PantallaMaqueta
         btnCancelarCarga.Click += (_, _) =>
         {
             ReiniciarPrevisualizacion();
-            lblResumen.Text = "Carga cancelada. Selecciona otro archivo para continuar.";
+            MensajesInterfaz.Actualizar(lblResumen, "Carga cancelada. Selecciona otro archivo para continuar.");
         };
         var accionesCarga = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
         accionesCarga.ColumnStyles.Add(new(SizeType.Percent, 100)); accionesCarga.ColumnStyles.Add(new(SizeType.Absolute, 180));
@@ -135,7 +135,7 @@ public sealed partial class CargaMasiva : PantallaMaqueta
             ejemplo.Columns["Precio"]!.DefaultCellStyle.Format = "0.00";
             foreach (DataGridViewColumn columna in ejemplo.Columns) columna.MinimumWidth = 115;
         }
-        catch (Exception ex) { descripcion.Text = "No se pudo mostrar el ejemplo. " + ex.Message; }
+        catch (Exception ex) { MensajesInterfaz.Actualizar(descripcion, "No se pudo mostrar el ejemplo. " + ex.Message, error: true); }
     }
 
     protected override void OnLoad(EventArgs e)
@@ -155,6 +155,6 @@ public sealed partial class CargaMasiva : PantallaMaqueta
             cmbTiendaImportacion.SelectedIndex = -1;
             if (anterior is int id) cmbTiendaImportacion.SelectedValue = id;
         }
-        catch (Exception ex) { lblResumen.Text = "No se pudieron cargar las tiendas. " + ex.Message; }
+        catch (Exception ex) { MensajesInterfaz.Actualizar(lblResumen, "No se pudieron cargar las tiendas. " + ex.Message, error: true); }
     }
 }

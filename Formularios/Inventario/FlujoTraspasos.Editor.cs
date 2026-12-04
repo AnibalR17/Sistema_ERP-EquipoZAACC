@@ -21,6 +21,8 @@ namespace Sistema_ERP
                 var notas = new TextBox { Width = 260, MaxLength = 500 };
                 cabecera.Controls.AddRange(new[] { TraspasoEstilo.Campo("Tienda de origen", origen), TraspasoEstilo.Campo("Tienda de destino", destino), TraspasoEstilo.Campo("Observaciones", notas) });
                 var lineas = Tabla();
+                lineas.Name = "lineasTraspaso";
+                var aviso = new Label { Name = "errorTraspaso", Dock = DockStyle.Fill, AutoSize = true };
                 lineas.ReadOnly = false;
                 lineas.AllowUserToAddRows = true;
                 lineas.AllowUserToDeleteRows = true;
@@ -79,7 +81,13 @@ namespace Sistema_ERP
                 {
                     errorEdicion = true;
                     e.ThrowException = false;
-                    MessageBox.Show("Revise el producto, la cantidad entera y el precio numérico.");
+                    e.Cancel = true;
+                    MensajesInterfaz.Actualizar(aviso, "Selecciona un producto e indica una cantidad entera mayor que cero y un precio numérico igual o mayor que cero.", error: true);
+                };
+                lineas.CellEndEdit += (_, _) =>
+                {
+                    errorEdicion = false;
+                    MensajesInterfaz.Actualizar(aviso, "");
                 };
                 lineas.DataSource = datos;
                 bool limpiandoFilas = false;
@@ -150,8 +158,7 @@ namespace Sistema_ERP
                     if (BindingContext?[datos] is CurrencyManager administrador)
                         administrador.EndCurrentEdit();
                     QuitarFilasVacias();
-                    var detalle = datos.Rows.Cast<DataRow>().Where(r => r.RowState != DataRowState.Deleted)
-                        .Select(r => new LineaTraspaso(Convert.ToInt32(r["id_producto"]), Convert.ToInt32(r["cantidad"]), Convert.ToDecimal(r["precio_referencia"]))).ToArray();
+                    var detalle = GuardarTraspasoValidacion.Captura(datos, productos);
                     int tiendaOrigen = origen.SelectedValue is int o ? o : 0;
                     int tiendaDestino = destino.SelectedValue is int d ? d : 0;
                     if (fila == null)
@@ -161,7 +168,7 @@ namespace Sistema_ERP
                         origen.SelectedIndex = -1;
                         destino.SelectedIndex = -1;
                         notas.Clear();
-                        MessageBox.Show($"Traspaso #{numero} creado. Estado: PENDIENTE.", "Traspasos",
+                        MensajesInterfaz.Mostrar($"Traspaso #{numero} creado. Estado: PENDIENTE.", "Traspasos",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     else
@@ -171,15 +178,17 @@ namespace Sistema_ERP
                 });
                 var layout = new TableLayoutPanel
                 {
-                    Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3,
+                    Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4,
                     Margin = Padding.Empty
                 };
                 layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
                 layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
                 layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+                layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
                 layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
                 layout.Controls.Add(cabecera, 0, 0);
                 layout.Controls.Add(TraspasoEstilo.Tarjeta(BusquedaTabla.Crear(lineas)), 0, 1);
+                layout.Controls.Add(aviso, 0, 2);
                 Controls.Add(layout);
                 if (mostrarCabecera)
                     Controls.Add(TraspasoEstilo.Cabecera(Text, fila == null
@@ -231,7 +240,7 @@ namespace Sistema_ERP
                     cerrar.Click += (_, _) => FindForm()?.Close();
                     acciones.Controls.Add(cerrar);
                 }
-                layout.Controls.Add(acciones, 0, 2);
+                layout.Controls.Add(acciones, 0, 3);
                 Load += (_, _) => Ejecutar(() =>
                 {
                     RecargarReferencias();

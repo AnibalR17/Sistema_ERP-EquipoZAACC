@@ -88,10 +88,11 @@ public sealed class PuntoVenta : PantallaMaqueta
         carrito.DataError += (_, e) =>
         {
             e.ThrowException = false; e.Cancel = true;
-            estado.Text = "Escribe una cantidad entera mayor que cero y dentro de las existencias disponibles.";
+            MostrarEstado("Escribe una cantidad entera mayor que cero y dentro de las existencias disponibles.", true);
         };
         carrito.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells;
         carrito.Columns["Importe"]!.HeaderText = "Subtotal";
+        carrito.Columns["TasaISV"]!.HeaderText = "Tasa ISV";
         foreach (string columna in new[] { "Precio", "Importe", "ISV", "Total" }) carrito.Columns[columna]!.DefaultCellStyle.Format = "'L '#,##0.00";
         agregar.Click += (_, _) => Agregar(); productos.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0) Agregar(); };
         codigoEscaneado.KeyDown += CodigoEscaneado_KeyDown;
@@ -171,7 +172,7 @@ public sealed class PuntoVenta : PantallaMaqueta
                 rtnCliente.Text = cliente.SelectedItem is DataRowView fila ? VentaDatos.RtnSugerido(fila["documento_fiscal"]) : "";
             CargarProductos(); ActualizarPago();
         }
-        catch (Exception ex) { estado.Text = "No se pudieron cargar los catálogos."; MessageBox.Show(this, ex.Message, "Facturación", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex) { MostrarEstado("No se pudieron cargar los catálogos. " + ex.Message, true); }
         finally { cargandoCatalogos = false; }
     }
     private void CargarProductos(bool limpiarBusqueda = false)
@@ -182,12 +183,13 @@ public sealed class PuntoVenta : PantallaMaqueta
             if (tienda.SelectedValue is not int id)
             {
                 catalogo = null; productos.DataSource = null;
-                estado.Text = "Selecciona una tienda para cargar sus existencias."; return;
+                MostrarEstado("Selecciona una tienda para cargar sus existencias."); return;
             }
             int? seleccionado = (productos.CurrentRow?.DataBoundItem as DataRowView)?["id_producto"] as int?;
             var actualizado = VentaDatos.Productos(id);
             catalogo = actualizado; productos.DataSource = catalogo.DefaultView;
             productos.Columns["id_producto"]!.Visible = false;
+            productos.Columns["Codigo"]!.HeaderText = "Código";
             productos.Columns["Precio"]!.DefaultCellStyle.Format = "'L '#,##0.00";
             foreach (string columna in new[] { "Existencia", "Reservado", "Disponible" })
             { productos.Columns[columna]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight; productos.Columns[columna]!.DefaultCellStyle.Format = "N0"; }
@@ -198,9 +200,9 @@ public sealed class PuntoVenta : PantallaMaqueta
                     if (fila.DataBoundItem is DataRowView producto && (int)producto["id_producto"] == seleccionado.Value)
                     { productos.CurrentCell = fila.Cells["Producto"]; break; }
             long disponible = catalogo.AsEnumerable().Sum(p => (long)p.Field<int>("Disponible"));
-            estado.Text = $"Stock de {tienda.Text}: {catalogo.Rows.Count} productos, {disponible:N0} unidades disponibles. Actualizado {DateTime.Now:HH:mm:ss}.";
+            MostrarEstado($"Stock de {tienda.Text}: {catalogo.Rows.Count} productos, {disponible:N0} unidades disponibles. Actualizado {DateTime.Now:HH:mm:ss}.");
         }
-        catch (Exception ex) { catalogo = null; productos.DataSource = null; estado.Text = "No se pudo actualizar el stock. " + ex.Message; }
+        catch (Exception ex) { catalogo = null; productos.DataSource = null; MostrarEstado("No se pudo actualizar el stock. " + ex.Message, true); }
         finally { refrescarStock.Enabled = true; }
     }
     private void Filtrar()
@@ -217,21 +219,21 @@ public sealed class PuntoVenta : PantallaMaqueta
     {
         if (!gestionarVenta || !procesar.Enabled)
         {
-            estado.Text = "No tienes permiso para agregar productos a la venta."; return false;
+            MostrarEstado("No tienes permiso para agregar productos a la venta.", true); return false;
         }
         if (!TerminarEdicionCarrito()) return false;
         int id = (int)producto["id_producto"];
         var fila = detalle.AsEnumerable().FirstOrDefault(r => r.Field<int>("Id") == id);
         int total;
         try { total = AgregarProductoVentaValidacion.Cantidad(unidades, fila?.Field<int>("Cantidad") ?? 0, Convert.ToInt32(producto["Disponible"])); }
-        catch (ArgumentException ex) { estado.Text = ex.Message; return false; }
+        catch (ArgumentException ex) { MostrarEstado(ex.Message, true); return false; }
         if (fila is null)
         {
             fila = detalle.Rows.Add(id, producto["Producto"], total, producto["Precio"]);
             fila["TasaISV"] = tasaIsv.SelectedIndex switch { 0 => 0m, 2 => 18m, _ => 15m };
         }
         else fila["Cantidad"] = total;
-        Totales(); estado.Text = $"{producto["Producto"]}: {total} unidad(es) en la venta."; return true;
+        Totales(); MostrarEstado($"{producto["Producto"]}: {total} unidad(es) en la venta."); return true;
     }
     private void CodigoEscaneado_KeyDown(object? sender, KeyEventArgs e)
     {
@@ -245,22 +247,22 @@ public sealed class PuntoVenta : PantallaMaqueta
         {
             if (!gestionarVenta || !procesar.Enabled)
             {
-                estado.Text = "No tienes permiso para agregar productos a la venta."; return;
+                MostrarEstado("No tienes permiso para agregar productos a la venta.", true); return;
             }
             if (catalogo is null || tienda.SelectedValue is not int)
             {
-                estado.Text = "Selecciona una tienda y carga sus productos antes de escanear."; return;
+                MostrarEstado("Selecciona una tienda y carga sus productos antes de escanear.", true); return;
             }
             DataRow? producto = CodigoBarras.BuscarProducto(catalogo, "Codigo", codigoEscaneado.Text);
             if (producto is null)
             {
-                estado.Text = "Código no encontrado entre los productos activos de la tienda."; return;
+                MostrarEstado("Código no encontrado entre los productos activos de la tienda.", true); return;
             }
             // La lectura siempre representa una unidad y consulta el catálogo completo,
             // aunque otra búsqueda esté ocultando ese producto en la tabla.
             if (AgregarProducto(producto, 1)) codigoEscaneado.Clear();
         }
-        catch (ArgumentException ex) { estado.Text = ex.Message; }
+        catch (ArgumentException ex) { MostrarEstado(ex.Message, true); }
         finally { codigoEscaneado.Focus(); codigoEscaneado.SelectAll(); }
     }
     private decimal Total => detalle.AsEnumerable().Sum(r => r.Field<decimal>("Total"));
@@ -291,7 +293,7 @@ public sealed class PuntoVenta : PantallaMaqueta
         }
         catch (ArgumentException ex)
         {
-            celda.ErrorText = ex.Message; estado.Text = ex.Message; return false;
+            celda.ErrorText = ex.Message; MostrarEstado(ex.Message, true); return false;
         }
     }
     private void Carrito_CellEndEdit(object? sender, DataGridViewCellEventArgs e)
@@ -329,11 +331,11 @@ public sealed class PuntoVenta : PantallaMaqueta
         if (!TerminarEdicionCarrito()) return;
         int t, c, m;
         try { (t, c, m) = EmitirVentaValidacion.Captura(tienda.SelectedValue as int?, cliente.SelectedValue as int?, metodo.SelectedValue as int?, detalle.Rows.Count); }
-        catch (ArgumentException ex) { estado.Text = ex.Message; return; }
+        catch (ArgumentException ex) { MostrarEstado(ex.Message, true); return; }
         string? rtn;
         try { rtn = VentaDatos.NormalizarRtn(rtnCliente.Text); }
-        catch (ArgumentException ex) { estado.Text = ex.Message; rtnCliente.Focus(); return; }
-        if (MessageBox.Show(this, $"¿Confirmar la factura por L {Total:N2}?", "Emitir factura", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        catch (ArgumentException ex) { MostrarEstado(ex.Message, true); rtnCliente.Focus(); return; }
+        if (MensajesInterfaz.Mostrar(this, $"¿Confirmar la factura por L {Total:N2}?", "Emitir factura", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
         procesar.Enabled = false;
         try
         {
@@ -343,18 +345,18 @@ public sealed class PuntoVenta : PantallaMaqueta
             exportarPdf.Enabled = true;
             comprobante = "";
             detalle.Clear(); recibido.Value = 0; referencia.Clear(); observaciones.Clear(); rtnCliente.Clear(); Totales(); CargarProductos();
-            estado.Text = $"Factura registrada: {factura.Numero}";
+            MostrarEstado($"Factura registrada: {factura.Numero}");
             try { comprobante = VentaDatos.Comprobante(factura.Id); Imprimir(); }
-            catch (Exception ex) { MessageBox.Show(this, "La factura se guardó. No se pudo mostrar el recibo: " + ex.Message, "Recibo"); }
+            catch (Exception ex) { MensajesInterfaz.Mostrar(this, "La factura se guardó. No se pudo mostrar el recibo: " + ex.Message, "Recibo"); }
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "No se pudo emitir la factura", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex) { MensajesInterfaz.Mostrar(this, ex.Message, "No se pudo emitir la factura", MessageBoxButtons.OK, MessageBoxIcon.Error); }
         finally { procesar.Enabled = true; }
     }
     private void Imprimir()
     {
-        if (ultima is null) { estado.Text = "Primero emite una factura."; return; }
+        if (ultima is null) { MostrarEstado("Primero emite una factura.", true); return; }
         try { if (string.IsNullOrWhiteSpace(comprobante)) comprobante = VentaDatos.Comprobante(ultima.Id); }
-        catch (Exception ex) { estado.Text = "No se pudo cargar el recibo. " + ex.Message; return; }
+        catch (Exception ex) { MostrarEstado("No se pudo cargar el recibo. " + ex.Message, true); return; }
         using var ventana = new FormularioTematico { Text = "Factura " + ultima.Numero, Size = new Size(720, 650), StartPosition = FormStartPosition.CenterParent };
         var texto = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, Dock = DockStyle.Fill, Text = comprobante.Replace("\n", Environment.NewLine) };
         var boton = Boton("Imprimir");
@@ -377,7 +379,7 @@ public sealed class PuntoVenta : PantallaMaqueta
                 using var dialogo = new PrintDialog { Document = documento, UseEXDialog = true };
                 if (dialogo.ShowDialog(ventana) == DialogResult.OK) documento.Print();
             }
-            catch (Exception ex) { MessageBox.Show(ventana, ex.Message, "Impresión"); }
+            catch (Exception ex) { MensajesInterfaz.Mostrar(ventana, ex.Message, "Impresión"); }
         };
         var botones = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 54 }; botones.Controls.AddRange([boton, pdf]);
         RecargaManual.Agregar(botones, () =>
@@ -388,12 +390,18 @@ public sealed class PuntoVenta : PantallaMaqueta
         ventana.Controls.Add(texto); ventana.Controls.Add(botones); ventana.ShowDialog(this);
     }
 
+    private void MostrarEstado(string texto, bool error = false) => MensajesInterfaz.Actualizar(estado, texto, error);
+
     private void Historial()
     {
         try
         {
             using var ventana = new FormularioTematico { Text = "Facturas registradas (hasta 500 por consulta)", Size = new Size(1000, 650), StartPosition = FormStartPosition.CenterParent };
             var tabla = Tabla();
+            tabla.DataBindingComplete += (_, _) =>
+            {
+                if (tabla.Columns["Numero"] is { } numero) numero.HeaderText = "Número";
+            };
             var fechas = new FiltroFechas("Fecha UTC");
             var estadoHistorial = Etiqueta("", 10);
             DataTable CargarHistorial() => VentaDatos.Historial(fechas.Desde, fechas.Hasta);
@@ -404,13 +412,13 @@ public sealed class PuntoVenta : PantallaMaqueta
             void FiltrarHistorial()
             {
                 BusquedaDatos.Filtrar(datos.DefaultView, filtro.Text, tabla);
-                if (tabla.DataSource is not null) estadoHistorial.Text = $"{datos.DefaultView.Count} facturas · Fechas UTC · Hasta 500 resultados; ajusta las fechas para consultar otros períodos.";
+                if (tabla.DataSource is not null) MensajesInterfaz.Actualizar(estadoHistorial, $"{datos.DefaultView.Count} facturas · Fechas UTC · Hasta 500 resultados; ajusta las fechas para consultar otros períodos.");
             }
             filtro.TextChanged += (_, _) => FiltrarHistorial();
             void RecargarHistorial()
             {
                 try { datos = CargarHistorial(); tabla.DataSource = datos.DefaultView; FiltrarHistorial(); }
-                catch (Exception ex) { tabla.DataSource = null; estadoHistorial.Text = ex.Message; }
+                catch (Exception ex) { tabla.DataSource = null; MensajesInterfaz.Actualizar(estadoHistorial, ex.Message, error: true); }
             }
             fechas.Cambio += (_, _) => RecargarHistorial();
             var ver = Boton("Ver / imprimir factura");
@@ -426,7 +434,7 @@ public sealed class PuntoVenta : PantallaMaqueta
                     exportarPdf.Enabled = true;
                     comprobante = contenido; Imprimir();
                 }
-                catch (Exception ex) { MessageBox.Show(ventana, ex.Message, "Factura"); }
+                catch (Exception ex) { MensajesInterfaz.Mostrar(ventana, ex.Message, "Factura"); }
             };
             var botones = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true }; botones.Controls.AddRange([ver, pdf]);
             RecargaManual.Agregar(botones, RecargarHistorial);
@@ -436,6 +444,6 @@ public sealed class PuntoVenta : PantallaMaqueta
             filas.Controls.Add(estadoHistorial, 0, 3); filas.Controls.Add(botones, 0, 4);
             ventana.Controls.Add(filas); FiltrarHistorial(); ventana.ShowDialog(this);
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Historial de ventas"); }
+        catch (Exception ex) { MensajesInterfaz.Mostrar(this, ex.Message, "Historial de ventas"); }
     }
 }

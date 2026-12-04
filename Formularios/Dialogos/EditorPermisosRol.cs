@@ -90,7 +90,7 @@ public sealed partial class EditorPermisosRol : FormularioTematico
         {
             tabla.ClearSelection(); idSeleccionado = null; version = null; activo = false;
             modulo.SelectedIndex = accion.SelectedIndex = -1;
-            modulo.Text = accion.Text = ""; descripcion.Clear(); estado.Text = "";
+            modulo.Text = accion.Text = ""; descripcion.Clear(); MensajesInterfaz.Actualizar(estado, "");
         }
         finally { cargando = false; Botones(); }
     }
@@ -103,7 +103,7 @@ public sealed partial class EditorPermisosRol : FormularioTematico
         modulo.SelectedItem = modulo.Items.Cast<Modulo>().FirstOrDefault(m => string.Equals(m.Codigo, codigo, StringComparison.OrdinalIgnoreCase));
         if (modulo.SelectedIndex < 0) modulo.Text = codigo;
         accion.Text = (string)fila["Segundo"]; descripcion.Text = (string)fila["Descripcion"];
-        estado.Text = ""; Botones();
+        MensajesInterfaz.Actualizar(estado, ""); Botones();
     }
 
     private void Guardar(bool editar)
@@ -158,6 +158,6 @@ public sealed partial class EditorPermisosRol : FormularioTematico
 
     private void Mensaje(string texto, bool error = false)
     {
-        estado.Text = texto; estado.ForeColor = error ? ProductoEstilo.Error : ProductoEstilo.Exito;
+        MensajesInterfaz.Actualizar(estado, texto, error, exito: !error);
     }
 }

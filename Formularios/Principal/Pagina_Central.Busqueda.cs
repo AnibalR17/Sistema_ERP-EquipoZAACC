@@ -77,7 +77,7 @@ public partial class Pagina_Central
         catch (Exception ex)
         {
             if (!IsDisposed && version == versionBusqueda && pantallaBusqueda is { IsDisposed: false })
-                pantallaBusqueda.MostrarEstado("No se pudo completar la búsqueda. Pulsa Enter para reintentar. " + ex.Message);
+                pantallaBusqueda.MostrarEstado("No se pudo completar la búsqueda. Pulsa Enter para reintentar. " + ex.Message, error: true);
         }
         finally
         {
@@ -100,7 +100,7 @@ public partial class Pagina_Central
         }
         catch (Exception ex)
         {
-            if (!IsDisposed) MessageBox.Show(this, ex.Message, "Resultado de búsqueda", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            if (!IsDisposed) MensajesInterfaz.Mostrar(this, ex.Message, "Resultado de búsqueda", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
         {
@@ -132,7 +132,7 @@ public partial class Pagina_Central
                 default: throw new UnauthorizedAccessException("El destino de búsqueda no está disponible.");
             }
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Búsqueda global", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        catch (Exception ex) { MensajesInterfaz.Mostrar(this, ex.Message, "Búsqueda global", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
     }
 
     private void RevisarPermisosBusqueda(PermisosUsuario actuales)

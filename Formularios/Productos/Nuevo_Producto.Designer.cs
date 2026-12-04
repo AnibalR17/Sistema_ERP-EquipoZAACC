@@ -54,7 +54,7 @@
             titleLabel.Name = "titleLabel";
             titleLabel.Size = new System.Drawing.Size(400, 62);
             titleLabel.TabIndex = 1;
-            titleLabel.Text = "Nuevo Producto ";
+            titleLabel.Text = "Nuevo producto";
             titleLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // subtitleLabel
@@ -66,7 +66,7 @@
             subtitleLabel.Name = "subtitleLabel";
             subtitleLabel.Size = new System.Drawing.Size(167, 28);
             subtitleLabel.TabIndex = 2;
-            subtitleLabel.Text = "Codigo de barras ";
+            subtitleLabel.Text = "Código de barras";
             subtitleLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // txtCodigo
@@ -85,7 +85,7 @@
             label1.Name = "label1";
             label1.Size = new System.Drawing.Size(93, 28);
             label1.TabIndex = 4;
-            label1.Text = "Nombre ";
+            label1.Text = "Nombre";
             label1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // label2
@@ -97,7 +97,7 @@
             label2.Name = "label2";
             label2.Size = new System.Drawing.Size(144, 28);
             label2.TabIndex = 6;
-            label2.Text = "Precio Unitario ";
+            label2.Text = "Precio unitario";
             label2.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // txtStock
@@ -117,7 +117,7 @@
             label3.Name = "label3";
             label3.Size = new System.Drawing.Size(243, 28);
             label3.TabIndex = 8;
-            label3.Text = "Stock actual (Solo lectura)";
+            label3.Text = "Stock actual (solo lectura)";
             label3.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // label4
@@ -129,7 +129,7 @@
             label4.Name = "label4";
             label4.Size = new System.Drawing.Size(151, 28);
             label4.TabIndex = 10;
-            label4.Text = "Categoria*";
+            label4.Text = "Categoría *";
             label4.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // cmbCategoria
@@ -157,7 +157,7 @@
             label5.Name = "label5";
             label5.Size = new System.Drawing.Size(151, 28);
             label5.TabIndex = 12;
-            label5.Text = "Proveedor*";
+            label5.Text = "Proveedor *";
             label5.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // btnGuardar

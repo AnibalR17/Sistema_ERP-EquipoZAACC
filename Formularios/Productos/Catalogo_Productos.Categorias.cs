@@ -94,7 +94,7 @@ namespace Sistema_ERP
             }
             catch (Exception)
             {
-                MessageBox.Show(this, "No se pudieron cargar las categorías. Verifique la conexión e intente nuevamente.",
+                MensajesInterfaz.Mostrar(this, "No se pudieron cargar las categorías. Verifique la conexión e intente nuevamente.",
                     "Categorías", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -141,7 +141,7 @@ namespace Sistema_ERP
             string motivo = "";
             if (reactivar)
             {
-                if (MessageBox.Show(this, $"¿Reactivar la categoría «{nombre}»?", "Reactivar categoría",
+                if (MensajesInterfaz.Mostrar(this, $"¿Reactivar la categoría «{nombre}»?", "Reactivar categoría",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2)
                     != DialogResult.Yes) return;
             }
@@ -157,14 +157,14 @@ namespace Sistema_ERP
             {
                 bool cambiada = reactivar ? CategoriaDatos.Reactivar(id) : CategoriaDatos.Desactivar(id, motivo);
                 CargarCategorias();
-                MessageBox.Show(this, cambiada
+                MensajesInterfaz.Mostrar(this, cambiada
                     ? (reactivar ? "Categoría reactivada correctamente." : "Categoría desactivada correctamente.")
                     : "La categoría ya cambió de estado o no está disponible.",
                     "Categorías", MessageBoxButtons.OK, cambiada ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
             }
             catch (Exception)
             {
-                MessageBox.Show(this, "No se pudo cambiar el estado de la categoría. Verifique la conexión e intente nuevamente.",
+                MensajesInterfaz.Mostrar(this, "No se pudo cambiar el estado de la categoría. Verifique la conexión e intente nuevamente.",
                     "Categorías", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
@@ -188,7 +188,7 @@ namespace Sistema_ERP
                 {
                     if (!CategoriaDatos.Editar(id, nombre, txtDescripcionCategoria.Text))
                     {
-                        MessageBox.Show(this, "La categoría ya no está activa o no está disponible.", "Categorías",
+                        MensajesInterfaz.Mostrar(this, "La categoría ya no está activa o no está disponible.", "Categorías",
                             MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         CargarCategorias();
                         return;
@@ -198,7 +198,7 @@ namespace Sistema_ERP
                 {
                     CategoriaDatos.Agregar(nombre, txtDescripcionCategoria.Text);
                 }
-                MessageBox.Show(this, actualizar ? "Categoría actualizada correctamente." : "Categoría guardada correctamente.",
+                MensajesInterfaz.Mostrar(this, actualizar ? "Categoría actualizada correctamente." : "Categoría guardada correctamente.",
                     "Categorías", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 CargarCategorias();
             }
@@ -208,16 +208,16 @@ namespace Sistema_ERP
             }
             catch (ErrorCampoValidacion ex)
             {
-                MessageBox.Show(this, ex.Message, "Categorías", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MensajesInterfaz.Mostrar(this, ex.Message, "Categorías", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtNombreCategoria.Focus();
             }
             catch (ArgumentException ex)
             {
-                MessageBox.Show(this, ex.Message, "Categorías", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MensajesInterfaz.Mostrar(this, ex.Message, "Categorías", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception)
             {
-                MessageBox.Show(this, "No se pudo guardar la categoría. Verifique la conexión e intente nuevamente.",
+                MensajesInterfaz.Mostrar(this, "No se pudo guardar la categoría. Verifique la conexión e intente nuevamente.",
                     "Categorías", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
@@ -228,7 +228,7 @@ namespace Sistema_ERP
 
         private void MostrarCategoriaDuplicada()
         {
-            MessageBox.Show(this, "Ya existe una categoría con ese nombre, posiblemente inactiva.",
+            MensajesInterfaz.Mostrar(this, "Ya existe una categoría con ese nombre, posiblemente inactiva.",
                 "Categorías", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtNombreCategoria.Focus();
         }

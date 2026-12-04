@@ -122,7 +122,7 @@
             this.lblPie.Name = "lblPie";
             this.lblPie.Size = new System.Drawing.Size(161, 17);
             this.lblPie.TabIndex = 3;
-            this.lblPie.Text = "© 2026 Albor · v1.0";
+            this.lblPie.Text = "© 2026 Albor · v1.3.0.0";
             // 
             // pnlTarjeta1
             // 
@@ -143,7 +143,7 @@
             this.lblTarjeta1Titulo.Name = "lblTarjeta1Titulo";
             this.lblTarjeta1Titulo.Size = new System.Drawing.Size(132, 23);
             this.lblTarjeta1Titulo.TabIndex = 0;
-            this.lblTarjeta1Titulo.Text = "Punto de Venta";
+            this.lblTarjeta1Titulo.Text = "Punto de venta";
             // 
             // lblTarjeta1Desc
             // 
@@ -207,7 +207,7 @@
             this.lblTarjeta3Desc.Name = "lblTarjeta3Desc";
             this.lblTarjeta3Desc.Size = new System.Drawing.Size(196, 17);
             this.lblTarjeta3Desc.TabIndex = 1;
-            this.lblTarjeta3Desc.Text = "Cajero, Gerente y Administrador";
+            this.lblTarjeta3Desc.Text = "Cajero, gerente y administrador";
             // 
             // lblTarjeta3Titulo
             // 

@@ -19,7 +19,7 @@ namespace Sistema_ERP
         {
             Text = $"Desactivar {entidad}";
             lblTitulo.Text = Text;
-            descripcion.Text = $"Se desactivara {nombre}. Se conservaran sus registros asociados e historial.";
+            descripcion.Text = $"Se desactivará {nombre}. Se conservarán sus registros asociados e historial.";
         }
 
         protected override void OnShown(EventArgs e)

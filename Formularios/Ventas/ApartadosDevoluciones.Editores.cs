@@ -8,7 +8,7 @@ public sealed partial class ApartadosDevoluciones
     { DataSource = datos, ValueMember = id, DisplayMember = texto, DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
     private static NumericUpDown Dinero(decimal maximo = ValidacionDatos.MaximoImporte) => new()
     { DecimalPlaces = 2, Maximum = Math.Max(0, maximo), ThousandsSeparator = true, Dock = DockStyle.Fill };
-    private static void Error(Form propietario, Exception ex) => MessageBox.Show(propietario, ex.Message, "Revisa los datos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    private static void Error(Form propietario, Exception ex) => MensajesInterfaz.Mostrar(propietario, ex.Message, "Revisa los datos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     private static void ColumnaOculta(DataGridView tabla, string nombre) { if (tabla.Columns[nombre] is { } c) c.Visible = false; }
 
     private void NuevoApartado()
@@ -135,17 +135,26 @@ public sealed partial class ApartadosDevoluciones
         var botones = new FlowLayoutPanel { Dock = DockStyle.Fill }; botones.Controls.Add(guardar); botones.Controls.Add(Accion("Cerrar", () => ventana.DialogResult = DialogResult.Cancel));
         var filas = Filas(28, 42, 28, 62, 48, -100, 44);
         filas.Controls.Add(Etiqueta("Factura original"), 0, 0); filas.Controls.Add(venta, 0, 1); filas.Controls.Add(Etiqueta("Motivo"), 0, 2); filas.Controls.Add(motivo, 0, 3); filas.Controls.Add(ayuda, 0, 4); filas.Controls.Add(BusquedaTabla.Crear(tabla), 0, 5); filas.Controls.Add(botones, 0, 6); ventana.Controls.Add(filas);
-        tabla.DataError += (_, e) => { errorCelda = true; e.ThrowException = false; Error(ventana, GuardarDevolucionValidacion.ErrorCantidad()); };
+        tabla.DataError += (_, e) =>
+        {
+            errorCelda = true; e.ThrowException = false; e.Cancel = true;
+            MensajesInterfaz.Actualizar(ayuda, GuardarDevolucionValidacion.ErrorCantidad().Message, error: true);
+        };
         tabla.CellValidating += (_, e) =>
         {
             if (e.ColumnIndex >= 0 && tabla.Columns[e.ColumnIndex].Name == "Devolver")
-            { errorCelda = !GuardarDevolucionValidacion.CantidadValida(Convert.ToString(e.FormattedValue)); e.Cancel = errorCelda; }
+            {
+                errorCelda = !GuardarDevolucionValidacion.CantidadValida(Convert.ToString(e.FormattedValue)); e.Cancel = errorCelda;
+                MensajesInterfaz.Actualizar(ayuda, errorCelda ? GuardarDevolucionValidacion.ErrorCantidad().Message
+                    : "Escribe la cantidad en Devolver (0 para omitir) y marca Reintegrar solo si la unidad vuelve al inventario.", error: errorCelda);
+            }
         };
         void Cargar()
         {
             try
             {
                 lineas = venta.SelectedValue is int v ? DevolucionDatos.LineasVenta(v, id) : new(); tabla.DataSource = lineas;
+                if (tabla.Columns["TasaISV"] is { } tasa) tasa.HeaderText = "Tasa ISV";
                 foreach (DataGridViewColumn c in tabla.Columns) c.ReadOnly = c.Name is not ("Devolver" or "Reintegrar");
                 ColumnaOculta(tabla, "Id");
             }

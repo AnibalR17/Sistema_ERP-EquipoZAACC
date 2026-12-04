@@ -19,6 +19,16 @@ internal static partial class Program
         // La suite usa DoEvents en lugar de Application.Run; conserva el contexto de UI
         // entre ventanas para que las continuaciones no terminen en el ThreadPool.
         WindowsFormsSynchronizationContext.AutoInstall = false;
+        if (args.Contains("--catalogo-pdf"))
+        {
+            try
+            {
+                ProbarCatalogoPdf(args.Contains("--muestra")
+                    ? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../output/pdf/Catalogo_productos_ejemplo.pdf")) : null);
+                return 0;
+            }
+            catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+        }
         if (args.Contains("--cantidades-venta"))
         {
             try { ProbarEdicionCantidadVenta(); ProbarEscaneoVenta(); return 0; }
@@ -31,6 +41,11 @@ internal static partial class Program
         }
         using var contextoInterfaz = new WindowsFormsSynchronizationContext();
         SynchronizationContext.SetSynchronizationContext(contextoInterfaz);
+        if (args.Contains("--validaciones-formularios"))
+        {
+            try { ProbarValidacionesAcciones(); ProbarValidacionCeros(); ProbarValidacionContactos(); ProbarValidacionFormularios(); return 0; }
+            catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+        }
         if (args.Contains("--inventario-tablas"))
         {
             try { ProbarTablasInventario(); return 0; }
@@ -86,7 +101,7 @@ internal static partial class Program
             try { ProbarDisposicion(args.Contains("--rapida"), args.Contains("--capturas")); return 0; }
             catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
         }
-        int regresiones = args.Contains("--solo-bd") ? 0 : ProbarRegresionesIssues();
+        int regresiones = args.Contains("--solo-bd") || args.Contains("--validacion-traspasos-bd") ? 0 : ProbarRegresionesIssues();
         if (regresiones != 0 || args.Contains("--sin-bd")) return regresiones;
         string raiz = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../"));
         string? anterior = Environment.GetEnvironmentVariable("SISTEMA_ERP_CONNECTION_STRING");
@@ -126,6 +141,10 @@ internal static partial class Program
             var acceso = Activator.CreateInstance(app.GetType("Sistema_ERP.AccesoUsuario")!, [usuario, "Prueba", "Prueba", false, Array.Empty<byte>(), (long)inicial["sesion"]]);
             app.GetType("Sistema_ERP.SesionActual")!.GetProperty("Usuario", estaticos)!.SetValue(null, acceso);
             using var comandos = new ObservadorProcedimientos();
+            if (args.Contains("--validacion-traspasos-bd"))
+            {
+                ProbarValidacionTraspasosSql(); return 0;
+            }
             ProbarCatalogoInicialPermisos();
             ProbarImportacion(); ProbarApartados(); ProbarDevoluciones(); ProbarCasosAdicionales(); ProbarRtn(); ProbarImpuestos(); ProbarExportaciones(); ProbarPlantilla(); ProbarReferenciasPago(); ProbarListados(); ProbarPantallaApartados();
             using var pantalla = new ApartadosDevoluciones(); using var carga = new CargaMasiva(); using var configuracion = new ConfiguracionAuditoria();
@@ -151,6 +170,7 @@ internal static partial class Program
             ProbarOperacionesProcedimientos();
             ProbarAccesoProcedimientos();
             ProbarPreparacionProcedimientos();
+            ProbarValidacionTraspasosSql();
             comandos.Verificar();
             Console.WriteLine("TODAS LAS PRUEBAS COMPLETADAS. La base temporal se elimina al salir.");
             return 0;
@@ -520,29 +540,28 @@ internal static partial class Program
     private static void ProbarExportaciones()
     {
         string carpeta = Path.Combine(Path.GetTempPath(), "ERP-exportaciones-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(carpeta);
-        string excel = Path.Combine(carpeta, "catalogo.xlsx"), pdf = Path.Combine(carpeta, "recibo.pdf"), extenso = Path.Combine(carpeta, "recibo-extenso.pdf");
+        string catalogo = Path.Combine(carpeta, "catalogo.pdf"), pdf = Path.Combine(carpeta, "recibo.pdf"), extenso = Path.Combine(carpeta, "recibo-extenso.pdf");
         try
         {
             using var todos = ProductoDatos.Listar(false, tienda);
             todos.DefaultView.RowFilter = "codigo_barras='000123456789'";
             using var seleccion = todos.DefaultView.ToTable();
-            Invocar("ExportacionArchivos", "CatalogoExcel", seleccion, excel, "Tienda prueba", "000123456789", false);
-            using (var libro = new XLWorkbook(excel))
+            Invocar("ExportacionArchivos", "CatalogoPdf", seleccion, catalogo, "Tienda prueba", "000123456789", false);
+            using (var documento = UglyToad.PdfPig.PdfDocument.Open(catalogo))
             {
-                var hoja = libro.Worksheet("Catalogo");
-                Igual(2, hoja.LastRowUsed()!.RowNumber(), "Excel contiene únicamente el catálogo filtrado");
-                Igual("000123456789", hoja.Cell(2, 1).GetString(), "Excel conserva ceros iniciales");
-                Igual(XLDataType.Text, hoja.Cell(2, 1).DataType, "Código exportado como texto");
-                Igual(10m, hoja.Cell(2, 5).GetValue<decimal>(), "Precio exportado como número");
-                Igual((int)seleccion.Rows[0]["stock_actual"], hoja.Cell(2, 4).GetValue<int>(), "Stock de la tienda exportado");
-                Igual("Tienda prueba", libro.Worksheet("Información").Cell(2, 2).GetString(), "Alcance del catálogo exportado");
+                Igual(1, documento.NumberOfPages, "El catálogo filtrado reúne información y productos en una página PDF");
+                string texto = Regex.Replace(documento.GetPage(1).Text, @"\s", "");
+                foreach (string dato in new[] { "Catálogo de productos", "Tienda prueba", "000123456789", "Producto prueba", "10.00",
+                    ((int)seleccion.Rows[0]["stock_actual"]).ToString(), "Productos exportados", "Generado (Honduras)" })
+                    Igual(true, texto.Contains(Regex.Replace(dato, @"\s", "")), "El catálogo PDF conserva: " + dato);
+                Igual(2, Regex.Matches(texto, "000123456789").Count, "El código filtrado aparece en la búsqueda y en una única fila de producto");
             }
-            byte[] anterior = File.ReadAllBytes(excel); bool bloqueado = false;
-            using (var bloqueo = new FileStream(excel, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
-                try { Invocar("ExportacionArchivos", "CatalogoExcel", seleccion, excel, "Tienda prueba", "", false); }
+            byte[] anterior = File.ReadAllBytes(catalogo); bool bloqueado = false;
+            using (var bloqueo = new FileStream(catalogo, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                try { Invocar("ExportacionArchivos", "CatalogoPdf", seleccion, catalogo, "Tienda prueba", "", false); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { bloqueado = true; }
-            Igual(true, bloqueado, "Archivo abierto no se sobrescribe parcialmente");
-            Igual(true, anterior.SequenceEqual(File.ReadAllBytes(excel)), "El Excel previo se conserva tras un error");
+            Igual(true, bloqueado, "Un catálogo PDF abierto no se sobrescribe parcialmente");
+            Igual(true, anterior.SequenceEqual(File.ReadAllBytes(catalogo)), "El PDF previo se conserva tras un error");
 
             object factura = Invocar("VentaDatos", "Emitir", tienda, cliente, efectivo, 20m, "", "Exportación de José, devolución y CAI.", LineasVenta(1), "08019999999999")!;
             int id = (int)Prop(factura, "Id"); string numero = (string)Prop(factura, "Numero");
@@ -570,7 +589,7 @@ internal static partial class Program
             Invocar("AuditoriaDatos", "RegistrarExportacion", "PRODUCTOS", "Catalogo", tienda.ToString(), "Catálogo exportado en prueba");
             Invocar("AuditoriaDatos", "RegistrarExportacion", "VENTAS", "Venta", id.ToString(), "Recibo PDF exportado en prueba");
             Igual(2, Convert.ToInt32(Tabla("SELECT COUNT(*) FROM dbo.Auditoria WHERE accion='EXPORTAR' AND id_usuario=" + usuario).Rows[0][0]), "Exportaciones auditadas");
-            Console.WriteLine("OK: catálogo Excel filtrado, códigos y números; PDF con RTN/CAI/ISV, acentos, varias páginas, protección de archivos y auditoría.");
+            Console.WriteLine("OK: catálogo PDF filtrado con información inicial; recibos con RTN/CAI/ISV, acentos, varias páginas, protección de archivos y auditoría.");
         }
         finally { foreach (string archivo in Directory.EnumerateFiles(carpeta)) File.Delete(archivo); Directory.Delete(carpeta); }
     }
